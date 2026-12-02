@@ -55,10 +55,11 @@ function fixture(
 }
 
 it("installs exactly the bundled payload offline and leaves other extensions alone", async () => {
-  const other = NodePath.join(dataHome, "gnome-shell/extensions/other@example");
+  const other = NodePath.join(dataHome, "gnome-shell/extensions/snap-shot@t3.codes");
   await NodeFSP.mkdir(other, { recursive: true });
   await NodeFSP.writeFile(NodePath.join(other, "keep.txt"), "keep");
   await installGnomeCaptureBundle({ bundle, dataHome });
+  expect(GNOME_CAPTURE_UUID).toBe("snap-shot@aegis-code.kpit.dev");
   expect((await NodeFSP.readdir(installedPath())).sort()).toEqual([...GNOME_CAPTURE_FILES].sort());
   for (const file of GNOME_CAPTURE_FILES) {
     expect(await NodeFSP.readFile(NodePath.join(installedPath(), file))).toEqual(

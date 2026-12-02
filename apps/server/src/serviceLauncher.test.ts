@@ -31,6 +31,7 @@ import {
   serviceLauncherIsRunning,
   serviceLauncherIsServing,
   serviceLauncherLockPath,
+  serviceTaskName,
   stateDirOwned,
   writeServiceState,
 } from "./serviceLauncher.ts";
@@ -157,7 +158,7 @@ const unitPlan = (root: string, version: string) => ({
   program: [`${root}/runtime/versions/${version}/t3`, "__service-launcher"],
   baseDir: root,
   logPath: `${root}/logs/boot-service.log`,
-  unitPath: `${root}/unit/t3code.service`,
+  unitPath: `${root}/unit/dev.kpit.aegiscode.service`,
 });
 
 const writeFakeRuntime = (
@@ -473,7 +474,7 @@ setInterval(() => {}, 1_000);
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-launcher-task-" });
-      const unitPath = path.join(root, "t3code-task.xml");
+      const unitPath = path.join(root, "dev.kpit.aegiscode-task.xml");
       const unit = renderBootServiceTask(unitPlan(root, "1.1.0"), {
         userId: "PC\\theo",
         homeDir: "C:\\Users\\theo",
@@ -482,18 +483,49 @@ setInterval(() => {}, 1_000);
       yield* fs.writeFileString(unitPath, unit);
       // Task Scheduler's copy: `t3 doctor` disabled it to keep the service stopped.
       let task = disabledServiceTask(unit.replace("1.1.0", "1.0.0"));
+      const taskName = serviceTaskName("PC", "theo");
+      assert.equal(taskName, "dev.kpit.aegiscode-PC-theo");
       const schtasks = async (...args: ReadonlyArray<string>) => {
+        assert.equal(args[args.indexOf("/TN") + 1], taskName);
         if (args[0] === "/Create") task = decodeServiceUnit(await NodeFSP.readFile(args[2] ?? ""));
         return { stdout: task };
       };
 
-      yield* Effect.promise(() => registerServiceTask(unitPath, "t3code-PC-theo", schtasks));
+      yield* Effect.promise(() => registerServiceTask(unitPath, taskName, schtasks));
       assert.equal(task, disabledServiceTask(unit));
-      assert.deepEqual(yield* fs.readDirectory(root), ["t3code-task.xml"]);
+      assert.deepEqual(yield* fs.readDirectory(root), ["dev.kpit.aegiscode-task.xml"]);
 
       task = unit.replace("1.1.0", "1.0.0");
-      yield* Effect.promise(() => registerServiceTask(unitPath, "t3code-PC-theo", schtasks));
+      yield* Effect.promise(() => registerServiceTask(unitPath, taskName, schtasks));
       assert.equal(task, unit);
+    }),
+  );
+
+  it.effect.each([
+    "t3code.service",
+    "com.t3tools.t3code.service.plist",
+    "t3code-task.xml",
+    "../dev.kpit.aegiscode.service",
+  ])("refuses to repoint a foreign service unit: %s", (unitName) =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "aegis-foreign-service-" });
+      yield* fs.makeDirectory(path.join(root, "runtime"));
+      yield* fs.writeFileString(
+        path.join(root, "runtime", "service-state.json"),
+        JSON.stringify({ protocol: SERVICE_LAUNCHER_PROTOCOL, activeVersion: "1.0.0" }),
+      );
+      vi.stubEnv("T3CODE_HOME", root);
+      try {
+        yield* Effect.promise(() =>
+          expect(main({ serviceUnit: unitName })).rejects.toThrow(
+            "Refusing to manage a foreign service unit",
+          ),
+        );
+      } finally {
+        vi.unstubAllEnvs();
+      }
     }),
   );
 
@@ -503,7 +535,12 @@ setInterval(() => {}, 1_000);
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-launcher-unit-" });
       const home = path.join(root, "home");
-      const unitPath = path.join(home, "Library", "LaunchAgents", "t3code.plist");
+      const unitPath = path.join(
+        home,
+        "Library",
+        "LaunchAgents",
+        "dev.kpit.aegiscode.service.plist",
+      );
       const render = (version: string) =>
         renderBootServicePlist(unitPlan(root, version), { homeDir: home, environmentPath: "" });
       yield* fs.makeDirectory(path.dirname(unitPath), { recursive: true });
@@ -529,7 +566,7 @@ setInterval(() => {}, 1_000);
         }),
       );
       vi.stubEnv("HOME", home);
-      vi.stubEnv("T3_BOOT_SERVICE_UNIT", "t3code.plist");
+      vi.stubEnv("T3_BOOT_SERVICE_UNIT", "dev.kpit.aegiscode.service.plist");
 
       yield* Effect.promise(() =>
         expect(runLauncher(root)).rejects.toThrow("Active child exited unexpectedly (0)."),
@@ -548,7 +585,7 @@ setInterval(() => {}, 1_000);
         const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-launcher-xdg-" });
         const home = path.join(root, "home");
         const managerUnitDir = path.join(home, ".config", "systemd", "user");
-        const unitPath = path.join(managerUnitDir, "t3code.service");
+        const unitPath = path.join(managerUnitDir, "dev.kpit.aegiscode.service");
         const render = (version: string) =>
           renderBootServiceUnit({ ...unitPlan(root, version), unitPath });
         yield* fs.makeDirectory(managerUnitDir, { recursive: true });
@@ -592,7 +629,7 @@ setInterval(() => {}, 1_000);
         vi.stubEnv("HOME", home);
         // environment.d changes what services inherit, not where the manager reads units.
         vi.stubEnv("XDG_CONFIG_HOME", path.join(home, "service-config"));
-        vi.stubEnv("T3_BOOT_SERVICE_UNIT", "t3code.service");
+        vi.stubEnv("T3_BOOT_SERVICE_UNIT", "dev.kpit.aegiscode.service");
 
         yield* Effect.promise(() =>
           expect(runLauncher(root)).rejects.toThrow("Active child exited unexpectedly (0)."),
@@ -609,7 +646,12 @@ setInterval(() => {}, 1_000);
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-service-launcher-log-" });
       const home = path.join(root, "home");
-      const unitPath = path.join(home, "Library", "LaunchAgents", "t3code.plist");
+      const unitPath = path.join(
+        home,
+        "Library",
+        "LaunchAgents",
+        "dev.kpit.aegiscode.service.plist",
+      );
       const plan = unitPlan(root, "1.0.0");
       yield* fs.makeDirectory(path.dirname(unitPath), { recursive: true });
       yield* fs.writeFileString(
@@ -633,7 +675,7 @@ setInterval(() => {}, 1_000);
         }),
       );
       vi.stubEnv("HOME", home);
-      vi.stubEnv("T3_BOOT_SERVICE_UNIT", "t3code.plist");
+      vi.stubEnv("T3_BOOT_SERVICE_UNIT", "dev.kpit.aegiscode.service.plist");
 
       yield* Effect.promise(() =>
         expect(runLauncher(root)).rejects.toThrow("Active child exited unexpectedly (0)."),

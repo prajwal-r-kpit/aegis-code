@@ -16,6 +16,69 @@ import { __setClientSettingsForTests } from "../../hooks/useSettings";
 import { deriveProviderInstanceEntries } from "../../providerInstances";
 import { ProviderModelPicker } from "./ProviderModelPicker";
 
+it("lists all activated Beacon models and routes a selection by native model and instance ids", async () => {
+  const codexId = ProviderInstanceId.make("codex");
+  const beaconId = ProviderInstanceId.make("aegis-beacon");
+  const entries = deriveProviderInstanceEntries([
+    {
+      instanceId: codexId,
+      driver: ProviderDriverKind.make("codex"),
+      displayName: "Codex",
+      enabled: true,
+      installed: true,
+      version: null,
+      status: "ready",
+      auth: { status: "authenticated" },
+      checkedAt: "2026-01-01T00:00:00.000Z",
+      models: [{ slug: "codex-model", name: "Codex model", isCustom: false, capabilities: {} }],
+      slashCommands: [],
+      skills: [],
+    },
+    {
+      instanceId: beaconId,
+      driver: ProviderDriverKind.make("beacon"),
+      displayName: "Beacon",
+      enabled: true,
+      installed: true,
+      version: null,
+      status: "ready",
+      auth: { status: "authenticated" },
+      checkedAt: "2026-01-01T00:00:00.000Z",
+      models: [
+        { slug: "coding-id", name: "Beacon coding model", isCustom: false, capabilities: {} },
+        {
+          slug: "second-coding-id",
+          name: "Second Beacon coding model",
+          isCustom: false,
+          capabilities: {},
+        },
+      ],
+      slashCommands: [],
+      skills: [],
+    },
+  ]);
+  const onInstanceModelChange = vi.fn();
+  await using screen = await render(
+    <ProviderModelPicker
+      environmentId={null}
+      activeInstanceId={codexId}
+      model="codex-model"
+      lockedProvider={null}
+      instanceEntries={entries}
+      modelOptionsByInstance={new Map(entries.map((entry) => [entry.instanceId, entry.models]))}
+      onInstanceModelChange={onInstanceModelChange}
+    />,
+  );
+  await screen.getByRole("button", { name: "Codex model", exact: true }).click();
+  await page.getByRole("button", { name: "Beacon", exact: true }).click();
+  await expect.element(page.getByRole("option", { name: /^Beacon coding model/ })).toBeVisible();
+  await expect
+    .element(page.getByRole("option", { name: /Second Beacon coding model/ }))
+    .toBeVisible();
+  await page.getByRole("option", { name: /Second Beacon coding model/ }).click();
+  expect(onInstanceModelChange).toHaveBeenCalledExactlyOnceWith(beaconId, "second-coding-id");
+});
+
 it("keeps each registry image when adding a model from another ACP agent", async () => {
   const icons = [
     "https://cdn.agentclientprotocol.com/registry/icons/picker-explicit.svg",

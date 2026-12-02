@@ -19,6 +19,13 @@ import { WS_METHODS } from "./rpc.ts";
 
 /** Incremental client enforcement; the server still authorizes every request. */
 export const CLIENT_GUARDED_RPC_SCOPES = {
+  // Status can expose an active authorization URL, so it needs the same grant as sign-in.
+  [WS_METHODS.beaconStatus]: AuthProvidersManageScope,
+  [WS_METHODS.beaconSignIn]: AuthProvidersManageScope,
+  [WS_METHODS.beaconCancelSignIn]: AuthProvidersManageScope,
+  [WS_METHODS.beaconSignOut]: AuthProvidersManageScope,
+  [WS_METHODS.beaconRefreshModels]: AuthProvidersManageScope,
+  [WS_METHODS.beaconSelectModel]: AuthProvidersManageScope,
   [WS_METHODS.providerAuthRemoveMethod]: AuthProvidersManageScope,
   // An MCP sign-in stores a credential for the agent, as an account sign-in does.
   [WS_METHODS.providerMcpSignInStart]: AuthProvidersManageScope,

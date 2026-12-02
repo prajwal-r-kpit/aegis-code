@@ -485,6 +485,13 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import {
+  BeaconError,
+  BeaconRefreshModelsInput,
+  BeaconSelectModelInput,
+  BeaconSignInInput,
+  BeaconStatus,
+} from "./beacon.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -538,6 +545,13 @@ export const WS_METHODS = {
   providerInstallCancel: "provider.install.cancel",
   providerInstallSubscribe: "provider.install.subscribe",
   providerInstallRemove: "provider.install.remove",
+
+  beaconStatus: "beacon.status",
+  beaconSignIn: "beacon.signIn",
+  beaconCancelSignIn: "beacon.cancelSignIn",
+  beaconSignOut: "beacon.signOut",
+  beaconRefreshModels: "beacon.refreshModels",
+  beaconSelectModel: "beacon.selectModel",
 
   vcsPull: "vcs.pull",
   vcsRefreshStatus: "vcs.refreshStatus",
@@ -906,6 +920,44 @@ const WsProviderInstallRemoveRpc = Rpc.make(WS_METHODS.providerInstallRemove, {
   payload: ProviderSetupInput,
   success: ProviderInstallState,
   error: ProviderSetupRpcError,
+});
+
+const BeaconRpcError = Schema.Union([BeaconError, EnvironmentAuthorizationError]);
+
+const WsBeaconStatusRpc = Rpc.make(WS_METHODS.beaconStatus, {
+  payload: Schema.Struct({}),
+  success: BeaconStatus,
+  error: BeaconRpcError,
+});
+
+const WsBeaconSignInRpc = Rpc.make(WS_METHODS.beaconSignIn, {
+  payload: BeaconSignInInput,
+  success: BeaconStatus,
+  error: BeaconRpcError,
+});
+
+const WsBeaconCancelSignInRpc = Rpc.make(WS_METHODS.beaconCancelSignIn, {
+  payload: Schema.Struct({}),
+  success: BeaconStatus,
+  error: BeaconRpcError,
+});
+
+const WsBeaconSignOutRpc = Rpc.make(WS_METHODS.beaconSignOut, {
+  payload: Schema.Struct({}),
+  success: BeaconStatus,
+  error: BeaconRpcError,
+});
+
+const WsBeaconRefreshModelsRpc = Rpc.make(WS_METHODS.beaconRefreshModels, {
+  payload: BeaconRefreshModelsInput,
+  success: BeaconStatus,
+  error: BeaconRpcError,
+});
+
+const WsBeaconSelectModelRpc = Rpc.make(WS_METHODS.beaconSelectModel, {
+  payload: BeaconSelectModelInput,
+  success: BeaconStatus,
+  error: BeaconRpcError,
 });
 
 const WsServerGetNpmReleaseRpc = Rpc.make(WS_METHODS.serverGetNpmRelease, {
@@ -2510,6 +2562,12 @@ export const WsRpcGroup = RpcGroup.make(
   WsProviderInstallCancelRpc,
   WsProviderInstallSubscribeRpc,
   WsProviderInstallRemoveRpc,
+  WsBeaconStatusRpc,
+  WsBeaconSignInRpc,
+  WsBeaconCancelSignInRpc,
+  WsBeaconSignOutRpc,
+  WsBeaconRefreshModelsRpc,
+  WsBeaconSelectModelRpc,
   WsServerUpdateServerRpc,
   WsServerGetNpmReleaseRpc,
   WsServerUpdateServerWithProgressRpc,

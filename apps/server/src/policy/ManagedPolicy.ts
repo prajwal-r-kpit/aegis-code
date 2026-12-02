@@ -17,6 +17,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { aegisLocalOnlyPolicy } from "@t3tools/shared/aegisLocalOnlyPolicy";
 import {
   ManagedPolicyFileError,
   managedPolicyPath,
@@ -38,7 +39,7 @@ export class ManagedPolicy extends Context.Service<
     readonly document: ManagedPolicyDocument | undefined;
     readonly settings: ManagedSettings.ManagedSettings;
     readonly providers: ManagedProviders.ManagedProviders;
-    /** What clients are told; absent when no policy applies. */
+    /** Effective restrictions, including the build's local-only baseline. */
     readonly summary: ManagedPolicySummary | undefined;
   }
 >()("t3/policy/ManagedPolicy") {}
@@ -47,7 +48,7 @@ type LimitsSummary = NonNullable<ManagedPolicySummary["limits"]>;
 
 const encodeDocumentJson = Schema.encodeEffect(Schema.fromJsonString(ManagedPolicyDocument));
 
-/** What `t3 policy show` compares to tell whether a running server loaded the installed policy. */
+/** Fingerprint the effective policy so comparisons include this build's enforced baseline. */
 export const loadedPolicy = Effect.fn("ManagedPolicy.loadedPolicy")(function* (
   policy: Pick<ManagedPolicy["Service"], "path" | "document">,
 ) {
@@ -78,17 +79,12 @@ export function deniedBy(
 /** Build the service from a decoded document; fails when the document cannot be enforced. */
 export const fromDocument = Effect.fn("ManagedPolicy.fromDocument")(function* (
   path: string,
-  document: ManagedPolicyDocument | undefined,
+  installedDocument: ManagedPolicyDocument | undefined,
 ) {
-  if (document === undefined) {
-    return ManagedPolicy.of({
-      path,
-      document: undefined,
-      settings: ManagedSettings.unmanagedSettings,
-      providers: ManagedProviders.unmanagedProviders,
-      summary: undefined,
-    });
-  }
+  const document = yield* Effect.try({
+    try: () => aegisLocalOnlyPolicy(installedDocument),
+    catch: (cause) => new ManagedPolicyFileError({ path, reason: String(cause) }),
+  });
   const maxRuntimeMode = document.limits?.maxRuntimeMode;
   const settings = ManagedSettings.makeManagedSettings(document.settings ?? {}, maxRuntimeMode);
   if (settings._tag === "Invalid") {
@@ -171,7 +167,7 @@ function summarizeLimits(
   };
 }
 
-/** Read and validate the policy at `path`; a missing file means no policy. */
+/** Read and validate the policy at `path`, then apply the build baseline even if the file is missing. */
 export const load = Effect.fn("ManagedPolicy.load")(function* (path: string) {
   return yield* fromDocument(path, yield* readManagedPolicyFile(path));
 });
@@ -218,6 +214,6 @@ export const layer = Layer.effect(ManagedPolicy, make).pipe(
   ),
 );
 
-/** A policy for tests; `undefined` means unmanaged. */
+/** A policy for tests; `undefined` applies only the build baseline. */
 export const layerTest = (document?: ManagedPolicyDocument) =>
   Layer.effect(ManagedPolicy, fromDocument("/test/policy.json", document));

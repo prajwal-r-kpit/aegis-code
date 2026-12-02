@@ -153,6 +153,7 @@ interface AddProviderInstanceDialogProps {
   readonly onCreated?: (instanceId: ProviderInstanceId, driver: ProviderDriverKind) => void;
   /** Opens with "Show more" expanded, so the ACP Registry search is in view. */
   readonly showMoreProviders?: boolean;
+  readonly initialDriver?: ProviderDriverKind;
 }
 
 export function AddProviderInstanceDialog({
@@ -162,6 +163,7 @@ export function AddProviderInstanceDialog({
   onOpenChange,
   onCreated,
   showMoreProviders: initialShowMoreProviders = false,
+  initialDriver,
 }: AddProviderInstanceDialogProps) {
   const gt = useGT();
   const m = useMessages();
@@ -183,6 +185,9 @@ export function AddProviderInstanceDialog({
   const acpRegistryAllowed = isManagedDriverAllowed(managedPolicy, ACP_REGISTRY_DRIVER_KIND);
   const [driver, setDriver] = useState<ProviderDriverKind>(
     () =>
+      [...featuredDriverOptions, ...moreDriverOptions].find(
+        (option) => option.driverKind === initialDriver,
+      )?.driverKind ??
       (featuredDriverOptions[0] ?? moreDriverOptions[0])?.driverKind ??
       (acpRegistryAllowed ? ACP_REGISTRY_DRIVER_KIND : DEFAULT_DRIVER_KIND),
   );

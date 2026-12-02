@@ -49,6 +49,7 @@ import {
   copyDirectoryPreservingSymlinks,
   LinuxBrowserSecretHostError,
   LinuxPackagedAppMissingError,
+  LinuxMetainfoMissingError,
   MacPackagedAppMissingError,
   stageBrowserSecret,
   validateLinuxPackagedPayload,
@@ -173,7 +174,7 @@ const makeWindowsPayloadFixture = Effect.fn("test.makeWindowsPayloadFixture")(fu
     path.join(resourcesDir, "resource-monitor/t3-resource-monitor.exe"),
     "monitor",
   );
-  const appExecutableName = "t3code.exe";
+  const appExecutableName = "Aegis Code.exe";
   yield* fs.writeFileString(path.join(packagedAppDir, appExecutableName), "electron");
   yield* fs.writeFileString(path.join(packagedAppDir, "chrome_crashpad_handler.exe"), "crashpad");
 
@@ -233,7 +234,7 @@ const makePackagedAppFixture = Effect.fn("test.makePackagedAppFixture")(function
   const stageDistDir = path.join(tempDir, "dist");
   const resourcesDir = path.join(
     stageDistDir,
-    input.resourcesPath ?? "mac-arm64/T3 Code.app/Contents/Resources",
+    input.resourcesPath ?? "mac-arm64/Aegis Code.app/Contents/Resources",
   );
   yield* fs.makeDirectory(resourcesDir, { recursive: true });
   yield* Effect.promise(() =>
@@ -540,22 +541,69 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       assert.deepStrictEqual(release.publish, [
         {
           provider: "github",
-          owner: "pingdotgg",
-          repo: "t3code",
+          owner: "prajwal-r-kpit",
+          repo: "aegis-code",
           releaseType: "release",
         },
       ]);
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "pingdotgg/t3code" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "prajwal-r-kpit/aegis-code" } }),
         ),
       ),
     ),
   );
 
-  it.effect("names the Electron window class in the Linux desktop entry", () =>
+  it.effect("prioritizes mock updates over the default and configured GitHub feeds", () =>
     Effect.gen(function* () {
+      for (const env of [{}, { GITHUB_REPOSITORY: "prajwal-r-kpit/aegis-code" }]) {
+        for (const port of [undefined, 4321]) {
+          const config = yield* createBuildConfig(
+            "mac",
+            "dmg",
+            "0.0.33",
+            false,
+            true,
+            port,
+            undefined,
+          ).pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))));
+          assert.deepStrictEqual(config.publish, [
+            { provider: "generic", url: `http://localhost:${port ?? 3000}` },
+          ]);
+        }
+      }
+      const preview = yield* createBuildConfig(
+        "mac",
+        "dmg",
+        "0.0.33-pr.8182.1",
+        false,
+        true,
+        undefined,
+        undefined,
+      );
+      assert.isNull(preview.publish);
+    }),
+  );
+
+  it.effect("isolates Linux executable, desktop entry, and AppStream packaging identities", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const stageResourcesDir = yield* fs.makeTempDirectoryScoped({
+        prefix: "aegis-linux-resources-",
+      });
+      const metainfoPath = path.join(stageResourcesDir, "linux/dev.kpit.aegiscode.metainfo.xml");
+      yield* fs.makeDirectory(path.dirname(metainfoPath), { recursive: true });
+      yield* fs.copyFile(
+        yield* path.fromFileUrl(
+          new URL(
+            "../apps/desktop/resources/linux/dev.kpit.aegiscode.metainfo.xml",
+            import.meta.url,
+          ),
+        ),
+        metainfoPath,
+      );
       const linux = yield* createBuildConfig(
         "linux",
         "AppImage",
@@ -564,9 +612,36 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         false,
         undefined,
         undefined,
+        false,
+        "x64",
+        stageResourcesDir,
       );
 
-      assert.nestedPropertyVal(linux, "linux.desktop.entry.StartupWMClass", "com.t3tools.T3Code");
+      assert.nestedPropertyVal(linux, "linux.executableName", "dev.kpit.aegiscode");
+      assert.nestedPropertyVal(linux, "linux.desktop.entry.StartupWMClass", "dev.kpit.aegiscode");
+      const fpm = (linux.deb as { fpm: string[] }).fpm;
+      assert.include(fpm, `${metainfoPath}=/usr/share/metainfo/dev.kpit.aegiscode.metainfo.xml`);
+      assert.isTrue(fpm.some((entry) => entry.endsWith("=/usr/share/doc/aegis-code/copyright")));
+      assert.isFalse(fpm.some((entry) => /com\.t3tools|\/doc\/t3code\//.test(entry)));
+      for (const invalid of ["missing", "directory", "empty"] as const) {
+        yield* fs.remove(metainfoPath, { recursive: true, force: true });
+        if (invalid === "directory") yield* fs.makeDirectory(metainfoPath);
+        if (invalid === "empty") yield* fs.writeFileString(metainfoPath, "");
+        const failure = yield* createBuildConfig(
+          "linux",
+          "AppImage",
+          "0.0.33",
+          false,
+          false,
+          undefined,
+          undefined,
+          false,
+          "x64",
+          stageResourcesDir,
+        ).pipe(Effect.flip);
+        assert.instanceOf(failure, LinuxMetainfoMissingError);
+        assert.equal((failure as LinuxMetainfoMissingError).artifactPath, metainfoPath);
+      }
     }),
   );
 
@@ -583,10 +658,12 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       assert.notInclude(stable, "${version}");
       assert.notInclude(nightly, "${version}");
       assert.notEqual(stable, nightly);
+      assert.equal(stable, "Aegis-Code-${arch}.${ext}");
+      assert.equal(nightly, "Aegis-Code-Nightly-${arch}.${ext}");
     }).pipe(
       Effect.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "pingdotgg/t3code" } }),
+          ConfigProvider.fromEnv({ env: { GITHUB_REPOSITORY: "prajwal-r-kpit/aegis-code" } }),
         ),
       ),
     ),
@@ -956,7 +1033,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     ),
   );
 
-  // The fixture's t3code.exe is a text placeholder, not an executable. These
+  // The fixture's Aegis Code.exe is a text placeholder, not an executable. These
   // cases reach the native-load probe, so pin only that host-platform check to
   // Linux. Host-native paths and the real Windows tar/archive checks still run.
   it.effect("validates every ASAR-unpacked native in the packaged Windows payload", () =>
@@ -1500,7 +1577,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const stageDistDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-mac-payload-test-" });
-        yield* fs.makeDirectory(`${stageDistDir}/mac-arm64/T3 Code.app/Contents/Resources`, {
+        yield* fs.makeDirectory(`${stageDistDir}/mac-arm64/Aegis Code.app/Contents/Resources`, {
           recursive: true,
         });
         const error = yield* validateMacPackagedPayload({ stageDistDir }).pipe(Effect.flip);
@@ -1565,7 +1642,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     });
 
     assert.deepStrictEqual(configuration, {
-      appId: "com.t3tools.t3code",
+      appId: "dev.kpit.aegiscode",
       teamId: "ABC1234567",
       rpDomains: ["example.clerk.accounts.dev"],
       provisioningProfilePath: "/tmp/t3code.provisionprofile",
@@ -1603,7 +1680,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
   });
 
   it("grants in-app browser passkey entitlements only when the provisioning profile does", () => {
-    const configuration = { appId: "com.t3tools.t3code", teamId: "ABC1234567" };
+    const configuration = { appId: "dev.kpit.aegiscode", teamId: "ABC1234567" };
     const profile = (entitlements: string, outside = "") =>
       `0\x82\x1f\x9a\x06\t*\x86H<?xml version="1.0"?><plist version="1.0"><dict>${outside}<key>Entitlements</key><dict>${entitlements}</dict></dict></plist>\x00\x01`;
     const teamWildcardGroups = `<key>keychain-access-groups</key>
@@ -1933,7 +2010,7 @@ it.effect("preserves packaged app directories from the dir target", () =>
     const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-dir-artifact-" });
     const stage = path.join(root, "stage");
     const output = path.join(root, "output");
-    const app = path.join("mac-arm64", "T3 Code.app", "Contents");
+    const app = path.join("mac-arm64", "Aegis Code.app", "Contents");
     yield* fs.makeDirectory(path.join(stage, app), { recursive: true });
     yield* fs.writeFileString(path.join(stage, app, "Info.plist"), "built-app");
     yield* fs.writeFileString(path.join(stage, "builder-debug.yml"), "debug");
@@ -1963,7 +2040,7 @@ it.effect.skipIf(!symlinksSupported)("preserves relative links when replacing di
     const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-dir-artifact-links-" });
     const stage = path.join(root, "stage");
     const output = path.join(root, "output");
-    const app = path.join("mac-arm64", "T3 Code.app", "Contents");
+    const app = path.join("mac-arm64", "Aegis Code.app", "Contents");
     yield* fs.makeDirectory(path.join(stage, app), { recursive: true });
     yield* fs.writeFileString(path.join(stage, app, "Info.plist"), "built-app");
     yield* fs.symlink("Info.plist", path.join(stage, app, "Current"));

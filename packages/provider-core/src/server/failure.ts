@@ -79,7 +79,7 @@ const PERMISSION_DENIED_OUTPUT = /\bEPERM\b|Operation not permitted/u;
  */
 export function providerProcessExitGuidance(output: unknown): string {
   return typeof output === "string" && PERMISSION_DENIED_OUTPUT.test(output)
-    ? "It was denied access to a file or folder (EPERM). On macOS, allow T3 Code under System Settings > Privacy & Security > Files and Folders, or move the project out of Desktop, Documents, or Downloads, then retry the turn."
+    ? "It was denied access to a file or folder (EPERM). On macOS, allow Aegis Code under System Settings > Privacy & Security > Files and Folders, or move the project out of Desktop, Documents, or Downloads, then retry the turn."
     : "Check the server logs for the provider's output, then retry the turn.";
 }
 
@@ -94,6 +94,19 @@ const CODEX_ACCESS_REQUIREMENT_REJECTION =
 const PROVIDER_FAILURE_REASONS: Record<ProviderAdapterFailureReason, string> = {
   previous_turn_active: "the previous turn is still running",
   attachment_unreadable: "an attachment could not be read",
+  beacon_policy:
+    "Beacon cannot enforce this thread's runtime policy. It requires full access, default interaction mode, and no sandbox or extra workspace roots",
+  beacon_runtime: "Beacon could not launch the project's isolated Aegis runtime",
+  beacon_catalog: "Beacon could not validate the project's Aegis model catalog",
+  beacon_authentication: "Beacon's Aegis runtime rejected authentication",
+  beacon_model: "Beacon's Aegis runtime rejected the selected model or reasoning variant",
+  beacon_busy: "Beacon's Aegis runtime is busy",
+  beacon_transport: "Beacon could not complete an authenticated Aegis protocol operation",
+  beacon_event: "Beacon could not connect to or validate the Aegis event stream",
+  beacon_health: "Beacon could not validate the project runtime health or working directory",
+  beacon_session:
+    "Beacon could not create or validate the Aegis session and its pending tasks or permissions",
+  beacon_prompt: "Beacon's Aegis runtime failed to accept the prompt",
 };
 
 /**
@@ -195,6 +208,17 @@ function curatedCauseMessages(cause: unknown): {
           };
         case "ProviderAdapterProtocolError": {
           const typedReason = (cause as Record<string, unknown>).reason;
+          if (
+            (cause as Record<string, unknown>).driver === "beacon" &&
+            typeof typedReason === "string" &&
+            typedReason.startsWith("beacon_") &&
+            Object.hasOwn(PROVIDER_FAILURE_REASONS, typedReason)
+          ) {
+            return {
+              known: `${PROVIDER_FAILURE_REASONS[typedReason as ProviderAdapterFailureReason]}.`,
+              category: categoryMessage(),
+            };
+          }
           if (
             category !== undefined &&
             typeof typedReason === "string" &&

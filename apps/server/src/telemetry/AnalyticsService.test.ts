@@ -117,7 +117,11 @@ const recordTwentyEvents = Effect.gen(function* () {
 const analyticsLayerWith = (
   client: HttpClient.HttpClient,
   policy?: ManagedPolicyDocument,
-  telemetryEnv: { readonly T3CODE_TELEMETRY_ENABLED?: boolean } = {
+  telemetryEnv: {
+    readonly T3CODE_TELEMETRY_ENABLED?: boolean;
+    readonly T3CODE_POSTHOG_KEY?: string;
+    readonly T3CODE_POSTHOG_HOST?: string;
+  } = {
     T3CODE_TELEMETRY_ENABLED: true,
   },
 ) =>
@@ -128,9 +132,9 @@ const analyticsLayerWith = (
     Layer.provide(
       ConfigProvider.layer(
         ConfigProvider.fromUnknown({
-          ...telemetryEnv,
           T3CODE_POSTHOG_KEY: "phc_test_key",
           T3CODE_POSTHOG_HOST: "http://localhost",
+          ...telemetryEnv,
         }),
       ),
     ),
@@ -185,6 +189,42 @@ const sendFor = (
   });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService test", (it) => {
+  it.effect("refuses incomplete, unsafe, or upstream telemetry destinations even with opt-in", () =>
+    Effect.gen(function* () {
+      for (const destination of [
+        { T3CODE_POSTHOG_KEY: "" },
+        { T3CODE_POSTHOG_KEY: "   " },
+        { T3CODE_POSTHOG_HOST: "" },
+        { T3CODE_POSTHOG_HOST: "not-a-url" },
+        { T3CODE_POSTHOG_HOST: "http://analytics.example.com" },
+        { T3CODE_POSTHOG_HOST: "https://user:secret@analytics.example.com" },
+        { T3CODE_POSTHOG_HOST: "https://analytics.example.com?token=secret" },
+        { T3CODE_POSTHOG_HOST: "https://analytics.example.com#secret" },
+        { T3CODE_POSTHOG_HOST: "https://ingest.t3.codes" },
+        { T3CODE_POSTHOG_HOST: "https://INGEST.T3.CODES." },
+        { T3CODE_POSTHOG_HOST: "https://t3.codes" },
+      ]) {
+        const batches = yield* sendFor(1, respondWithStatus(204), recordTwentyEvents, undefined, {
+          T3CODE_TELEMETRY_ENABLED: true,
+          ...destination,
+        });
+        assert.deepEqual(batches, []);
+      }
+      const batches = yield* sendFor(1, respondWithStatus(204), recordTwentyEvents, undefined, {
+        T3CODE_TELEMETRY_ENABLED: true,
+        T3CODE_POSTHOG_HOST: "https://analytics.example.com",
+      });
+      assert.equal(batches.length, 1);
+    }).pipe(Effect.provideService(HostProcess.Environment, {})),
+  );
+
+  it.effect("sends nothing by default outside CI", () =>
+    sendFor(1, respondWithStatus(204), recordTwentyEvents, undefined, {}).pipe(
+      Effect.provideService(HostProcess.Environment, {}),
+      Effect.map((batches) => assert.deepEqual(batches, [])),
+    ),
+  );
+
   it.effect("waits for desktop shell consent and honors a late telemetry opt-out", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1" };

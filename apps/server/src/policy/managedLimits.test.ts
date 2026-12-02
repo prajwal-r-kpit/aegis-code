@@ -124,6 +124,7 @@ it.effect("tells clients Connect is off when the policy leaves out remote client
     assert.deepEqual(managed.summary?.limits, {
       clients: ["desktop", "local-browser"],
       connect: false,
+      previewTunnel: false,
     });
     assert.isTrue(ManagedLimits.allowsConnect(policy({ clients: ["remote"] })));
     assert.isFalse(ManagedLimits.allowsConnect(policy({ connect: false })));

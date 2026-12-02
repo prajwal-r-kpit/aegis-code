@@ -1094,6 +1094,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "beacon",
+    title: msg("Beacon"),
+    to: "/settings/providers",
+    searchTerms: [msg("Beacon SSO organization sign in sign out account clusters models OpenCode")],
+    providerSettingsOnly: true,
+  },
+  {
     id: "usage-providers",
     title: msg("Usage providers"),
     to: "/settings/providers",
@@ -1229,7 +1236,7 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "pull-request-links-open-in-app",
-    title: msg("Open pull requests in T3 Code"),
+    title: msg("Open pull requests in Aegis Code"),
     to: "/settings/diffs",
     searchTerms: [
       `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,

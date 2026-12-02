@@ -16,6 +16,7 @@ import type {
   ProviderUsageReaderEnv,
 } from "@t3tools/provider-core/server/driver";
 import { KiroDriver, type KiroDriverEnv } from "@t3tools/provider-kiro/server";
+import { BeaconDriver } from "../../../../packages/provider-beacon/src/server.ts";
 
 export type BuiltInDriversEnv =
   | AcpRegistryDriverEnv
@@ -42,6 +43,7 @@ export const BUILT_IN_DRIVERS: ReadonlyArray<AnyProviderDriver<BuiltInDriversEnv
   PiDriver,
   MuseDriver,
   AcpRegistryDriver,
+  BeaconDriver,
 ];
 
 export type BuiltInUsageReadersEnv =

@@ -513,6 +513,17 @@ export class ProviderAdapterEventStreamError extends Schema.TaggedError<Provider
 const ProviderAdapterFailureReason = Schema.Literals([
   "previous_turn_active",
   "attachment_unreadable",
+  "beacon_policy",
+  "beacon_runtime",
+  "beacon_catalog",
+  "beacon_authentication",
+  "beacon_model",
+  "beacon_busy",
+  "beacon_transport",
+  "beacon_event",
+  "beacon_health",
+  "beacon_session",
+  "beacon_prompt",
 ]);
 export type ProviderAdapterFailureReason = typeof ProviderAdapterFailureReason.Type;
 

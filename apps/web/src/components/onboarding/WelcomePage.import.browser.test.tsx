@@ -4,7 +4,6 @@ import {
   AuthOrchestrationReadScope,
   AuthRelayReadScope,
   AuthRelayWriteScope,
-  AuthTerminalOperateScope,
   EnvironmentId,
   ProjectId,
   ProviderDriverKind,
@@ -14,6 +13,7 @@ import {
   type AuthSessionState,
   type EnvironmentCloudLinkStateResult,
   type ServerProvider,
+  type BeaconStatus,
 } from "@t3tools/contracts";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { expect, it, vi } from "vite-plus/test";
@@ -32,10 +32,15 @@ const state = vi.hoisted(() => ({
   projects: null as unknown,
   providers: null as unknown,
   config: null as unknown,
+  beaconStatus: null as unknown,
+  beaconPermission: null as unknown,
+  beaconSignIn: vi.fn(),
+  beaconCancelSignIn: vi.fn(),
+  beaconSignOut: vi.fn(),
+  beaconRefreshModels: vi.fn(),
   candidates: null as unknown,
   createProject: vi.fn(),
   importThreads: vi.fn(),
-  refreshProviders: vi.fn(),
   completeOnboarding: vi.fn(),
   onDone: vi.fn(),
   scan: vi.fn(),
@@ -48,10 +53,6 @@ const state = vi.hoisted(() => ({
   refreshLinkState: vi.fn(),
   scanError: null as string | null,
   scanPending: false,
-  runningTerminalIds: null as unknown,
-  openTerminal: vi.fn(),
-  writeTerminal: vi.fn(),
-  closeTerminal: vi.fn(),
 }));
 
 vi.mock(import("@t3tools/client-runtime/state/session"), async (original) => {
@@ -111,7 +112,12 @@ vi.mock(import("../../state/server"), async (original) => {
       ...actual.serverEnvironment,
       providersValueAtom: (() => state.providers) as never,
       configValueAtom: (() => state.config) as never,
-      refreshProviders: "refreshProviders" as never,
+      beaconStatus: { permissionAtom: () => state.beaconPermission } as never,
+      beaconStatusQuery: (() => state.beaconStatus) as never,
+      beaconSignIn: "beaconSignIn" as never,
+      beaconCancelSignIn: "beaconCancelSignIn" as never,
+      beaconSignOut: "beaconSignOut" as never,
+      beaconRefreshModels: "beaconRefreshModels" as never,
     },
   };
 });
@@ -153,41 +159,25 @@ vi.mock(import("../../onboarding/useProjectScans"), async (original) => {
     },
   };
 });
-vi.mock(import("../../state/terminal"), async (original) => {
-  const actual = await original();
-  return {
-    ...actual,
-    terminalEnvironment: {
-      ...actual.terminalEnvironment,
-      open: "openTerminal",
-      write: "writeTerminal",
-      close: "closeTerminal",
-    } as never,
-  };
-});
-vi.mock(import("../../state/terminalSessions"), async (original) => {
-  const { useAtomValue } = await import("@effect/atom-react");
-  return {
-    ...(await original()),
-    useThreadRunningTerminalIds: (() =>
-      useAtomValue(state.runningTerminalIds as Atom.Atom<ReadonlyArray<string>>)) as never,
-  };
-});
-vi.mock(import("../ThreadTerminalDrawer"), async (original) => ({
-  ...(await original()),
-  TerminalViewport: () => <div />,
-}));
 vi.mock(import("../../state/use-atom-command"), async (original) => ({
   ...(await original()),
   useAtomCommand: ((
     command:
       | "createProject"
       | "importThreads"
-      | "refreshProviders"
-      | "openTerminal"
-      | "writeTerminal"
-      | "closeTerminal",
+      | "beaconSignIn"
+      | "beaconCancelSignIn"
+      | "beaconSignOut"
+      | "beaconRefreshModels",
   ) => state[command]) as never,
+}));
+vi.mock(import("../settings/CliCommandSettingsRow"), async (original) => ({
+  ...(await original()),
+  useDesktopCliCommand: (() => ({
+    state: { pathSetup: { added: false, file: "shell-profile" } },
+    busy: false,
+    run: vi.fn(),
+  })) as never,
 }));
 
 import { welcomeImportSelectionKey } from "../../onboarding/welcomeState";
@@ -196,18 +186,39 @@ import { toastManager } from "../ui/toast";
 import { WelcomePage } from "./WelcomePage";
 
 const primaryId = EnvironmentId.make("primary");
-const readyClaude: ServerProvider = {
-  instanceId: ProviderInstanceId.make("claudeAgent"),
-  driver: ProviderDriverKind.make("claudeAgent"),
+const readyBeacon: ServerProvider = {
+  instanceId: ProviderInstanceId.make("beacon"),
+  driver: ProviderDriverKind.make("beacon"),
   enabled: true,
   installed: true,
   version: "1.0.0",
   status: "ready",
   auth: { status: "authenticated" },
   checkedAt: "2026-01-01T00:00:00.000Z",
-  models: [],
+  models: [
+    {
+      slug: "coding",
+      name: "Coding",
+      isCustom: true,
+      isDefault: true,
+      capabilities: null,
+      supportsTextGeneration: false,
+    },
+  ],
   slashCommands: [],
   skills: [],
+};
+const readyStatus: BeaconStatus = {
+  phase: "signed-in",
+  account: "user",
+  authorizationUrl: null,
+  expiresAt: null,
+  clusters: ["first"],
+  cluster: "first",
+  model: null,
+  message: null,
+  providerInstanceId: readyBeacon.instanceId,
+  models: [{ id: "coding", name: "Coding", toolUse: true, imageInput: false }],
 };
 const permissionMessage = "This connection cannot import projects or thread history.";
 
@@ -338,8 +349,25 @@ function setup() {
     );
   }
   state.projects = Atom.make<ReadonlyArray<Project>>([]).pipe(Atom.keepAlive);
-  state.providers = Atom.make<ReadonlyArray<ServerProvider>>([readyClaude]).pipe(Atom.keepAlive);
-  state.config = Atom.make(null).pipe(Atom.keepAlive);
+  state.providers = Atom.make<ReadonlyArray<ServerProvider>>([readyBeacon]).pipe(Atom.keepAlive);
+  state.config = Atom.make({
+    settings: {
+      providerInstances: {
+        [readyBeacon.instanceId]: { driver: readyBeacon.driver, enabled: true },
+      },
+      projectSettingsOverrides: {},
+    },
+  }).pipe(Atom.keepAlive);
+  state.beaconStatus = Atom.make(AsyncResult.success(readyStatus)).pipe(Atom.keepAlive);
+  state.beaconPermission = Atom.make(true).pipe(Atom.keepAlive);
+  for (const command of [
+    state.beaconSignIn,
+    state.beaconCancelSignIn,
+    state.beaconSignOut,
+    state.beaconRefreshModels,
+  ]) {
+    command.mockReset().mockResolvedValue(AsyncResult.success(readyStatus));
+  }
   state.candidates = Atom.make<ReadonlyArray<AgentSessionProjectCandidate>>([
     candidate("/projects/first"),
     candidate("/projects/second"),
@@ -350,7 +378,6 @@ function setup() {
   state.importThreads
     .mockReset()
     .mockResolvedValue(AsyncResult.success({ importedCount: 1, skippedCount: 0 }));
-  state.refreshProviders.mockReset().mockResolvedValue(AsyncResult.success(undefined));
   state.completeOnboarding.mockReset().mockResolvedValue(undefined);
   state.onDone.mockReset();
   state.scan.mockReset();
@@ -363,10 +390,6 @@ function setup() {
   state.refreshLinkState.mockReset();
   state.scanError = null;
   state.scanPending = false;
-  state.runningTerminalIds = Atom.make<ReadonlyArray<string>>([]).pipe(Atom.keepAlive);
-  for (const command of [state.openTerminal, state.writeTerminal, state.closeTerminal]) {
-    command.mockReset().mockResolvedValue(AsyncResult.success(undefined));
-  }
   localStorage.removeItem(welcomeImportSelectionKey(primaryId));
   return now;
 }
@@ -446,15 +469,112 @@ it("finishes setup without landing when the imported project never reaches the c
   );
 });
 
-it("waits for a ready agent to start, and Start without an agent still finishes setup", async () => {
+it("allows onboarding with Claude or Kiro without Beacon activation", async () => {
   using _now = setup();
-  appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, []);
+  appAtomRegistry.set(
+    state.beaconStatus as Atom.Writable<AsyncResult.AsyncResult<BeaconStatus>>,
+    AsyncResult.success({
+      ...readyStatus,
+      phase: "signed-out",
+      account: null,
+      providerInstanceId: null,
+    }),
+  );
+  const alternative = (driver: string): ServerProvider => ({
+    ...readyBeacon,
+    instanceId: ProviderInstanceId.make(driver),
+    driver: ProviderDriverKind.make(driver),
+  });
+  appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
+    alternative("claudeAgent"),
+  ]);
+  await using _screen = await mountWelcome();
+  expect(pageText()).toContain("Claude");
+  expect(pageText()).toContain("Kiro");
+  expect(button("Import 2 projects and start").disabled).toBe(false);
+  await act(async () =>
+    appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
+      alternative("kiro"),
+    ]),
+  );
+  expect(button("Import 2 projects and start").disabled).toBe(false);
+  await act(async () =>
+    appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, []),
+  );
+  expect(button("Import 2 projects and start").disabled).toBe(true);
+  await act(async () =>
+    appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
+      alternative("kiro"),
+    ]),
+  );
+  await click("Import 2 projects and start");
+  await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
+});
+
+it("keeps Start disabled immediately after sign-out", async () => {
+  using _now = setup();
+  state.beaconSignOut.mockResolvedValue(
+    AsyncResult.success({
+      ...readyStatus,
+      phase: "signed-out",
+      account: null,
+      providerInstanceId: null,
+    }),
+  );
+  await using _screen = await mountWelcome();
+  await click("Sign out of Beacon");
+  expect(button("Import 2 projects and start").disabled).toBe(true);
+  expect(state.completeOnboarding).not.toHaveBeenCalled();
+});
+
+it("uses the Beacon cluster RPC to activate before enabling Start and keeps failures retryable", async () => {
+  using _now = setup();
+  appAtomRegistry.set(
+    state.beaconStatus as Atom.Writable<AsyncResult.AsyncResult<BeaconStatus>>,
+    AsyncResult.success({ ...readyStatus, models: [], providerInstanceId: null }),
+  );
+  const rejectedMessage = "private rejection details must not reach the page";
+  state.beaconRefreshModels
+    .mockRejectedValueOnce(new Error(rejectedMessage))
+    .mockResolvedValueOnce(
+      AsyncResult.success({ ...readyStatus, phase: "error", providerInstanceId: null }),
+    );
   await using _screen = await mountWelcome();
   expect(button("Import 2 projects and start").disabled).toBe(true);
+  await click("Refresh models");
+  expect(state.beaconRefreshModels).toHaveBeenCalledWith({
+    environmentId: primaryId,
+    input: { cluster: "first" },
+  });
+  await vi.waitFor(() => {
+    expect(pageText()).toContain(
+      "The Beacon operation could not be completed. Refresh status and try again.",
+    );
+    expect(button("Refresh models").disabled).toBe(false);
+    expect(button("Refresh status").disabled).toBe(false);
+  });
+  expect(pageText()).not.toContain(rejectedMessage);
+  expect(pageText()).not.toContain("Checking Beacon...");
+  expect(button("Import 2 projects and start").disabled).toBe(true);
+  await click("Refresh models");
+  expect(button("Import 2 projects and start").disabled).toBe(true);
+  await click("Refresh models");
+  expect(state.beaconRefreshModels).toHaveBeenCalledTimes(3);
+  expect(pageText()).not.toContain(
+    "The Beacon operation could not be completed. Refresh status and try again.",
+  );
+  expect(button("Import 2 projects and start").disabled).toBe(false);
+  expect(state.completeOnboarding).not.toHaveBeenCalled();
+});
 
-  await click("Start without an agent");
-  await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
-  expect(state.createProject).toHaveBeenCalledTimes(2);
+it("does not allow onboarding without Beacon management permission", async () => {
+  using _now = setup();
+  appAtomRegistry.set(state.beaconPermission as Atom.Writable<boolean>, false);
+  await using _screen = await mountWelcome();
+  expect(button("Import 2 projects and start").disabled).toBe(true);
+  expect(button("Refresh status").disabled).toBe(true);
+  expect(pageText()).toContain("Provider management permission is required to use Beacon.");
+  expect(state.completeOnboarding).not.toHaveBeenCalled();
 });
 
 it("blocks leaving the page until the imported projects have landed", async () => {
@@ -510,7 +630,7 @@ it("blocks leaving the page until the imported projects have landed", async () =
 it("gives projects a later scan finds the default, unless the main box was unchecked", async () => {
   using _now = setup();
   await using _screen = await mountWelcome();
-  // Turning on another agent rescans and finds a recent project the user has not seen.
+  // A later scan finds a recent project the user has not seen.
   const findProject = (path: string) =>
     act(async () =>
       appAtomRegistry.set(candidatesAtom(), [
@@ -569,7 +689,7 @@ it("stays busy while setup saves after an import with nothing to open", async ()
   expect(state.createProject).toHaveBeenCalledOnce();
 });
 
-it("leaves projects already in T3 Code out of the default import, unless the box is checked", async () => {
+it("leaves projects already in Aegis Code out of the default import, unless the box is checked", async () => {
   using _now = setup();
   const existing = ProjectId.make("existing");
   const justAdded = ProjectId.make("just-added");
@@ -643,59 +763,6 @@ it("keeps saved picks when Start comes before the project list loads", async () 
   expect(localStorage.getItem(welcomeImportSelectionKey(primaryId))).toBe(saved);
 });
 
-it("offers Update for a signed-in agent whose version is broken, and keeps Start off", async () => {
-  using _now = setup();
-  appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
-    {
-      ...readyClaude,
-      compatibilityAdvisory: {
-        status: "broken",
-        message: "Update Claude Code to 2.0 or later.",
-        recommendedVersion: "2.0.0",
-        recommendedRange: null,
-      },
-    },
-  ]);
-  await using _screen = await mountWelcome();
-  await vi.waitFor(() => expect(pageText()).toContain("Update Claude Code to 2.0 or later."));
-  const update = [...document.querySelectorAll("a")].find(
-    (element) => element.textContent?.trim() === "Update",
-  );
-  expect(update?.getAttribute("href")).toContain("/settings/providers");
-  expect(button("Import 2 projects and start").disabled).toBe(true);
-});
-
-it("checks an agent again once its install command finishes in the setup terminal", async () => {
-  using _now = setup();
-  appAtomRegistry.set(
-    sessionAtom(primaryId),
-    AsyncResult.success(session([AuthOrchestrationOperateScope, AuthTerminalOperateScope])),
-  );
-  appAtomRegistry.set(state.config as Atom.Writable<unknown>, {
-    cwd: "/Users/dev",
-    environment: { platform: { os: "darwin" } },
-    keybindings: [],
-    settings: { providerInstances: {}, projectSettingsOverrides: {} },
-  });
-  appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
-    { ...readyClaude, installed: false, status: "error", auth: { status: "unknown" } },
-  ]);
-  await using _screen = await mountWelcome();
-  await vi.waitFor(() => button("Install"));
-  await click("Install");
-  await vi.waitFor(() => expect(state.writeTerminal).toHaveBeenCalledOnce());
-  const { terminalId } = state.openTerminal.mock.calls[0]![0].input;
-  const runningTerminalIds = state.runningTerminalIds as Atom.Writable<ReadonlyArray<string>>;
-  const recheck = { environmentId: primaryId, input: { instanceId: readyClaude.instanceId } };
-
-  await act(async () => appAtomRegistry.set(runningTerminalIds, [terminalId]));
-  expect(state.refreshProviders).not.toHaveBeenCalledWith(recheck);
-  // The shell stays open at its prompt after the install, so only the command exits.
-  await act(async () => appAtomRegistry.set(runningTerminalIds, []));
-  expect(state.refreshProviders).toHaveBeenCalledWith(recheck);
-  expect(state.closeTerminal).not.toHaveBeenCalled();
-});
-
 it("keeps an import opt-out on the page when storage cannot save it", async () => {
   using _now = setup();
   await using _screen = await mountWelcome();
@@ -708,38 +775,6 @@ it("keeps an import opt-out on the page when storage cannot save it", async () =
   await click("Start");
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
   expect(state.createProject).not.toHaveBeenCalled();
-});
-
-it("opens the list of agents to add once the checks find none, even after a wrong first status", async () => {
-  using _now = setup();
-  const pi = {
-    ...readyClaude,
-    instanceId: ProviderInstanceId.make("pi"),
-    driver: ProviderDriverKind.make("pi"),
-  };
-  // Pi's first status says installed before its check runs.
-  appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
-    { ...pi, status: "warning", auth: { status: "unknown" } },
-  ]);
-  await using _screen = await mountWelcome();
-  await act(async () =>
-    appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
-      { ...pi, installed: false, status: "error", auth: { status: "unknown" } },
-    ]),
-  );
-  const fold = () =>
-    [...document.querySelectorAll("button")].find((element) =>
-      element.textContent?.startsWith("Set up an agent"),
-    );
-  await vi.waitFor(() => expect(fold()?.getAttribute("aria-expanded")).toBe("true"));
-
-  // Turning an agent on starts a new check; the open list stays where the user is working.
-  await act(async () =>
-    appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
-      { ...pi, installed: false, status: "warning", auth: { status: "unknown" } },
-    ]),
-  );
-  expect(fold()?.getAttribute("aria-expanded")).toBe("true");
 });
 
 it("starts without importing when this connection cannot import projects", async () => {

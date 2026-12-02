@@ -42,8 +42,8 @@ an authenticated connection does not count as product use.
 - Delivery ([`AnalyticsService.ts`](../../apps/server/src/telemetry/AnalyticsService.ts)) attaches a
   UUID per event, backs off on failure, and drops batches after bounded retries so a stuck batch
   cannot loop forever.
-- Dev-runner servers and servers on CI runners disable telemetry (and relay tracing) by default so
-  they do not inflate install counts. CI detection is `isCiEnvironment` in
-  [`otelEnvironment.ts`](../../packages/shared/src/otelEnvironment.ts). An explicit
-  `T3CODE_TELEMETRY_ENABLED=true` overrides both defaults; a managed policy that denies telemetry
-  overrides everything.
+- Aegis Code disables analytics by default on all hosts, including development and CI.
+  An explicit `T3CODE_TELEMETRY_ENABLED=true` opts in; configure your own ingest host and key.
+  Both are required; upstream `t3.codes` hosts are refused. Non-loopback ingestion requires
+  HTTPS, with no URL credentials, query, or fragment. This is not a corporate egress allowlist.
+  A managed policy that denies telemetry and `DO_NOT_TRACK` still override opt-in.

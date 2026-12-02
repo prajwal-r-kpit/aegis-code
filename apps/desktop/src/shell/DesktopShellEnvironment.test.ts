@@ -197,9 +197,11 @@ describe("DesktopShellEnvironment", () => {
         const stateDir = yield* fs.makeTempDirectoryScoped();
         const cachePath = `${stateDir}/shell-environment-cache.json`;
         const inheritedPath =
-          "/tmp/.mount_T3-Codold123/usr/bin:/launcher/bin:/opt/t3.AppDir/usr/bin";
-        const cachedPath = "/cached/bin:/tmp/.mount_T3-Codcache1/usr/bin";
-        const discoveredPath = "/fresh/bin:/tmp/.mount_T3-Codprobe1/usr/bin";
+          "/tmp/.mount_T3-Codold123/usr/bin:/tmp/.mount_Aegis-old123/usr/bin:/launcher/bin:/opt/t3.AppDir/usr/bin";
+        const cachedPath =
+          "/cached/bin:/tmp/.mount_T3-Codcache1/usr/bin:/tmp/.mount_Aegis-cache1/usr/bin";
+        const discoveredPath =
+          "/fresh/bin:/tmp/.mount_T3-Codprobe1/usr/bin:/tmp/.mount_Aegis-probe1/usr/bin";
         const retainedPath = "/tmp/tools:/tmp/.mount_Other123/usr/bin:/opt/t3.AppDir-backup/bin";
         const cleanInherited = scrub
           ? `/launcher/bin${runtime.APPDIR ? "" : ":/opt/t3.AppDir/usr/bin"}`

@@ -70,6 +70,7 @@ import {
 } from "../rpc/client.ts";
 import type { RpcSession } from "../rpc/session.ts";
 import { followStreamInEnvironment } from "./runtime.ts";
+import { createBeaconAtoms } from "./beacon.ts";
 import {
   applyServerConfigProjection,
   reuseUnchanged,
@@ -1522,6 +1523,7 @@ export function createServerEnvironmentAtoms<R, E>(
   });
 
   return {
+    ...createBeaconAtoms(runtime),
     configValueAtom,
     runStorageCleanup: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:run-storage-cleanup",

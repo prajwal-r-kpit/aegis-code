@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./aegisLocalOnlyPolicy": {
+      "types": "./src/aegisLocalOnlyPolicy.ts",
+      "import": "./src/aegisLocalOnlyPolicy.ts"
+    },
     "./png": {
       "types": "./src/png.ts",
       "import": "./src/png.ts"

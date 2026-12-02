@@ -112,6 +112,49 @@ const read = (
   );
 
 describe("readManagedPolicy", () => {
+  it.effect("reads only Aegis-owned machine policy locations", () =>
+    Effect.gen(function* () {
+      assert.equal(managedPolicyPath("linux"), "/etc/aegiscode/policy.json");
+      assert.equal(
+        managedPolicyPath("darwin"),
+        "/Library/Application Support/AegisCode/policy.json",
+      );
+      assert.equal(managedPolicyPath("win32"), "C:\\Program Files\\AegisCode\\policy.json");
+      assert.equal(
+        MACOS_MANAGED_PREFERENCES_PATH,
+        "/Library/Managed Preferences/dev.kpit.aegiscode.plist",
+      );
+      assert.equal(WINDOWS_POLICY_KEY, "HKLM\\SOFTWARE\\Policies\\KPIT\\AegisCode");
+      const upstream = {
+        "/etc/t3code/policy.json": policy,
+        "/Library/Application Support/T3Code/policy.json": policy,
+        "/Library/Managed Preferences/com.t3tools.t3code.plist": "<binary plist>",
+        "C:\\Program Files\\T3Code\\policy.json": policy,
+      };
+      for (const platform of ["linux", "darwin", "win32"] as const) {
+        assert.isUndefined(yield* read(platform, upstream));
+        assert.equal(
+          yield* read(platform, { ...upstream, [managedPolicyPath(platform)]: policy }),
+          managedPolicyPath(platform),
+        );
+      }
+      const registryPaths: string[] = [];
+      yield* readManagedPolicy("win32").pipe(
+        Effect.provideService(
+          WindowsRegistry,
+          WindowsRegistry.of({
+            readMachineKey: (subkey) => {
+              registryPaths.push(subkey);
+              return Effect.succeed(undefined);
+            },
+          }),
+        ),
+        Effect.provide(machine({}, {}, {})),
+      );
+      assert.deepStrictEqual(registryPaths, ["SOFTWARE\\Policies\\KPIT\\AegisCode"]);
+    }),
+  );
+
   it.effect("reads a macOS configuration profile, and refuses one beside a policy file", () =>
     Effect.gen(function* () {
       const plutil = { "/usr/bin/plutil": { stdout: policy, exitCode: 0 } };
@@ -187,7 +230,7 @@ describe("readManagedPolicy", () => {
         }
         assert.include(
           yield* win32({}, new WindowsRegistryError({})),
-          "cannot load its registry reader; reinstall T3 Code",
+          "cannot load its registry reader; reinstall Aegis Code",
         );
         assert.include(
           yield* win32({}, policyKey([{ name: "Policy", type: "other" }])),
@@ -294,14 +337,14 @@ describe("readManagedPolicy", () => {
       // Anything the template does not write fails closed rather than being ignored.
       for (const [registry, reason] of [
         [policyKey([organization, dword("Telemetry", 2)]), "DWORD of 0 or 1"],
-        [policyKey([organization, text("MaxMode", "auto")]), "not a T3 Code policy value"],
-        [policyKey([organization], { Other: { x: 1 } }), "Other is not a T3 Code policy key"],
+        [policyKey([organization, text("MaxMode", "auto")]), "not an Aegis Code policy value"],
+        [policyKey([organization], { Other: { x: 1 } }), "Other is not an Aegis Code policy key"],
         [
           {
             ...policyKey([organization, dword("Clients", 1)], { Clients: { desktop: 1 } }),
             Clients: { values: [dword("desktop", 1)], subkeys: ["Nested"] },
           },
-          "Clients\\Nested is not a T3 Code policy key",
+          "Clients\\Nested is not an Aegis Code policy key",
         ],
         [policyKey([organization, text("Settings", "{")]), "not valid JSON"],
         [policyKey([organization, dword("Clients", 2)]), "DWORD of 0 or 1"],
@@ -318,7 +361,7 @@ describe("readManagedPolicy", () => {
         [policyKey([{ name: "Organization", type: "other" }]), "Organization must be a string"],
         [
           policyKey([text("MaxRuntimeMode", "auto-accept-edits")]),
-          "set the Organization policy whenever another T3 Code policy is set",
+          "set the Organization policy whenever another Aegis Code policy is set",
         ],
       ] as const) {
         assert.include(yield* document(registry), reason);

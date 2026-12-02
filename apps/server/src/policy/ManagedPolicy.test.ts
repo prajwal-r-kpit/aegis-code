@@ -1,7 +1,9 @@
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
 
 import {
@@ -9,14 +11,22 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
 } from "@t3tools/contracts";
+import { AEGIS_LOCAL_ONLY_ORGANIZATION } from "@t3tools/shared/aegisLocalOnlyPolicy";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import { BUILT_IN_DRIVERS } from "../provider/builtInDrivers.ts";
 import * as ManagedPolicy from "./ManagedPolicy.ts";
+import * as ManagedLimits from "./managedLimits.ts";
 import { disallowedDriverReason, providerHostEnvironment } from "./managedProviders.ts";
 import * as ManagedSettings from "./managedSettings.ts";
 
-it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
+const baselineLimits = {
+  clients: ["desktop", "local-browser"],
+  connect: false,
+  previewTunnel: false,
+};
+
+it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("ManagedPolicy.load", (it) => {
   const loadFrom = (contents: string | undefined) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -27,10 +37,91 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
       return yield* ManagedPolicy.load(file);
     }).pipe(Effect.scoped);
 
-  it.effect("means no policy when the file is missing", () =>
+  it.effect("fingerprints effective restrictions rather than unapproved remote permissions", () =>
     Effect.gen(function* () {
-      const policy = yield* loadFrom(undefined);
-      assert.isUndefined(policy.summary);
+      const fingerprint = (document?: Parameters<typeof ManagedPolicy.fromDocument>[1]) =>
+        ManagedPolicy.fromDocument("/test/policy.json", document).pipe(
+          Effect.flatMap(ManagedPolicy.loadedPolicy),
+        );
+      const baseline = yield* fingerprint();
+      assert.isNotNull(baseline);
+      assert.equal(baseline?.organization, AEGIS_LOCAL_ONLY_ORGANIZATION);
+      const permissive = yield* fingerprint({
+        schemaVersion: 1,
+        organization: "Example Corp",
+        limits: {
+          clients: ["desktop", "local-browser", "remote"],
+          connect: true,
+          previewTunnel: true,
+        },
+      });
+      const effective = yield* fingerprint({
+        schemaVersion: 1,
+        organization: "Example Corp",
+        limits: { clients: ["desktop", "local-browser"], connect: false, previewTunnel: false },
+      });
+      assert.deepEqual(permissive, effective);
+      const narrower = yield* fingerprint({
+        schemaVersion: 1,
+        organization: "Example Corp",
+        limits: { clients: ["desktop"] },
+      });
+      assert.notEqual(narrower?.fingerprint, effective?.fingerprint);
+    }),
+  );
+
+  it.effect("enforces the local-only baseline even when the file is missing or permissive", () =>
+    Effect.gen(function* () {
+      for (const contents of [
+        undefined,
+        JSON.stringify({ schemaVersion: 1, organization: "Example Corp" }),
+        JSON.stringify({
+          schemaVersion: 1,
+          organization: "Example Corp",
+          limits: {
+            clients: ["desktop", "local-browser", "remote"],
+            connect: true,
+            previewTunnel: true,
+          },
+        }),
+      ]) {
+        const policy = yield* loadFrom(contents);
+        assert.deepEqual(policy.summary?.limits, baselineLimits);
+        assert.isFalse(ManagedLimits.allowsRemoteClients(policy));
+        assert.isFalse(ManagedLimits.allowsConnect(policy));
+        assert.isDefined(ManagedPolicy.deniedBy(policy, "previewTunnel"));
+        assert.isTrue(ManagedLimits.allowsAuthPolicy(policy, "desktop-managed-local"));
+        assert.isTrue(ManagedLimits.allowsAuthPolicy(policy, "loopback-browser"));
+        assert.isFalse(ManagedLimits.allowsAuthPolicy(policy, "unsafe-no-auth"));
+        const error = yield* ManagedLimits.checkServerReachability(policy, {
+          authPolicy: "remote-reachable",
+          host: "0.0.0.0",
+          tailscaleServeEnabled: false,
+        }).pipe(Effect.flip);
+        assert.equal(error._tag, "ManagedPolicyRefusedError");
+      }
+    }),
+  );
+
+  it.effect("rejects a policy whose intersection has no approved clients", () =>
+    Effect.gen(function* () {
+      const error = yield* loadFrom(
+        JSON.stringify({
+          schemaVersion: 1,
+          organization: "Example Corp",
+          limits: { clients: ["remote"] },
+        }),
+      ).pipe(Effect.flip);
+      assert.include(error.reason, "remote-only");
+      const policy = yield* loadFrom(
+        JSON.stringify({
+          schemaVersion: 1,
+          organization: "Example Corp",
+          limits: { clients: ["desktop", "remote"] },
+        }),
+      );
+      assert.deepEqual(policy.summary?.limits?.clients, ["desktop"]);
+      assert.isFalse(ManagedLimits.allowsAuthPolicy(policy, "loopback-browser"));
     }),
   );
 
@@ -51,6 +142,7 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
         organization: "Example Corp",
         supportUrl: "https://it.example/t3",
         lockedSettings: ["storageCleanup.logsAfterDays"],
+        limits: baselineLimits,
       });
     }),
   );
@@ -82,6 +174,7 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
         }),
       );
       assert.deepEqual(policy.summary?.limits, {
+        ...baselineLimits,
         webhookTasks: false,
         telemetry: true,
         previewTunnel: false,
@@ -201,7 +294,7 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
         }),
       );
       const { providers, ...limits } = policy.summary?.limits ?? {};
-      assert.deepEqual(limits, { maxRuntimeMode: "auto-accept-edits" });
+      assert.deepEqual(limits, { ...baselineLimits, maxRuntimeMode: "auto-accept-edits" });
       // Under a ceiling, each driver's launch configuration is the administrator's.
       assert.deepEqual(providers?.lockedInstanceFields?.[ProviderDriverKind.make("claudeAgent")], [
         "config.binaryPath",
@@ -417,6 +510,7 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
         }),
       );
       assert.deepEqual<unknown>(policy.summary?.limits, {
+        ...baselineLimits,
         providers: {
           allowedDrivers: ["claudeAgent", "codex"],
           lockedInstanceFields: {
@@ -478,7 +572,7 @@ it.layer(NodeServices.layer)("ManagedPolicy.load", (it) => {
         };
         const policy = yield* loadFrom(JSON.stringify({ ...base, limits: { updates } }));
         const { feedUrl: _feedUrl, ...clientUpdates } = updates;
-        assert.deepEqual(policy.summary?.limits, { updates: clientUpdates });
+        assert.deepEqual(policy.summary?.limits, { ...baselineLimits, updates: clientUpdates });
         for (const invalid of [
           { mode: "auto", feedUrl: "http://updates.example/t3" },
           { mode: "manual" },

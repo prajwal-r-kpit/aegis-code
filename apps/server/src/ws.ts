@@ -194,6 +194,7 @@ import * as ProviderInstanceRegistry from "./provider/ProviderInstanceRegistry.t
 import * as AcpRegistrySupport from "@t3tools/provider-acp-registry/server/AcpRegistrySupport";
 import * as AcpRegistryRuntimeCoordinator from "@t3tools/provider-acp-registry/server/AcpRegistryRuntimeCoordinator";
 import * as ProviderMaintenanceRunner from "./provider/providerMaintenanceRunner.ts";
+import * as BeaconService from "./beacon/BeaconService.ts";
 import * as ProviderAuthService from "./provider/ProviderAuthService.ts";
 import * as ProviderInstallation from "./provider/providerInstallation.ts";
 import * as ServerSelfUpdate from "./cloud/selfUpdate.ts";
@@ -1581,6 +1582,7 @@ export const layerWsRpc = (
         yield* AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator;
       const acpRegistrySessions = yield* AcpRegistrySessions.AcpRegistrySessions;
       const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
+      const beacon = yield* BeaconService.BeaconService;
       const providerAuth = yield* ProviderAuthService.ProviderAuthService;
       const providerInstallation = yield* ProviderInstallation.ProviderInstallation;
       const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
@@ -2782,6 +2784,12 @@ export const layerWsRpc = (
             );
             return { outcome };
           }),
+        [WS_METHODS.beaconStatus]: () => beacon.status(currentSessionId),
+        [WS_METHODS.beaconSignIn]: () => beacon.signIn(currentSessionId),
+        [WS_METHODS.beaconCancelSignIn]: () => beacon.cancelSignIn(currentSessionId),
+        [WS_METHODS.beaconSignOut]: () => beacon.signOut(currentSessionId),
+        [WS_METHODS.beaconRefreshModels]: (input) => beacon.refreshModels(input, currentSessionId),
+        [WS_METHODS.beaconSelectModel]: (input) => beacon.selectModel(input, currentSessionId),
         [WS_METHODS.providerAuthStart]: (input) => providerAuth.start(input, currentSessionId),
         [WS_METHODS.providerAuthRespond]: (input) =>
           Effect.annotateCurrentSpan({ instanceId: input.instanceId }).pipe(

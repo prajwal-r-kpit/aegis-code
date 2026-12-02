@@ -1,7 +1,7 @@
 import {
+  type BeaconStatus,
   type ManagedPolicySummary,
   ProjectId,
-  resolveProviderInstanceEnabled,
   ProviderDriverKind,
   ProviderInstanceId,
   type ServerProvider,
@@ -10,231 +10,158 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 
 import {
-  cliTerminalStep,
-  codexCardProvider,
-  codexNeedsSetup,
-  groupWelcomeAgents,
-  turnedOnInstance,
+  isBeaconAccountReady,
+  welcomeAlternativeProviderReady,
+  welcomeBeaconReady,
   welcomeOffersPhone,
 } from "./welcomePage.logic";
 
-function provider(name: string, overrides: Partial<ServerProvider> = {}): ServerProvider {
-  return {
-    instanceId: ProviderInstanceId.make(name.toLowerCase()),
-    driver: ProviderDriverKind.make(name.toLowerCase()),
-    displayName: name,
-    enabled: true,
-    installed: true,
-    version: "1.0.0",
-    status: "ready",
-    auth: { status: "authenticated" },
-    checkedAt: "2026-08-23T00:00:00.000Z",
-    models: [],
-    slashCommands: [],
-    skills: [],
-    ...overrides,
-  };
-}
+const instanceId = ProviderInstanceId.make("beacon");
+const model = { id: "coding", name: "Coding", toolUse: true, imageInput: false };
+const status: BeaconStatus = {
+  phase: "signed-in",
+  authorizationUrl: null,
+  expiresAt: null,
+  account: "user",
+  clusters: ["first"],
+  cluster: "first",
+  models: [model],
+  model: null,
+  message: null,
+  providerInstanceId: instanceId,
+};
+const provider: ServerProvider = {
+  instanceId,
+  driver: ProviderDriverKind.make("beacon"),
+  enabled: true,
+  installed: true,
+  version: "1",
+  status: "ready",
+  auth: { status: "authenticated" },
+  checkedAt: "2026-01-01T00:00:00.000Z",
+  slashCommands: [],
+  skills: [],
+  models: [
+    {
+      slug: "coding",
+      name: "Coding",
+      isCustom: true,
+      isDefault: true,
+      capabilities: null,
+      supportsTextGeneration: false,
+    },
+  ],
+};
+const settings: Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides"> = {
+  providerInstances: { [instanceId]: { driver: provider.driver, enabled: true } },
+  projectSettingsOverrides: {},
+};
 
-const nameOf = (entry: ServerProvider) => entry.displayName ?? entry.driver;
-const names = (entries: ReadonlyArray<ServerProvider>) => entries.map(nameOf);
-const allowAll = () => true;
-
-describe("groupWelcomeAgents", () => {
-  it("lists agents on the computer by state, then name, and everything else by name", () => {
-    const groups = groupWelcomeAgents(
-      [
-        provider("Zeta", { auth: { status: "unauthenticated" }, status: "error" }),
-        provider("Codex"),
-        provider("Pi", { enabled: false, status: "disabled" }),
-        provider("Grok", { installed: false, status: "error", auth: { status: "unknown" } }),
-        provider("Claude"),
-        provider("Cursor", { installed: false, status: "warning", auth: { status: "unknown" } }),
-      ],
-      undefined,
-      nameOf,
-      allowAll,
-    );
-
-    expect(names(groups.found)).toEqual(["Claude", "Codex", "Zeta"]);
-    // Cursor is still being checked; it stays listed instead of disappearing.
-    expect(names(groups.available)).toEqual(["Cursor", "Grok", "Pi"]);
-    expect(groups.checking).toBe(true);
-    expect(groups.readyCount).toBe(2);
+describe("Beacon readiness", () => {
+  it("requires a signed-in account, entitled selected cluster, tool-use catalog and active instance", () => {
+    expect(isBeaconAccountReady(status)).toBe(true);
+    expect(isBeaconAccountReady(null)).toBe(false);
+    for (const patch of [
+      { phase: "signed-out" },
+      { phase: "signing-in" },
+      { phase: "error" },
+      { account: null },
+      { account: " " },
+      { clusters: [] },
+      { cluster: null },
+      { cluster: "foreign" },
+      { models: [] },
+      { models: [{ ...model, toolUse: false }] },
+      { providerInstanceId: null },
+    ] satisfies Partial<BeaconStatus>[]) {
+      expect(isBeaconAccountReady({ ...status, ...patch })).toBe(false);
+    }
   });
 
-  it("uses this computer's settings and keeps agents that failed to load with the found ones", () => {
-    const acpRegistry = ProviderDriverKind.make("acpRegistry");
-    const settings: Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides"> = {
-      providerInstances: {
-        [ProviderInstanceId.make("pi")]: { driver: ProviderDriverKind.make("pi") },
-        [ProviderInstanceId.make("registry")]: { driver: acpRegistry },
-      },
-      projectSettingsOverrides: {
-        [ProjectId.make("project-a")]: {
-          providerInstances: { [ProviderInstanceId.make("pi")]: { enabled: true } },
-        },
-      },
-    };
-    const groups = groupWelcomeAgents(
-      [
-        // The server checks Pi because project A turns it on; new projects still cannot use it.
-        provider("Pi"),
-        provider("Broken", {
-          enabled: false,
-          installed: false,
-          status: "error",
-          availability: "unavailable",
-          unavailableReason: "Invalid config for instance 'broken'.",
-        }),
-        // Signed in and healthy, but the server knows this CLI version is broken.
-        provider("Codex", {
-          compatibilityAdvisory: {
-            status: "broken",
-            message: "Update Codex to 0.170 or later.",
-            recommendedVersion: "0.170.0",
-            recommendedRange: null,
-          },
-        }),
-        // An ACP agent that is not prepared looks like one still being checked.
-        provider("Registry", {
-          driver: acpRegistry,
-          installed: false,
-          status: "warning",
-          auth: { status: "unknown" },
-        }),
-      ],
-      settings,
-      nameOf,
-      allowAll,
-    );
-
-    expect(names(groups.found)).toEqual(["Broken", "Codex", "Registry"]);
-    expect(names(groups.available)).toEqual(["Pi"]);
-    expect(groups.readyCount).toBe(0);
-    expect(groups.checking).toBe(false);
-  });
-
-  it("leaves out agents the computer's policy does not allow, ready or not", () => {
-    const groups = groupWelcomeAgents(
-      [provider("Codex"), provider("Blocked")],
-      undefined,
-      nameOf,
-      (entry) => entry.driver !== "blocked",
-    );
-
-    expect(names(groups.found)).toEqual(["Codex"]);
-    expect(groups.readyCount).toBe(1);
-  });
-
-  it("reports checking before the computer has sent its providers", () => {
-    expect(groupWelcomeAgents(undefined, undefined, nameOf, allowAll)).toEqual({
-      checking: true,
-      readyCount: 0,
-      found: [],
-      available: [],
-    });
-  });
-});
-
-describe("cliTerminalStep", () => {
-  it("waits for the CLI's own check, then opens its terminal unless Codex is ready", () => {
-    const codex = (overrides: Partial<ServerProvider> = {}) => provider("Codex", overrides);
-    const step = (overrides?: Partial<ServerProvider>) =>
-      cliTerminalStep(codex(overrides), undefined);
-
-    // Still the ChatGPT sign-in runtime, before the switch to the CLI lands.
-    expect(
-      step({
-        setup: { canAuthenticate: true, canInstall: true },
-        auth: { status: "unauthenticated" },
-      }),
-    ).toBe("wait");
-    expect(step({ installed: false, status: "warning", auth: { status: "unknown" } })).toBe("wait");
-    expect(step({ installed: false, status: "error", auth: { status: "unknown" } })).toBe("open");
-    expect(step({ auth: { status: "unauthenticated" } })).toBe("open");
-    // A check that timed out still gets the sign-in command.
-    expect(step({ status: "error", auth: { status: "unknown" } })).toBe("open");
-    // A broken version is updated from its row in Settings, signed in, signed out, or unchecked.
-    const broken = {
-      status: "broken",
-      message: "Update Codex.",
-      recommendedVersion: null,
-      recommendedRange: null,
-    } as const;
-    expect(step({ compatibilityAdvisory: broken })).toBe("done");
-    expect(step({ compatibilityAdvisory: broken, auth: { status: "unauthenticated" } })).toBe(
-      "done",
-    );
-    expect(
-      step({ compatibilityAdvisory: broken, status: "error", auth: { status: "unknown" } }),
-    ).toBe("done");
-    // Signed in but needing a look for another reason: a sign-in would not help.
-    expect(step({ status: "warning" })).toBe("done");
-    // Signed in from its home files with the binary gone: the installer.
-    expect(step({ installed: false, status: "error" })).toBe("open");
-    expect(step()).toBe("done");
-  });
-});
-
-describe("turnedOnInstance", () => {
-  it("turns an agent on even when older settings keep it off inside its config", () => {
-    const pi = ProviderDriverKind.make("pi");
-    expect(resolveProviderInstanceEnabled(turnedOnInstance({ driver: pi }))).toBe(true);
-    const migrated = turnedOnInstance({ driver: pi, config: { enabled: false, binaryPath: "pi" } });
-    expect(resolveProviderInstanceEnabled(migrated)).toBe(true);
-    expect(migrated.config).toEqual({ enabled: true, binaryPath: "pi" });
-  });
-});
-
-describe("codexNeedsSetup", () => {
-  it("opens the setup card only while Codex is not signed in", () => {
-    const setup = (overrides: Partial<ServerProvider>) =>
-      codexNeedsSetup(provider("Codex", overrides), undefined);
-
-    expect(setup({ installed: false, status: "error", auth: { status: "unknown" } })).toBe(true);
-    expect(setup({ auth: { status: "unauthenticated" } })).toBe(true);
-    // A check that timed out can still sign in with ChatGPT.
-    expect(setup({ status: "error", auth: { status: "unknown" } })).toBe(true);
-    // Signed in from its home files but the binary is gone: Install, not the card.
-    expect(setup({ installed: false, status: "error" })).toBe(false);
-    // A broken version gets Update on its row.
-    expect(
-      setup({
-        auth: { status: "unauthenticated" },
+  it("requires the matching enabled, authenticated and ready Beacon server catalog, not another agent", () => {
+    expect(welcomeBeaconReady(status, [provider], settings)).toBe(true);
+    expect(welcomeBeaconReady(null, [provider], settings)).toBe(false);
+    expect(welcomeBeaconReady(status, null, settings)).toBe(false);
+    expect(welcomeBeaconReady(status, [provider], null)).toBe(false);
+    for (const patch of [
+      { driver: ProviderDriverKind.make("claudeAgent") },
+      { instanceId: ProviderInstanceId.make("other") },
+      { enabled: false },
+      { installed: false },
+      { availability: "unavailable" },
+      { status: "error" },
+      { status: "warning" },
+      { auth: { status: "unknown" } },
+      { auth: { status: "unauthenticated" } },
+      { models: [] },
+      {
         compatibilityAdvisory: {
           status: "broken",
           message: null,
           recommendedVersion: null,
           recommendedRange: null,
         },
+      },
+    ] satisfies Partial<ServerProvider>[]) {
+      expect(welcomeBeaconReady(status, [{ ...provider, ...patch }], settings)).toBe(false);
+    }
+    const off = {
+      ...settings,
+      providerInstances: { [instanceId]: { driver: provider.driver, enabled: false } },
+      projectSettingsOverrides: {
+        [ProjectId.make("project")]: { providerInstances: { [instanceId]: { enabled: true } } },
+      },
+    };
+    expect(welcomeBeaconReady(status, [provider], off)).toBe(false);
+    expect(
+      welcomeBeaconReady(status, [provider], {
+        ...settings,
+        providerInstances: {
+          [instanceId]: { driver: provider.driver, config: { enabled: false } },
+        },
       }),
     ).toBe(false);
-    expect(setup({})).toBe(false);
-    const claude = provider("Claude", { auth: { status: "unauthenticated" } });
-    expect(codexNeedsSetup(claude, undefined)).toBe(false);
   });
 });
 
-describe("codexCardProvider", () => {
-  it("keeps the card on Codex's last status while a rebuild drops it, and closes once signed in", () => {
-    const signedOut = provider("Codex", { auth: { status: "unauthenticated" } });
-    const card = (providers: ReadonlyArray<ServerProvider>, last: ServerProvider | null = null) =>
-      codexCardProvider({ providers, instanceId: signedOut.instanceId, last, settings: undefined });
-
-    expect(card([signedOut])).toBe(signedOut);
-    // The instance is missing for one update while it is rebuilt.
-    expect(card([], signedOut)).toBe(signedOut);
-    expect(card([], provider("Other"))).toBeNull();
-    expect(card([provider("Codex")])).toBeNull();
-    expect(
-      codexCardProvider({
-        providers: [signedOut],
-        instanceId: null,
-        last: null,
-        settings: undefined,
-      }),
-    ).toBeNull();
+describe("alternative provider readiness", () => {
+  it("accepts ready Claude and Kiro instances without Beacon activation", () => {
+    for (const driver of ["claudeAgent", "kiro"]) {
+      const alternative = { ...provider, driver: ProviderDriverKind.make(driver) };
+      const config = {
+        ...settings,
+        providerInstances: { [instanceId]: { driver: alternative.driver, enabled: true } },
+      };
+      expect(welcomeAlternativeProviderReady(alternative, config)).toBe(true);
+      expect(welcomeAlternativeProviderReady(undefined, config)).toBe(false);
+      expect(welcomeAlternativeProviderReady(alternative, null)).toBe(false);
+      for (const patch of [
+        { enabled: false },
+        { installed: false },
+        { availability: "unavailable" },
+        { status: "error" },
+        { auth: { status: "unauthenticated" } },
+        { auth: { status: "unknown" } },
+        { models: [] },
+        {
+          compatibilityAdvisory: {
+            status: "broken",
+            message: null,
+            recommendedVersion: null,
+            recommendedRange: null,
+          },
+        },
+      ] satisfies Partial<ServerProvider>[]) {
+        expect(welcomeAlternativeProviderReady({ ...alternative, ...patch }, config)).toBe(false);
+      }
+      expect(
+        welcomeAlternativeProviderReady(alternative, {
+          ...config,
+          providerInstances: { [instanceId]: { driver: alternative.driver, enabled: false } },
+        }),
+      ).toBe(false);
+    }
+    expect(welcomeAlternativeProviderReady(provider, settings)).toBe(false);
   });
 });
 
@@ -253,9 +180,7 @@ describe("welcomeOffersPhone", () => {
         policy: undefined,
         ...input,
       });
-
     expect(offers({})).toBe(true);
-    // There is no pairing-code fallback; without T3 Connect the page leaves the phone out.
     expect(offers({ cloud: false })).toBe(false);
     expect(offers({ canShare: false })).toBe(false);
     expect(offers({ policy: policy({ connect: false }) })).toBe(false);

@@ -1,3 +1,5 @@
+import * as BeaconService from "../beacon/BeaconService.ts";
+import * as BeaconPlatform from "../beacon/BeaconPlatform.ts";
 import * as WorktreeBranchSync from "./WorktreeBranchSync.ts";
 import * as GuestShareService from "../guest/GuestShareService.ts";
 import * as UsageLimitRecoveryWorker from "./UsageLimitRecoveryWorker.ts";
@@ -160,6 +162,16 @@ const layerProviderSessionManagerProvided = ProviderSessionManager.layer.pipe(
       layerProviderEventIngestorProvided,
       ProjectionStore.layer,
       ProviderInstallationGate.layer,
+    ),
+  ),
+);
+
+const layerBeaconProvided = BeaconService.layer.pipe(
+  Layer.provide(
+    Layer.mergeAll(
+      BeaconPlatform.layer,
+      ProjectionStore.layer,
+      layerProviderSessionManagerProvided,
     ),
   ),
 );
@@ -434,6 +446,7 @@ export const layer = Layer.mergeAll(
 );
 
 export const layerProduction = Layer.mergeAll(
+  layerBeaconProvided,
   WorktreeBranchSync.layer.pipe(
     Layer.provide(Layer.merge(layerThreadManagementProvided, ProjectionStore.layer)),
   ),
