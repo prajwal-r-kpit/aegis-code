@@ -6,10 +6,12 @@ import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 import { ensureLocalApi } from "../../localApi";
 import { isBeaconAccountReady, welcomeBeaconReady } from "../../onboarding/welcomePage.logic";
+import { useEnvironment } from "../../state/environments";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
+import { Spinner } from "../ui/spinner";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
@@ -33,8 +35,13 @@ export function BeaconSettings({
 export function useBeaconSetup(environmentId: EnvironmentId, readOnly = false) {
   const gt = useGT();
   const permitted = useAtomValue(serverEnvironment.beaconStatus.permissionAtom(environmentId));
+  const environment = useEnvironment(environmentId);
+  const connected =
+    environment?.connection.phase === "connected" && environment.serverConfig !== null;
   const query = useEnvironmentQuery(
-    permitted ? serverEnvironment.beaconStatusQuery({ environmentId, input: {} }) : null,
+    permitted && connected
+      ? serverEnvironment.beaconStatusQuery({ environmentId, input: {} })
+      : null,
     useMessages(),
   );
   const signIn = useAtomCommand(serverEnvironment.beaconSignIn, { reportFailure: false });
@@ -55,11 +62,12 @@ export function useBeaconSetup(environmentId: EnvironmentId, readOnly = false) {
       ? reply.status
       : query.data
     : null;
-  const disabled = !permitted || readOnly || pending;
+  const disabled = !permitted || !connected || readOnly || pending;
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
   const config = useAtomValue(serverEnvironment.configValueAtom(environmentId));
   const ready =
     permitted &&
+    connected &&
     !pending &&
     !query.isPending &&
     error === null &&
@@ -72,6 +80,7 @@ export function useBeaconSetup(environmentId: EnvironmentId, readOnly = false) {
       setError(gt("Beacon returned an invalid sign-in address. Refresh status and try again."));
       return;
     }
+    setError(null);
     const opened = await settlePromise(() => ensureLocalApi().shell.openExternal(url));
     if (opened._tag === "Failure")
       setError(gt("Could not open the browser. Try reopening sign-in."));
@@ -98,6 +107,7 @@ export function useBeaconSetup(environmentId: EnvironmentId, readOnly = false) {
   return {
     status,
     disabled,
+    connected,
     permitted,
     pending,
     error,
@@ -121,8 +131,10 @@ export function useBeaconSetup(environmentId: EnvironmentId, readOnly = false) {
 
 export function BeaconSetupContent({
   setup,
+  startup = false,
 }: {
   readonly setup: ReturnType<typeof useBeaconSetup>;
+  readonly startup?: boolean;
 }) {
   const gt = useGT();
   const { status, permitted, pending, error, query, reply } = setup;
@@ -137,7 +149,7 @@ export function BeaconSetupContent({
           <Button
             size="sm"
             variant="outline"
-            disabled={!permitted || pending || query.isPending}
+            disabled={!permitted || !setup.connected || pending || query.isPending}
             onClick={setup.refresh}
           >
             <T>Refresh status</T>
@@ -150,14 +162,19 @@ export function BeaconSetupContent({
         </p>
       ) : null}
       <div className="space-y-3" aria-live="polite">
-        {pending || (query.isPending && status === null) ? (
-          <p className="text-sm">
-            <T>Checking Beacon...</T>
-          </p>
+        {pending || query.isPending ? (
+          <div className="flex items-center gap-2 text-sm">
+            <Spinner size="md" />
+            {startup ? (
+              <T>Restoring your Beacon account and activating models...</T>
+            ) : (
+              <T>Checking Beacon...</T>
+            )}
+          </div>
         ) : null}
-        {permitted && (error || query.error) ? (
+        {permitted && (error || query.error || (status?.phase === "error" && !status.message)) ? (
           <p role="alert" className="text-sm text-destructive-foreground">
-            {error ?? query.error}
+            {error ?? query.error ?? gt("Beacon is unavailable. Refresh status and try again.")}
           </p>
         ) : null}
         {status ? (

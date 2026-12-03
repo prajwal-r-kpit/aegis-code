@@ -77,11 +77,22 @@ async function fixture(output, options = {}) {
         stat: async () => ({ ...stat(path), ino: options.replaced === path ? 2 : 1 }),
         readFile: async () =>
           Buffer.from(
-            path.includes("aegis") ? "synthetic cluster config" : "synthetic credentials",
+            path.includes("/.config/aegis/")
+              ? "synthetic cluster config"
+              : JSON.stringify(
+                  path.startsWith("/synthetic/session-") && options.refreshed
+                    ? options.refreshed
+                    : {
+                        accessToken: "synthetic-access",
+                        refreshToken: "synthetic-refresh",
+                        expiresAt: 100,
+                      },
+                ),
           ),
         close: async () => {},
       };
     },
+    rename: async () => {},
     writeFile: async (...args) => {
       calls.written.push(args);
     },
@@ -101,6 +112,10 @@ async function fixture(output, options = {}) {
     },
     setTimeout: (fn, ms) => {
       calls.timers.push(ms);
+      if (options.instantTimeout && ms === 2000) {
+        queueMicrotask(fn);
+        return undefined;
+      }
       return setTimeout(fn, 1);
     },
   };
@@ -193,10 +208,8 @@ NodeTest.test(
     NodeAssert.strict.match(project.password, /^[0-9a-f]{64}$/);
     NodeAssert.strict.equal(f.calls.spawn[0][2].env.AEGIS_SERVER_PASSWORD, project.password);
     NodeAssert.strict.deepEqual(
-      f.calls.opened.map(([path]) => path),
+      f.calls.opened.slice(0, 2).map(([path]) => path),
       [
-        `${config.runtimeHome}/.config/aegis/.aegis.json`,
-        `${config.runtimeHome}/.config/beacon/beacon-code/platform-credentials.json`,
         `${config.runtimeHome}/.config/aegis/.aegis.json`,
         `${config.runtimeHome}/.config/beacon/beacon-code/platform-credentials.json`,
       ],
@@ -217,6 +230,35 @@ NodeTest.test(
     NodeAssert.strict.equal(f.calls.removed.length, 2);
   },
 );
+
+NodeTest.test("copies child refreshes back before deleting the isolated session home", async () => {
+  const refreshed = {
+    accessToken: "synthetic-new",
+    refreshToken: "synthetic-refresh",
+    expiresAt: 200,
+  };
+  const f = await fixture(listening, { refreshed });
+  const runtime = await f.launchProjectRuntime(config, "/synthetic/project", signal());
+  const writes = f.calls.written.filter(([path]) => path.endsWith(".tmp"));
+  NodeAssert.strict.equal(writes.length, 1);
+  NodeAssert.strict.deepEqual(JSON.parse(writes[0][1]), refreshed);
+  NodeAssert.strict.deepEqual(writes[0][2], { flag: "wx", mode: 0o600 });
+  await runtime.stop();
+  NodeAssert.strict.equal(f.calls.written.filter(([path]) => path.endsWith(".tmp")).length, 2);
+  NodeAssert.strict.equal(f.calls.removed.at(-1)[0], "/synthetic/session-1");
+});
+
+NodeTest.test("does not copy stale refreshes or credentials for a different login", async () => {
+  for (const refreshed of [
+    { accessToken: "synthetic-stale", refreshToken: "synthetic-refresh", expiresAt: 99 },
+    { accessToken: "synthetic-other", refreshToken: "other-refresh", expiresAt: 200 },
+  ]) {
+    const f = await fixture(listening, { refreshed });
+    const runtime = await f.launchProjectRuntime(config, "/synthetic/project", signal());
+    await runtime.stop();
+    NodeAssert.strict.equal(f.calls.written.filter(([path]) => path.endsWith(".tmp")).length, 0);
+  }
+});
 
 NodeTest.test(
   "forwards GitHub authentication and keyring access without inheriting provider credentials",
@@ -381,6 +423,34 @@ NodeTest.test(
     NodeAssert.strict.equal(dead.alive(), false);
     await dead.stop();
     NodeAssert.strict.deepEqual(exited.calls.signals, []);
+  },
+);
+
+NodeTest.test("startup reason survives credential cleanup failure after process exit", async () => {
+  const f = await fixture(["x".repeat(65537)], { refreshed: {} });
+  await NodeAssert.strict.rejects(f.launchProjectRuntime(config, "/synthetic/project", signal()), {
+    ...sanitized,
+    reason: "output",
+    cleanupCompleted: true,
+  });
+  NodeAssert.strict.deepEqual(f.calls.signals, ["SIGTERM"]);
+  NodeAssert.strict.equal(f.calls.removed.at(-1)[0], "/synthetic/session-1");
+});
+
+NodeTest.test(
+  "startup reason survives unsuccessful termination without live home deletion",
+  async () => {
+    const f = await fixture(["x".repeat(65537)], { stubborn: true, instantTimeout: true });
+    await NodeAssert.strict.rejects(
+      f.launchProjectRuntime(config, "/synthetic/project", signal()),
+      {
+        ...sanitized,
+        reason: "output",
+        cleanupCompleted: false,
+      },
+    );
+    NodeAssert.strict.deepEqual(f.calls.signals, ["SIGTERM", "SIGKILL"]);
+    NodeAssert.strict.equal(f.calls.removed.length, 0);
   },
 );
 

@@ -7,7 +7,6 @@ import * as EnvironmentRegistry from "../connection/registry.ts";
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import { createEnvironmentQueryAtomFamily, createEnvironmentRpcCommand } from "./runtime.ts";
 import { beaconShouldPoll } from "./beaconFlow.ts";
-export { beaconShouldPoll } from "./beaconFlow.ts";
 
 export function createBeaconAtoms<R, ER>(
   runtime: Atom.AtomRuntime<EnvironmentRegistry.EnvironmentRegistry | R, ER>,

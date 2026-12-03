@@ -18,18 +18,37 @@ export async function launch(cluster, credentials, binary, stateDir) {
   )
     throw new Error("Beacon runtime setup failed");
   const parent = NodePath.join(stateDir, "beacon");
-  await NodeFSP.mkdir(parent, { recursive: true, mode: 0o700 });
-  const runtimeHome = await NodeFSP.mkdtemp(NodePath.join(parent, "aegis-"));
+  let runtimeHome;
   let runtime;
   let stage = "provision";
   let closed = false;
-  const close = async () => {
-    if (closed) return;
-    closed = true;
-    await runtime?.stop();
-    await NodeFSP.rm(runtimeHome, { recursive: true, force: true });
+  let closePromise;
+  let launchStopped = true;
+  let latest;
+  const readCredentials = async () => {
+    if (!runtime) return undefined;
+    const value = await runtime.credentials();
+    latest = { ...value, expiresAt: value.expiresAt * 1000 };
+    return latest;
   };
+  const close = () =>
+    (closePromise ??= (async () => {
+      closed = true;
+      try {
+        await runtime?.stop();
+      } catch (error) {
+        if (!runtime || !runtime.stopped()) throw error;
+      }
+      try {
+        await readCredentials();
+      } finally {
+        if (runtimeHome && launchStopped)
+          await NodeFSP.rm(runtimeHome, { recursive: true, force: true });
+      }
+    })());
   try {
+    await NodeFSP.mkdir(parent, { recursive: true, mode: 0o700 });
+    runtimeHome = await NodeFSP.mkdtemp(NodePath.join(parent, "aegis-"));
     const configHome = NodePath.join(runtimeHome, ".config");
     const beaconHome = NodePath.join(configHome, "beacon", "beacon-code");
     const aegisHome = NodePath.join(configHome, "aegis");
@@ -72,10 +91,13 @@ export async function launch(cluster, credentials, binary, stateDir) {
       runtimeHome,
       models: catalog.models,
       close,
+      credentials: () => (closed ? Promise.resolve(latest) : readCredentials()),
       alive: () => !closed && runtime.alive(),
     };
   } catch (error) {
-    await close();
+    // A failed launcher may still own a process; never remove its source home without confirmed exit.
+    if (stage === "launch" && error?.cleanupCompleted === false) launchStopped = false;
+    await close().catch(() => {});
     if (
       stage === "launch" &&
       ["managed-home", "spawn", "exit", "timeout", "output", "aborted"].includes(error?.reason)

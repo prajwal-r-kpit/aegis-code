@@ -17,6 +17,7 @@ export interface Child {
   runtimeHome: string;
   models: ReadonlyArray<{ id: string; name: string }>;
   close(): Promise<void>;
+  credentials(): Promise<Credentials | undefined>;
   readonly alive: () => boolean;
 }
 export class BeaconPlatform extends Context.Service<

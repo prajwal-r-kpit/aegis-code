@@ -58,6 +58,9 @@
         "src/bin.ts!",
         "src/claude-history-worker.ts!",
         "src/process-launcher.ts!",
+        // Documented opt-in CLI and standalone suites invoked directly with node --test.
+        "scripts/beacon-opencode.mjs",
+        "{scripts,src}/**/*.node-test.{mjs,ts}",
         "scripts/cli.ts",
         "scripts/fetch-expo-schema.ts",
         "scripts/probe-claude-fork-local-rollback-replay.ts",
@@ -74,6 +77,9 @@
       // Native and disk-loaded provider packages stay external to the bundle; the
       // CLI archive and desktop sidecar stage them from this manifest.
       "ignoreDependencies": [
+        // builtInDrivers, settingsSecrets, and aegisRuntime import this workspace
+        // through relative source paths, which Knip does not count as dependency use.
+        "@t3tools/provider-beacon",
         "@effect/platform-node-shared",
         "@t3tools/web",
         "@napi-rs/keyring",
@@ -107,7 +113,11 @@
     "apps/web": {
       // Worktree setup (scripts/setup-worktree.ts) runs this directly, and evidence
       // fixtures run under node.
-      "entry": ["scripts/warm-dep-cache.ts", "test/fixtures/**/*.mjs"],
+      "entry": [
+        "scripts/warm-dep-cache.ts",
+        "test/fixtures/**/*.mjs",
+        "src/**/*.node-test.{mjs,ts}",
+      ],
       // UI component modules are copied and adapted as cohesive sets. Keep their
       // named subcomponents even before they have callers; the file audit still
       // reports an entire component module when nothing imports it.
@@ -162,6 +172,14 @@
     "packages/*": {
       // These workspace packages are private to this monorepo.
       "includeEntryExports": true,
+      // Standalone node:test suites are invoked directly, outside Vitest.
+      "entry": ["src/**/*.node-test.{mjs,ts}"],
+    },
+    "packages/client-runtime": {
+      "includeEntryExports": true,
+      "entry": ["src/**/*.node-test.{mjs,ts}"],
+      // providerClients imports this workspace through a relative source path.
+      "ignoreDependencies": ["@t3tools/provider-beacon"],
     },
     "packages/effect-acp": {
       "includeEntryExports": true,

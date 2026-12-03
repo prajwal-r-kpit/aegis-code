@@ -1,6 +1,9 @@
 import { assert, it } from "@effect/vitest";
 import * as Digest from "effect/crypto/Digest";
 import * as Effect from "effect/Effect";
+import * as Deferred from "effect/Deferred";
+import * as Fiber from "effect/Fiber";
+import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import {
@@ -113,6 +116,7 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
   let invalid = false;
   let failResolve = false;
   let failLaunch = false;
+  let launchGate = Effect.void;
   let launchStage: BeaconError["stage"];
   let failWrite = false;
   let overrideWrite = false;
@@ -120,6 +124,11 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
   let disableWrite: "instance" | "config" | undefined;
   let failRelease = false;
   let failDiscovery = false;
+  let accountFailure: "network" | "http" | "malformed-refresh" | undefined;
+  let refresh = false;
+  let runtimeCredentials:
+    | { accessToken: string; refreshToken: string; expiresAt: number }
+    | undefined;
   let publication:
     | "ready"
     | "missing"
@@ -257,7 +266,19 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
             fetchImpl: async (url) => {
               if (invalid) return new Response("", { status: 401 });
               const path = new URL(url).pathname;
-              if (path.endsWith("user-clusters"))
+              if (path.endsWith("verifyToken"))
+                return Response.json(
+                  accountFailure === "malformed-refresh"
+                    ? { success: true, data: {} }
+                    : { success: true, data: "refreshed-token" },
+                );
+              if (path.endsWith("user-clusters")) {
+                if (accountFailure === "network") throw new Error("synthetic-network-failure");
+                if (accountFailure === "http") return new Response("", { status: 503 });
+                if (refresh) {
+                  refresh = false;
+                  return new Response("", { status: 401 });
+                }
                 return Response.json({
                   username: "user",
                   clusters,
@@ -276,6 +297,7 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
                     ]),
                   ),
                 });
+              }
               if (path.endsWith("models")) {
                 if (failDiscovery) throw new Error("synthetic-secret-upstream-body");
                 return Response.json({ models: modelIds });
@@ -288,6 +310,7 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
           Effect.gen(function* () {
             assert.strictEqual(binary, "/mock/aegis");
             events.push("launch");
+            yield* launchGate;
             if (failLaunch)
               return yield* new BeaconError({
                 operation: "selectModel",
@@ -299,6 +322,7 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
               password: "private",
               runtimeHome: "/isolated/runtime",
               models: modelIds.map((id) => ({ id, name: id === "model" ? "Model" : id })),
+              credentials: async () => runtimeCredentials,
               alive: () => alive,
               close: async () => {
                 alive = false;
@@ -313,6 +337,15 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
     layer: BeaconService.layer.pipe(Layer.provide(dependencies)),
     events,
     stored: () => stored,
+    accountFailure: (value: typeof accountFailure) => {
+      accountFailure = value;
+    },
+    refresh: () => {
+      refresh = true;
+    },
+    runtimeCredentials: (value: typeof runtimeCredentials) => {
+      runtimeCredentials = value;
+    },
     snapshot: () => snapshot,
     publish: (value: typeof publication) => {
       publication = value;
@@ -325,6 +358,12 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
     },
     invalidate: () => {
       invalid = true;
+    },
+    resumeLaunch: () => {
+      failLaunch = false;
+    },
+    launchGate: (effect: Effect.Effect<void>) => {
+      launchGate = effect;
     },
     failLaunch: (stage?: BeaconError["stage"]) => {
       failLaunch = true;
@@ -347,6 +386,187 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
     },
   };
 };
+
+it.effect(
+  "startup activation recovers once without restoring auth or claiming premature readiness",
+  () => {
+    const h = harness(undefined, ["AD-IDE"]);
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const service = yield* BeaconService.BeaconService;
+        h.failLaunch("health");
+        const failed = yield* service.status("owner");
+        assert.strictEqual(failed.phase, "error");
+        assert.strictEqual(failed.account, "user");
+        assert.isNull(failed.providerInstanceId);
+        h.resumeLaunch();
+        const ready = yield* service.status("owner");
+        assert.strictEqual(ready.providerInstanceId, beaconId);
+        assert.isNull(ready.message);
+        yield* service.status("owner");
+        assert.strictEqual(h.events.filter((event) => event === "launch").length, 2);
+        assert.isFalse(h.events.includes("secret-remove"));
+      }).pipe(Effect.provide(h.layer)),
+    );
+  },
+);
+
+it.effect("permanent startup failure exhausts recovery but manual refresh can retry", () => {
+  const h = harness(undefined, ["AD-IDE"]);
+  return Effect.scoped(
+    Effect.gen(function* () {
+      const service = yield* BeaconService.BeaconService;
+      h.failLaunch("catalog");
+      yield* service.status("owner");
+      const exhausted = yield* service.status("owner");
+      assert.strictEqual(exhausted.phase, "error");
+      assert.isNull(exhausted.providerInstanceId);
+      for (let i = 0; i < 3; i++) assert.deepEqual(yield* service.status("owner"), exhausted);
+      assert.strictEqual(h.events.filter((event) => event === "launch").length, 2);
+      h.resumeLaunch();
+      assert.strictEqual(
+        (yield* service.refreshModels({ cluster: "AD-IDE" }, "owner")).providerInstanceId,
+        beaconId,
+      );
+      assert.strictEqual(h.events.filter((event) => event === "launch").length, 3);
+    }).pipe(Effect.provide(h.layer)),
+  );
+});
+
+it.effect("cancelled status cannot abandon runtime acquisition or publish partial settings", () => {
+  const h = harness(undefined, ["AD-IDE"]);
+  return Effect.scoped(
+    Effect.gen(function* () {
+      const service = yield* BeaconService.BeaconService;
+      const entered = yield* Deferred.make<void>();
+      const release = yield* Deferred.make<void>();
+      h.launchGate(
+        Deferred.succeed(entered, undefined).pipe(Effect.andThen(Deferred.await(release))),
+      );
+      const caller = yield* service.status("owner").pipe(Effect.forkScoped);
+      yield* Deferred.await(entered);
+      const cancellation = yield* Fiber.interrupt(caller).pipe(
+        Effect.forkChild({ startImmediately: true }),
+      );
+      assert.isUndefined(h.snapshot().providerInstances[beaconId]);
+      yield* Deferred.succeed(release, undefined);
+      yield* Fiber.join(cancellation);
+      assert.isTrue(Exit.isFailure(yield* Fiber.await(caller)));
+      const status = yield* service.status("owner");
+      assert.strictEqual(status.providerInstanceId, beaconId);
+      assert.isNull(status.message);
+      assert.strictEqual(h.events.filter((event) => event === "launch").length, 1);
+    }).pipe(Effect.provide(h.layer)),
+  );
+});
+
+it.effect("service restart restores refreshed credentials from the same durable store", () => {
+  const h = harness(undefined, ["AD-IDE"]);
+  return Effect.gen(function* () {
+    const run = Effect.scoped(
+      Effect.gen(function* () {
+        const service = yield* BeaconService.BeaconService;
+        const status = yield* service.status("owner");
+        assert.strictEqual(status.phase, "signed-in");
+        assert.strictEqual(status.account, "user");
+        assert.strictEqual(status.providerInstanceId, beaconId);
+      }).pipe(Effect.provide(h.layer)),
+    );
+    h.refresh();
+    yield* run;
+    const persisted = h.stored();
+    assert.isTrue(new TextDecoder().decode(persisted).includes("refreshed-token"));
+    yield* run;
+    assert.deepEqual(h.stored(), persisted);
+    assert.strictEqual(h.events.filter((event) => event === "launch").length, 2);
+    assert.isFalse(h.events.includes("secret-remove"));
+  });
+});
+
+it.effect.each(["network", "http", "malformed-refresh"] as const)(
+  "startup restore preserves credentials and retries after %s failure",
+  (failure) => {
+    const h = harness(undefined, ["AD-IDE"]);
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const service = yield* BeaconService.BeaconService;
+        h.accountFailure(failure);
+        if (failure === "malformed-refresh") h.refresh();
+        const before = h.stored();
+        const failed = yield* service.status("owner");
+        assert.strictEqual(failed.phase, "error");
+        assert.isNull(failed.providerInstanceId);
+        assert.deepEqual(h.stored(), before);
+        h.accountFailure(undefined);
+        const recovered = yield* service.status("owner");
+        assert.strictEqual(recovered.phase, "signed-in");
+        assert.strictEqual(recovered.account, "user");
+        assert.strictEqual(recovered.providerInstanceId, beaconId);
+        assert.isFalse(h.events.includes("secret-remove"));
+      }).pipe(Effect.provide(h.layer)),
+    );
+  },
+);
+
+it.effect("definitive startup rejection clears stored auth and remains signed out", () => {
+  const h = harness();
+  return Effect.scoped(
+    Effect.gen(function* () {
+      const service = yield* BeaconService.BeaconService;
+      h.invalidate();
+      assert.strictEqual((yield* service.status("owner")).phase, "signed-out");
+      assert.isUndefined(h.stored());
+      assert.strictEqual((yield* service.status("owner")).phase, "signed-out");
+      assert.strictEqual(h.events.filter((event) => event === "secret-remove").length, 1);
+    }).pipe(Effect.provide(h.layer)),
+  );
+});
+
+it.effect("startup discovery retries without forgetting the verified account", () => {
+  const h = harness(undefined, ["AD-IDE"]);
+  return Effect.scoped(
+    Effect.gen(function* () {
+      const service = yield* BeaconService.BeaconService;
+      h.failDiscovery(true);
+      const failed = yield* service.status("owner");
+      assert.strictEqual(failed.phase, "signed-in");
+      assert.strictEqual(failed.account, "user");
+      assert.isNull(failed.providerInstanceId);
+      h.failDiscovery(false);
+      assert.strictEqual((yield* service.status("owner")).providerInstanceId, beaconId);
+    }).pipe(Effect.provide(h.layer)),
+  );
+});
+
+it.effect(
+  "runtime refresh is durable on shutdown but cannot resurrect a signed-out account",
+  () => {
+    const h = harness(undefined, ["AD-IDE"]);
+    return Effect.gen(function* () {
+      yield* Effect.scoped(
+        Effect.gen(function* () {
+          const service = yield* BeaconService.BeaconService;
+          yield* service.status("owner");
+          h.runtimeCredentials({
+            accessToken: "child-refreshed-token",
+            refreshToken: "refresh",
+            expiresAt: 4102445400000,
+          });
+        }).pipe(Effect.provide(h.layer)),
+      );
+      assert.isTrue(new TextDecoder().decode(h.stored()).includes("child-refreshed-token"));
+      yield* Effect.scoped(
+        Effect.gen(function* () {
+          const service = yield* BeaconService.BeaconService;
+          assert.strictEqual((yield* service.status("owner")).phase, "signed-in");
+          yield* service.signOut("owner");
+          assert.isUndefined(h.stored());
+        }).pipe(Effect.provide(h.layer)),
+      );
+      assert.isUndefined(h.stored());
+    });
+  },
+);
 
 it.effect.each([
   ["other", "ade", "ade-ide", "AD-IDE"],

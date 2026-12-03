@@ -208,16 +208,20 @@ export function normalizeVariant(value: string | undefined) {
 export function validateCatalog(settings: BeaconSettings, value: unknown) {
   const decoded = decode(Models, value);
   if (
+    new Set(decoded.models.map((model) => model.id)).size !== decoded.models.length ||
     decoded.models.some(
       (model) => new Set(model.variants.map(normalizeVariant)).size !== model.variants.length,
     )
   )
     throw new AegisTransportError("protocol");
+  // /models lists every configured native provider; Beacon setup and session routing own only Beacon rows.
   const catalog = {
-    models: decoded.models.map((model) => ({
-      ...model,
-      variants: model.variants.map(normalizeVariant).filter(Boolean),
-    })),
+    models: decoded.models
+      .filter((model) => model.provider === "beacon")
+      .map((model) => ({
+        ...model,
+        variants: model.variants.map(normalizeVariant).filter(Boolean),
+      })),
     current: { ...decoded.current, variant: normalizeVariant(decoded.current.variant) },
   };
   const ids = new Set(catalog.models.map((model) => model.id));

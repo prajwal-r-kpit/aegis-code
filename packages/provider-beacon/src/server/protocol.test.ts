@@ -1419,10 +1419,21 @@ describe("Beacon boundary", () => {
     expect(
       validateCatalog(settings, { models: [model], current: { id: model.id, variant: "" } }).models,
     ).toHaveLength(1);
-    for (const models of [[], [model, model]])
+    const other = { ...model, id: "other-model", provider: "openai" };
+    expect(
+      validateCatalog(settings, { models: [model, other], current: { id: model.id, variant: "" } })
+        .models,
+    ).toEqual([model]);
+    for (const models of [[], [model, model], [model, { ...other, id: model.id }], [other]])
       expect(() =>
         validateCatalog(settings, { models, current: { id: model.id, variant: "" } }),
       ).toThrow("Beacon transport failed");
+    expect(() =>
+      validateCatalog(settings, {
+        models: [model, other],
+        current: { id: other.id, variant: "" },
+      }),
+    ).toThrow("Beacon transport failed");
   });
   it("rejects credentials in URLs, insecure remote endpoints and empty authentication", () => {
     for (const url of [

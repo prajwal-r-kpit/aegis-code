@@ -19,7 +19,7 @@ const models = [{ id: "synthetic-model", name: "Synthetic model" }];
 let moduleId = 0;
 
 // Only the source is read from disk; runtime filesystem, processes, and client I/O are mocked.
-async function harness({ failAt, stopError, stopGate, launchReason } = {}) {
+async function harness({ failAt, stopError, stopGate, launchReason, cleanupCompleted } = {}) {
   const events = [];
   const directories = [];
   const files = new Map();
@@ -37,6 +37,11 @@ async function harness({ failAt, stopError, stopGate, launchReason } = {}) {
       aliveCalls++;
       return live;
     },
+    stopped: () => !live,
+    credentials: async () => ({
+      ...credentials,
+      expiresAt: Math.floor(credentials.expiresAt / 1000),
+    }),
     async stop() {
       events.push("stop-start");
       if (stopGate) await stopGate;
@@ -48,9 +53,11 @@ async function harness({ failAt, stopError, stopGate, launchReason } = {}) {
   const mocks = {
     fs: {
       async mkdir(path, options) {
+        fail("mkdir");
         directories.push({ path, options });
       },
       async mkdtemp(prefix) {
+        fail("mkdtemp");
         NodeAssert.equal(prefix, `${stateDir}/beacon/aegis-`);
         events.push("home-created");
         return runtimeHome;
@@ -75,6 +82,7 @@ async function harness({ failAt, stopError, stopGate, launchReason } = {}) {
       if (launchReason)
         throw Object.assign(new Error("Synthetic private launch failure"), {
           reason: launchReason,
+          cleanupCompleted,
         });
       fail("launch");
       return runtime;
@@ -226,6 +234,25 @@ NodeTest.test(
   },
 );
 
+NodeTest.test(
+  "converts refreshed native expiry to milliseconds and retains it after cleanup",
+  async () => {
+    const h = await harness();
+    const result = await h.launch();
+    h.runtime.credentials = async () => ({
+      accessToken: "synthetic-refreshed",
+      refreshToken: credentials.refreshToken,
+      expiresAt: 1800000600,
+    });
+    await result.close();
+    NodeAssert.deepEqual(await result.credentials(), {
+      accessToken: "synthetic-refreshed",
+      refreshToken: credentials.refreshToken,
+      expiresAt: 1800000600000,
+    });
+  },
+);
+
 NodeTest.test("close waits for confirmed stop before removing the owned home", async () => {
   let confirmStop;
   const stopGate = new Promise((resolve) => {
@@ -276,7 +303,7 @@ NodeTest.test("failed close stop does not remove a possibly live runtime's home"
   const h = await harness({ stopError });
   const result = await h.launch();
   await NodeAssert.rejects(result.close, (error) => error === stopError);
-  await result.close();
+  await NodeAssert.rejects(result.close, (error) => error === stopError);
   NodeAssert.equal(result.alive(), false);
   NodeAssert.equal(h.events.filter((event) => event === "stop-start").length, 1);
   NodeAssert.ok(!h.events.includes("stop-confirmed"));
@@ -291,15 +318,52 @@ for (const reason of ["managed-home", "spawn", "exit", "timeout", "output", "abo
   });
 }
 
+NodeTest.test("failed launcher retains source home when termination is unconfirmed", async () => {
+  const h = await harness({ launchReason: "output", cleanupCompleted: false });
+  await NodeAssert.rejects(h.launch, { message: "Beacon runtime setup failed", stage: "output" });
+  NodeAssert.ok(!h.events.includes("home-removed"));
+});
+
 NodeTest.test(
   "setup failure with failed stop retains the possibly live runtime's home",
   async () => {
     const stopError = new Error("Synthetic stop failure");
     const h = await harness({ failAt: "models", stopError });
-    await NodeAssert.rejects(h.launch);
+    await NodeAssert.rejects(h.launch, {
+      message: "Beacon runtime setup failed",
+      stage: "catalog",
+    });
     NodeAssert.equal(h.events.at(-1), "stop-start");
     NodeAssert.ok(!h.events.includes("stop-confirmed"));
     NodeAssert.ok(!h.events.includes("home-removed"));
+  },
+);
+
+for (const failAt of ["mkdir", "mkdtemp"]) {
+  NodeTest.test(
+    `${failAt} failure reports provisioning without deleting an unowned home`,
+    async () => {
+      const h = await harness({ failAt });
+      await NodeAssert.rejects(h.launch, {
+        message: "Beacon runtime setup failed",
+        stage: "provision",
+      });
+      NodeAssert.ok(!h.events.includes("home-removed"));
+      NodeAssert.ok(!h.events.includes("launch"));
+    },
+  );
+}
+
+NodeTest.test(
+  "credential read failure after confirmed stop still removes the owned home",
+  async () => {
+    const h = await harness();
+    const result = await h.launch();
+    h.runtime.credentials = async () => {
+      throw new Error("synthetic-private-read");
+    };
+    await NodeAssert.rejects(result.close);
+    NodeAssert.equal(h.events.at(-1), "home-removed");
   },
 );
 

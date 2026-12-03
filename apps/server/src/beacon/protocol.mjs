@@ -119,10 +119,13 @@ export class BeaconClient {
         if (error.status === 401 || error.status === 403) await this.store.remove();
         throw error;
       }
-      if (result.success !== true || !tokenValid(result.data)) {
+      if (result?.success === false) {
         await this.store.remove();
         fail("Beacon session expired. Run login again.");
       }
+      // A malformed success response is not proof that the refresh credential was revoked.
+      if (result?.success !== true || !tokenValid(result.data))
+        fail("Beacon returned an invalid refresh response.");
       await this.store.save({
         ...credentials,
         accessToken: result.data,

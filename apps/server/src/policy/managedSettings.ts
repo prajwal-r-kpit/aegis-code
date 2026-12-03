@@ -174,15 +174,6 @@ export interface ManagedSettings {
     | undefined;
 }
 
-export const unmanagedSettings: ManagedSettings = {
-  keepStored: undefined,
-  withDefaults: (persisted) => persisted,
-  defaults: DEFAULT_SERVER_SETTINGS,
-  applyLocks: (settings) => settings,
-  vetWrite: (_current, next) => ({ _tag: "Allowed", settings: next }),
-  lockedPaths: [],
-};
-
 interface Entry {
   readonly path: string;
   readonly segments: Segments;

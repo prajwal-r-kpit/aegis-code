@@ -76,6 +76,8 @@ const make = Effect.gen(function* () {
   const lock = yield* Semaphore.make(1);
   let credentials: Credentials | undefined;
   let restored = false;
+  let restoreCleaned = false;
+  let startupAttemptsRemaining = 0;
   let current = empty();
   let flow: { owner: string; login: BeaconPlatform.Login } | undefined;
   let child: BeaconPlatform.Child | undefined;
@@ -100,12 +102,29 @@ const make = Effect.gen(function* () {
         credentials = undefined;
       },
     });
+  const syncRuntimeCredentials = Effect.fn("BeaconService.syncRuntimeCredentials")(function* (
+    running: BeaconPlatform.Child | undefined,
+    operation: BeaconOperation,
+  ) {
+    if (!running || !credentials) return;
+    const updated = yield* io(operation, running.credentials);
+    if (
+      updated &&
+      updated.refreshToken === credentials.refreshToken &&
+      updated.expiresAt > credentials.expiresAt
+    ) {
+      credentials = updated;
+      yield* persist(operation);
+    }
+  });
   const stop = Effect.fn("BeaconService.stop")(function* (operation: BeaconOperation) {
     // Revoke the gateway before fallible projection/settings work can delay shutdown.
     const running = child;
     child = undefined;
     current = { ...current, model: null, providerInstanceId: null };
     const closed = yield* Effect.exit(running ? io(operation, running.close) : Effect.void);
+    if (running && Exit.isFailure(closed)) child = running;
+    const synced = yield* Effect.exit(syncRuntimeCredentials(running, operation));
     const released = yield* Effect.exit(
       Effect.gen(function* () {
         const threadIds = yield* safe(operation, projections.getRecoveryThreadIds("runtime"));
@@ -153,7 +172,7 @@ const make = Effect.gen(function* () {
           );
       }),
     );
-    for (const result of [closed, released, removed])
+    for (const result of [closed, synced, released, removed])
       if (Exit.isFailure(result)) return yield* Effect.failCause(result.cause);
   });
   const invalidate = Effect.fn("BeaconService.invalidate")(function* (operation: BeaconOperation) {
@@ -162,6 +181,7 @@ const make = Effect.gen(function* () {
       return;
     }
     current = empty();
+    restored = true;
     yield* stop(operation).pipe(Effect.ensuring(safe(operation, secret.remove)));
   });
   const activateCluster = Effect.fn("BeaconService.activateCluster")(function* (
@@ -178,14 +198,26 @@ const make = Effect.gen(function* () {
       policy?.lockedSettings.some(
         (path) => path === "providerInstances" || path.startsWith("providerInstances."),
       )
-    )
+    ) {
+      current = {
+        ...current,
+        phase: "error",
+        message: "Beacon activation failed: managed provider policy does not permit activation.",
+      };
       return yield* new BeaconError({ operation });
+    }
     const existing = snapshot.providerInstances[instanceId];
     if (
       existing &&
       (existing.displayName !== "Beacon" || !["beacon", "opencode"].includes(existing.driver))
-    )
+    ) {
+      current = {
+        ...current,
+        phase: "error",
+        message: "Beacon activation failed: the managed provider identifier is already in use.",
+      };
       return yield* new BeaconError({ operation });
+    }
     const configured = existing?.driver === "beacon" ? existing.config : undefined;
     const binaryPath =
       configured &&
@@ -231,6 +263,7 @@ const make = Effect.gen(function* () {
         ),
       );
       child = launched;
+      yield* syncRuntimeCredentials(launched, operation);
       failureMessage =
         "Beacon activation failed: the runtime model catalog does not match the entitled cluster catalog.";
       const expected = current.models.filter((model) => model.toolUse);
@@ -339,6 +372,8 @@ const make = Effect.gen(function* () {
       ),
     );
   });
+  // Like explicit model mutations, startup must finish acquisition/publication before releasing the lock.
+  // The Promise launcher cannot transfer an acquired child back to an interrupted request.
   const configureDefaultCluster = Effect.fn("BeaconService.configureDefaultCluster")(function* (
     operation: BeaconOperation,
   ) {
@@ -370,11 +405,23 @@ const make = Effect.gen(function* () {
       Effect.flatMap((resolvedCluster) => activateCluster(resolvedCluster, operation)),
       Effect.ignore,
     );
-  });
+  }, Effect.uninterruptible);
+  const recoverStartup = Effect.fn("BeaconService.recoverStartup")(function* (
+    operation: BeaconOperation,
+  ) {
+    if (!credentials || !restored || child || startupAttemptsRemaining === 0) return;
+    // One initial attempt and one recovery; polling must not restart a permanently failing runtime.
+    startupAttemptsRemaining--;
+    yield* configureDefaultCluster(operation);
+    if (current.providerInstanceId) startupAttemptsRemaining = 0;
+  }, Effect.uninterruptible);
   const restore = Effect.fn("BeaconService.restore")(function* (operation: BeaconOperation) {
     if (restored) return;
     // A persisted loopback endpoint cannot survive a server restart, even if account validation fails.
-    yield* stop(operation);
+    if (!restoreCleaned) {
+      yield* stop(operation);
+      restoreCleaned = true;
+    }
     const stored = yield* safe(operation, secret.get);
     if (Option.isSome(stored)) {
       credentials = yield* io(operation, async () => {
@@ -402,19 +449,32 @@ const make = Effect.gen(function* () {
         };
       });
       const account = yield* io(operation, () => client().account()).pipe(
-        Effect.tap(() => persist(operation)),
-        Effect.onError(() => invalidate(operation)),
+        Effect.catch(() =>
+          Effect.gen(function* () {
+            yield* invalidate(operation);
+            if (credentials)
+              current = {
+                ...current,
+                phase: current.account ? "signed-in" : "error",
+                message: "Beacon account could not be verified. Refresh status to retry.",
+              };
+          }),
+        ),
       );
+      if (!account) return;
+      yield* persist(operation);
       current = {
         ...empty(),
         phase: "signed-in",
         account: account.username,
         clusters: account.clusters,
       };
-      yield* configureDefaultCluster(operation);
+      restored = true;
+      startupAttemptsRemaining = 2;
+    } else {
+      restored = true;
     }
-    restored = true;
-  });
+  }, Effect.uninterruptible);
   const view = (owner: string): BeaconStatus =>
     flow && flow.owner !== owner
       ? { ...current, authorizationUrl: null, expiresAt: null }
@@ -447,7 +507,9 @@ const make = Effect.gen(function* () {
       lock.withPermit(
         Effect.gen(function* () {
           yield* restore("status");
-          if (child && !child.alive()) {
+          yield* recoverStartup("status");
+          yield* syncRuntimeCredentials(child, "status");
+          if (current.providerInstanceId && child && !child.alive()) {
             yield* stop("status");
             current = {
               ...current,
@@ -465,6 +527,8 @@ const make = Effect.gen(function* () {
           yield* restore("signIn");
           yield* guard(owner, "signIn");
           if (flow) return view(owner);
+          restored = true;
+          startupAttemptsRemaining = 0;
           yield* stop("signIn");
           const login = yield* platform.login();
           const pending = { owner, login };
@@ -500,7 +564,8 @@ const make = Effect.gen(function* () {
                   };
                   flow = undefined;
                   yield* io("signIn", login.close);
-                  yield* configureDefaultCluster("signIn");
+                  startupAttemptsRemaining = 2;
+                  yield* recoverStartup("signIn");
                 }),
               ),
             ),
@@ -553,6 +618,8 @@ const make = Effect.gen(function* () {
             Effect.gen(function* () {
               yield* restore("refreshModels");
               yield* guard(owner, "refreshModels");
+              startupAttemptsRemaining = 0;
+              yield* syncRuntimeCredentials(child, "refreshModels");
               const runtime = yield* io("refreshModels", async () => {
                 try {
                   return await client().discover(input);
@@ -588,6 +655,8 @@ const make = Effect.gen(function* () {
             Effect.gen(function* () {
               yield* restore("selectModel");
               yield* guard(owner, "selectModel");
+              startupAttemptsRemaining = 0;
+              yield* syncRuntimeCredentials(child, "selectModel");
               const runtime = yield* io("selectModel", () =>
                 client().discover({ cluster: input.cluster }),
               ).pipe(

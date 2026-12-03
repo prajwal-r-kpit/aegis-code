@@ -261,6 +261,42 @@ NodeTest.test(
   },
 );
 
+NodeTest.test(
+  "malformed refresh responses preserve credentials for a later valid refresh",
+  async () => {
+    for (const response of [{}, null, { success: true, data: {} }, { success: true, data: "" }]) {
+      let credentials = {
+        accessToken: "synthetic-old",
+        refreshToken: "synthetic-refresh",
+        expiresAt: 0,
+      };
+      let invalidResponse = true;
+      let removed = false;
+      const client = new BeaconClient({
+        store: {
+          load: async () => credentials,
+          save: async (value) => {
+            credentials = value;
+          },
+          remove: async () => {
+            removed = true;
+          },
+        },
+        now: () => 100,
+        fetchImpl: async (url) =>
+          new URL(url).pathname.endsWith("verifyToken")
+            ? Response.json(invalidResponse ? response : { success: true, data: "synthetic-new" })
+            : Response.json({ username: "user", clusters: ["one"] }),
+      });
+      await NodeAssert.rejects(() => client.account());
+      NodeAssert.equal(removed, false);
+      invalidResponse = false;
+      NodeAssert.equal((await client.account()).username, "user");
+      NodeAssert.equal(credentials.accessToken, "synthetic-new");
+    }
+  },
+);
+
 NodeTest.test("callback enforces host/state, ignores identity and prevents replay", () => {
   const gate = callbackGate({
     state: "secret",
