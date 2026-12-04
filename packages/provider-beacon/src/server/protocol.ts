@@ -2,12 +2,55 @@ import * as Schema from "effect/Schema";
 
 const ID = Schema.NonEmptyString;
 const TokenCount = Schema.Number.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0));
+export const NativeCapabilities = Schema.Struct({
+  schemaVersion: Schema.Literal(1),
+  protocol: Schema.Literal("aegis-native"),
+  protocolVersion: Schema.Literal(1),
+  features: Schema.Record(Schema.String, Schema.Boolean),
+  permissionModes: Schema.Array(Schema.Literals(["ask", "auto", "yolo"])),
+});
+export type NativeCapabilities = typeof NativeCapabilities.Type;
+export const NativeConfig = Schema.Struct({
+  model: ID,
+  variant: Schema.String,
+  maxTokens: Schema.optional(TokenCount),
+  system: Schema.optional(Schema.String),
+  developer: Schema.optional(Schema.String),
+  permissionMode: Schema.Literals(["ask", "auto", "yolo"]),
+});
+export const NativeUsage = Schema.Struct({
+  inputTokens: TokenCount,
+  outputTokens: TokenCount,
+  cacheReadTokens: TokenCount,
+  cacheWriteTokens: TokenCount,
+  cost: Schema.Number.check(Schema.isGreaterThanOrEqualTo(0)),
+});
+export const MessageUsage = Schema.Struct({
+  sessionID: ID,
+  messageID: ID,
+  model: ID,
+  usage: NativeUsage,
+});
+export const NativeTodos = Schema.Struct({
+  sessionID: ID,
+  todos: Schema.Array(
+    Schema.Struct({
+      content: ID,
+      status: Schema.Literals(["pending", "in_progress", "completed", "cancelled"]),
+      priority: Schema.optional(Schema.String),
+      id: Schema.optional(Schema.String),
+    }),
+  ),
+});
 export const Health = Schema.Struct({
   healthy: Schema.Boolean,
   version: ID,
   pid: Schema.Number,
   directory: ID,
   model: Schema.Unknown,
+  protocol: Schema.optional(Schema.String),
+  protocolVersion: Schema.optional(Schema.Number),
+  capabilities: Schema.optional(NativeCapabilities),
 });
 export const NativeModel = Schema.Struct({
   id: ID,
@@ -59,6 +102,8 @@ export const NativeMessage = Schema.Struct({
   sessionID: ID,
   role: Schema.Literals(["user", "assistant", "tool"]),
   parts: Schema.Array(NativePart),
+  model: Schema.optional(Schema.String),
+  usage: Schema.optional(NativeUsage),
   finish: Schema.optional(Schema.Struct({ reason: ID, time: Schema.Number })),
   createdAt: Schema.Number,
   updatedAt: Schema.Number,
@@ -67,6 +112,13 @@ export const NativeTask = Schema.Struct({
   id: ID,
   parentSessionID: ID,
   childSessionID: Schema.optional(Schema.String),
+  agent: Schema.optional(Schema.String),
+  description: Schema.optional(Schema.String),
+  result: Schema.optional(Schema.String),
+  error: Schema.optional(Schema.String),
+  createdAt: Schema.optional(Schema.Number),
+  startedAt: Schema.optional(Schema.Number),
+  finishedAt: Schema.optional(Schema.Number),
   status: Schema.Literals(["queued", "running", "completed", "failed", "canceled", "interrupted"]),
 });
 export const NativeTasks = Schema.Struct({ tasks: Schema.Array(NativeTask) });
@@ -79,6 +131,7 @@ export const NativePermission = Schema.Struct({
   description: Schema.String,
   path: Schema.String,
   params: Schema.optional(Schema.Unknown),
+  origin: Schema.optional(Schema.String),
 });
 export type NativeMessage = typeof NativeMessage.Type;
 export type NativePermission = typeof NativePermission.Type;
@@ -253,3 +306,45 @@ export function makeAegisProtocol(
   return { json, events };
 }
 export type AegisProtocol = ReturnType<typeof makeAegisProtocol>;
+
+export async function negotiateCapabilities(
+  client: AegisProtocol,
+  health: typeof Health.Type,
+  signal?: AbortSignal,
+): Promise<NativeCapabilities | undefined> {
+  let capabilities: NativeCapabilities;
+  try {
+    capabilities = decode(
+      NativeCapabilities,
+      await client.json("/capabilities", "GET", undefined, signal),
+    );
+  } catch (error) {
+    // Only an absent endpoint is legacy. Broken auth, malformed replies and future
+    // protocol versions must not silently downgrade the permission contract.
+    if (
+      error instanceof AegisTransportError &&
+      error.status === 404 &&
+      health.protocol === undefined &&
+      health.protocolVersion === undefined &&
+      health.capabilities === undefined
+    )
+      return undefined;
+    throw error;
+  }
+  if (
+    health.protocol !== capabilities.protocol ||
+    health.protocolVersion !== capabilities.protocolVersion ||
+    !health.capabilities ||
+    Object.keys(health.capabilities.features).length !==
+      Object.keys(capabilities.features).length ||
+    Object.entries(capabilities.features).some(
+      ([key, value]) => health.capabilities?.features[key] !== value,
+    ) ||
+    health.capabilities.permissionModes.length !== capabilities.permissionModes.length ||
+    capabilities.permissionModes.some(
+      (mode) => !health.capabilities?.permissionModes.includes(mode),
+    )
+  )
+    throw new AegisTransportError("protocol");
+  return capabilities;
+}
