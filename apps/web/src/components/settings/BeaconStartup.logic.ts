@@ -13,8 +13,17 @@ export function beaconStartupOpen(input: {
   readonly suppressed: boolean;
   readonly settled: boolean;
   readonly ready: boolean;
+  readonly checking: boolean;
+  readonly resolved: boolean;
 }) {
-  return input.eligible && !input.suppressed && !input.settled && !input.ready;
+  return (
+    input.eligible &&
+    input.resolved &&
+    !input.checking &&
+    !input.suppressed &&
+    !input.settled &&
+    !input.ready
+  );
 }
 
 export function settleBeaconStartup(

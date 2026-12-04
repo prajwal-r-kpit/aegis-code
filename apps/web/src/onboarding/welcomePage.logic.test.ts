@@ -10,6 +10,7 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  beaconOnboardingStage,
   isBeaconAccountReady,
   welcomeAlternativeProviderReady,
   welcomeBeaconReady,
@@ -58,6 +59,29 @@ const settings: Pick<ServerSettings, "providerInstances" | "projectSettingsOverr
 };
 
 describe("Beacon readiness", () => {
+  it("advances onboarding through connection, sign-in and model setup without hiding recovery", () => {
+    const stage = (patch: Partial<Parameters<typeof beaconOnboardingStage>[0]>) =>
+      beaconOnboardingStage({
+        connected: true,
+        permitted: true,
+        checking: false,
+        failed: false,
+        ready: false,
+        status: null,
+        ...patch,
+      });
+    expect(stage({ connected: false })).toBe("connecting");
+    expect(stage({ checking: true })).toBe("checking");
+    expect(stage({ status: { ...status, phase: "signed-out", account: null } })).toBe("sign-in");
+    expect(stage({ status: { ...status, phase: "signing-in", account: null } })).toBe("signing-in");
+    expect(stage({ status, checking: true })).toBe("models");
+    expect(stage({ status, ready: true })).toBe("ready");
+    expect(stage({ status })).toBe("recovery");
+    expect(stage({ status: { ...status, clusters: [], cluster: null } })).toBe("recovery");
+    expect(stage({ status, ready: true, permitted: false })).toBe("recovery");
+    expect(stage({ status, checking: true, failed: true })).toBe("recovery");
+  });
+
   it("requires a signed-in account, entitled selected cluster, tool-use catalog and active instance", () => {
     expect(isBeaconAccountReady(status)).toBe(true);
     expect(isBeaconAccountReady(null)).toBe(false);

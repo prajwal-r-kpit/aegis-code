@@ -5,7 +5,11 @@ import { settlePromise } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { useState } from "react";
 import { ensureLocalApi } from "../../localApi";
-import { isBeaconAccountReady, welcomeBeaconReady } from "../../onboarding/welcomePage.logic";
+import {
+  beaconOnboardingStage,
+  isBeaconAccountReady,
+  welcomeBeaconReady,
+} from "../../onboarding/welcomePage.logic";
 import { useEnvironment } from "../../state/environments";
 import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
@@ -138,8 +142,48 @@ export function BeaconSetupContent({
 }) {
   const gt = useGT();
   const { status, permitted, pending, error, query, reply } = setup;
+  const stage = beaconOnboardingStage({
+    connected: setup.connected,
+    permitted,
+    checking: pending || query.isPending,
+    failed: error !== null || query.error !== null,
+    ready: setup.ready,
+    status,
+  });
   return (
     <>
+      {startup ? (
+        <ol aria-label={gt("Beacon setup progress")} className="space-y-2 text-sm">
+          <li className="flex items-center justify-between gap-3">
+            <span>
+              <T>Connect to this environment</T>
+            </span>
+            <span className="text-muted-foreground">
+              {setup.connected ? <T>Ready</T> : <T>Still connecting</T>}
+            </span>
+          </li>
+          <li className="flex items-center justify-between gap-3">
+            <span>
+              <T>Sign in to Beacon</T>
+            </span>
+            <span className="text-muted-foreground">
+              {status?.account ? (
+                <T>Ready</T>
+              ) : stage === "checking" ? (
+                <T>Checking Beacon...</T>
+              ) : null}
+            </span>
+          </li>
+          <li className="flex items-center justify-between gap-3">
+            <span>
+              <T>Activate Beacon models</T>
+            </span>
+            <span className="text-muted-foreground">
+              {setup.ready ? <T>Ready</T> : stage === "models" ? <Spinner size="md" /> : null}
+            </span>
+          </li>
+        </ol>
+      ) : null}
       <SettingsRow
         title={gt("Beacon account")}
         description={gt(
@@ -162,7 +206,7 @@ export function BeaconSetupContent({
         </p>
       ) : null}
       <div className="space-y-3" aria-live="polite">
-        {pending || query.isPending ? (
+        {setup.connected && (pending || query.isPending) ? (
           <div className="flex items-center gap-2 text-sm">
             <Spinner size="md" />
             {startup ? (
@@ -181,6 +225,8 @@ export function BeaconSetupContent({
           <BeaconAccountStatus
             {...setup}
             status={status}
+            startup={startup}
+            configuring={stage === "models"}
             checkedAt={Math.max(reply?.at ?? 0, query.dataUpdatedAt)}
           />
         ) : null}
@@ -199,11 +245,15 @@ export function BeaconAccountStatus({
   onSignOut,
   onCluster,
   ready = isBeaconAccountReady(status),
+  startup = false,
+  configuring = false,
 }: {
   readonly status: BeaconStatus;
   readonly disabled: boolean;
   readonly checkedAt: number;
   readonly ready?: boolean;
+  readonly startup?: boolean;
+  readonly configuring?: boolean;
   readonly onSignIn: () => void;
   readonly onReopen: () => void;
   readonly onCancel: () => void;
@@ -212,9 +262,15 @@ export function BeaconAccountStatus({
 }) {
   const gt = useGT();
   const authenticated = status.account !== null && status.clusters.length > 0;
+  const verificationFailed =
+    status.message === "Beacon account could not be verified. Refresh status to retry." ||
+    status.message === "Beacon startup could not be completed. Refresh status to retry.";
   const ownsSignIn = status.authorizationUrl !== null;
   const expired = status.expiresAt !== null && Date.parse(status.expiresAt) <= checkedAt;
   const messages: Record<string, string> = {
+    "Beacon account could not be verified. Refresh status to retry.": gt(
+      "Beacon is unavailable. Refresh status and try again.",
+    ),
     "Beacon provider stopped. Select a model to restart it.": gt(
       "Beacon is unavailable. Refresh status and try again.",
     ),
@@ -353,7 +409,7 @@ export function BeaconAccountStatus({
           {message}
         </p>
       ) : null}
-      {status.phase === "error" && !authenticated ? (
+      {status.phase === "error" && !authenticated && !verificationFailed ? (
         <p className="text-sm text-muted-foreground">
           <T>
             If the native Beacon integration is unavailable, ask your administrator to install a
@@ -361,7 +417,8 @@ export function BeaconAccountStatus({
           </T>
         </p>
       ) : null}
-      {status.phase === "signed-out" || (status.phase === "error" && !authenticated) ? (
+      {status.phase === "signed-out" ||
+      (status.phase === "error" && !authenticated && !verificationFailed) ? (
         <div className="space-y-2">
           <p className="text-sm">
             <T>Not signed in to Beacon.</T>
@@ -421,7 +478,9 @@ export function BeaconAccountStatus({
               Signed in as <Var>{status.account ?? "Beacon"}</Var>.
             </T>
           </p>
-          <BeaconModelSelection status={status} disabled={disabled} onCluster={onCluster} />
+          {!startup || (!ready && !configuring) ? (
+            <BeaconModelSelection status={status} disabled={disabled} onCluster={onCluster} />
+          ) : null}
           {ready ? (
             <p className="text-sm text-success-foreground">
               <T>Beacon is enabled and ready to use in chat.</T>

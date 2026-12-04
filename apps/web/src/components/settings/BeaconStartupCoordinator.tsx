@@ -1,12 +1,13 @@
 import { useAtomValue } from "@effect/atom-react";
 import { isManagedDriverAllowed, ProviderDriverKind, type EnvironmentId } from "@t3tools/contracts";
 import { T, Var } from "gt-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { useShownThreadRouteTarget } from "../../hooks/useShownThreadRouteTarget";
 import { useEnvironments, usePrimaryEnvironmentId } from "../../state/environments";
 import { serverEnvironment } from "../../state/server";
 import { Button } from "../ui/button";
+import { Spinner } from "../ui/spinner";
 import {
   Dialog,
   DialogDescription,
@@ -22,7 +23,13 @@ import {
   settleBeaconStartup,
 } from "./BeaconStartup.logic";
 
-export function BeaconStartupCoordinator({ enabled }: { readonly enabled: boolean }) {
+export function BeaconStartupCoordinator({
+  enabled,
+  children,
+}: {
+  readonly enabled: boolean;
+  readonly children?: ReactNode;
+}) {
   const { shownTarget, modalOpen } = useShownThreadRouteTarget();
   const primaryId = usePrimaryEnvironmentId();
   const { environments } = useEnvironments();
@@ -51,8 +58,12 @@ export function BeaconStartupCoordinator({ enabled }: { readonly enabled: boolea
       suppressed={modalOpen}
       settled={settled.includes(environment.environmentId)}
       onSettled={finish}
-    />
-  ) : null;
+    >
+      {children}
+    </BeaconStartupEnvironment>
+  ) : (
+    children
+  );
 }
 
 function BeaconStartupEnvironment({
@@ -61,12 +72,14 @@ function BeaconStartupEnvironment({
   suppressed,
   settled,
   onSettled,
+  children,
 }: {
   readonly environmentId: EnvironmentId;
   readonly label: string;
   readonly suppressed: boolean;
   readonly settled: boolean;
   readonly onSettled: (environmentId: EnvironmentId) => void;
+  readonly children?: ReactNode;
 }) {
   const permitted = useAtomValue(serverEnvironment.beaconStatus.permissionAtom(environmentId));
   const config = useAtomValue(serverEnvironment.configValueAtom(environmentId));
@@ -80,8 +93,12 @@ function BeaconStartupEnvironment({
       suppressed={suppressed}
       settled={settled}
       onSettled={onSettled}
-    />
-  ) : null;
+    >
+      {children}
+    </BeaconStartupDialog>
+  ) : (
+    children
+  );
 }
 
 function BeaconStartupDialog({
@@ -90,14 +107,15 @@ function BeaconStartupDialog({
   suppressed,
   settled,
   onSettled,
+  children,
 }: {
   readonly environmentId: EnvironmentId;
   readonly label: string;
   readonly suppressed: boolean;
   readonly settled: boolean;
   readonly onSettled: (environmentId: EnvironmentId) => void;
+  readonly children?: ReactNode;
 }) {
-  // Mounting this query restores credentials and activates Beacon on the server; never start browser SSO here.
   const setup = useBeaconSetup(environmentId);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records completed startup for this environment across navigation and reconnects
   useEffect(() => {
@@ -108,32 +126,50 @@ function BeaconStartupDialog({
     suppressed,
     settled,
     ready: setup.ready,
+    checking: setup.query.isPending && setup.status?.phase !== "signing-in",
+    resolved: setup.status !== null || setup.query.error !== null || setup.error !== null,
   });
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onSettled(environmentId);
-      }}
-    >
-      <DialogPopup>
-        <DialogHeader>
-          <DialogTitle>
-            <T>Beacon account</T>
-          </DialogTitle>
-          <DialogDescription>
-            <Var>{label}</Var>
-          </DialogDescription>
-        </DialogHeader>
-        <div className="space-y-4">
-          <BeaconSetupContent setup={setup} startup />
+  const restoring =
+    (setup.query.isPending && setup.status?.phase !== "signing-in") ||
+    (setup.status === null && setup.query.error === null && setup.error === null);
+  if (!settled && !suppressed && restoring) {
+    return (
+      <main className="flex h-dvh items-center justify-center bg-background" aria-busy="true">
+        <div role="status" className="flex items-center gap-3 text-sm text-muted-foreground">
+          <Spinner size="md" />
+          <T>Restoring your Beacon account and activating models...</T>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onSettled(environmentId)}>
-            <T>Continue</T>
-          </Button>
-        </DialogFooter>
-      </DialogPopup>
-    </Dialog>
+      </main>
+    );
+  }
+  return (
+    <>
+      {children}
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onSettled(environmentId);
+        }}
+      >
+        <DialogPopup>
+          <DialogHeader>
+            <DialogTitle>
+              <T>Beacon account</T>
+            </DialogTitle>
+            <DialogDescription>
+              <Var>{label}</Var>
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <BeaconSetupContent setup={setup} startup />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => onSettled(environmentId)}>
+              <T>Continue</T>
+            </Button>
+          </DialogFooter>
+        </DialogPopup>
+      </Dialog>
+    </>
   );
 }

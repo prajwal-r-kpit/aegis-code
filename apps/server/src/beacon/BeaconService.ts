@@ -31,6 +31,7 @@ import { discoveryFailureMessage, type Credentials } from "./protocol.mjs";
 export class BeaconService extends Context.Service<
   BeaconService,
   {
+    readonly startup: () => Effect.Effect<void, BeaconError>;
     readonly status: (ownerSessionId: string) => Effect.Effect<BeaconStatus, BeaconError>;
     readonly signIn: (ownerSessionId: string) => Effect.Effect<BeaconStatus, BeaconError>;
     readonly cancelSignIn: (ownerSessionId: string) => Effect.Effect<BeaconStatus, BeaconError>;
@@ -530,6 +531,24 @@ const make = Effect.gen(function* () {
     }),
   );
   return BeaconService.of({
+    startup: Effect.fn("BeaconService.startup")(() =>
+      lock.withPermit(
+        Effect.gen(function* () {
+          yield* restore("status");
+          yield* recoverStartup("status");
+        }).pipe(
+          Effect.onError(() =>
+            Effect.sync(() => {
+              current = {
+                ...current,
+                phase: "error",
+                message: "Beacon startup could not be completed. Refresh status to retry.",
+              };
+            }),
+          ),
+        ),
+      ),
+    ),
     status: Effect.fn("BeaconService.status")((owner: string) =>
       lock.withPermit(
         Effect.gen(function* () {

@@ -279,7 +279,7 @@ export function WelcomePage({
             </p>
             <div className="mt-10 border-t border-border/60">
               <WelcomeSection title={gt("Beacon")}>
-                <BeaconSetupContent setup={beaconSetup} />
+                <BeaconSetupContent setup={beaconSetup} startup />
               </WelcomeSection>
               {alternatives.map(({ driver, label: providerLabel, provider, ready }) => (
                 <WelcomeSection key={driver} title={providerLabel}>

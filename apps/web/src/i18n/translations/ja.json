@@ -12917,5 +12917,7 @@
   "99451a5d2d40440f": "{by} が取り下げました。",
   "3ee30a50b70fffab": "{by} が取り下げました: {reason}",
   "92e129bf413a1220": "取り下げ済み",
-  "7bc79b9a864dfad7": "Beacon アカウントを復元し、モデルを有効にしています..."
+  "7bc79b9a864dfad7": "Beacon アカウントを復元し、モデルを有効にしています...",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "70b883f557ecedac": "Activate Beacon models"
 }

@@ -36,22 +36,58 @@ function setup() {
       { environmentId, label: "Local", connection: { phase: "connected" }, serverConfig: {} },
     ],
   } as ReturnType<typeof useEnvironments>);
-  vi.mocked(useBeaconSetup).mockReturnValue({ permitted: true, ready: false } as ReturnType<
-    typeof useBeaconSetup
-  >);
+  vi.mocked(useBeaconSetup).mockReturnValue({
+    permitted: true,
+    ready: false,
+    status: { phase: "signed-out" },
+    query: { isPending: false, error: null },
+    error: null,
+  } as ReturnType<typeof useBeaconSetup>);
 }
 
-it("starts setup without Settings and closes when the published catalog is ready", async () => {
+it("restores silently before showing setup and closes when the published catalog is ready", async () => {
   setup();
-  await using screen = await render(<BeaconStartupCoordinator enabled />);
+  const signedOut = vi.mocked(useBeaconSetup).getMockImplementation()!(EnvironmentId.make("local"));
+  vi.mocked(useBeaconSetup).mockReturnValue({
+    ...signedOut,
+    status: null,
+    query: { ...signedOut.query, isPending: true },
+  });
+  await using screen = await render(
+    <BeaconStartupCoordinator enabled>
+      <div>Workspace</div>
+    </BeaconStartupCoordinator>,
+  );
+  await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+  await expect.element(screen.getByText("Workspace")).not.toBeInTheDocument();
+  await expect.element(screen.getByRole("status")).toBeInTheDocument();
+  vi.mocked(useBeaconSetup).mockReturnValue(signedOut);
+  await screen.rerender(
+    <BeaconStartupCoordinator enabled>
+      <div>Workspace</div>
+    </BeaconStartupCoordinator>,
+  );
   await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
+  await expect.element(screen.getByText("Workspace")).toBeInTheDocument();
   expect(useBeaconSetup).toHaveBeenCalledWith("local");
-  vi.mocked(useBeaconSetup).mockReturnValue({ permitted: true, ready: true } as ReturnType<
+  vi.mocked(useBeaconSetup).mockReturnValue({
+    ...signedOut,
+    status: { ...signedOut.status!, phase: "signing-in" },
+    query: { ...signedOut.query, isPending: true },
+  });
+  await screen.rerender(
+    <BeaconStartupCoordinator enabled>
+      <div>Workspace</div>
+    </BeaconStartupCoordinator>,
+  );
+  await expect.element(screen.getByRole("dialog")).toBeInTheDocument();
+  await expect.element(screen.getByText("Workspace")).toBeInTheDocument();
+  vi.mocked(useBeaconSetup).mockReturnValue({ ...signedOut, ready: true } as ReturnType<
     typeof useBeaconSetup
   >);
   await screen.rerender(<BeaconStartupCoordinator enabled />);
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
-  vi.mocked(useBeaconSetup).mockReturnValue({ permitted: true, ready: false } as ReturnType<
+  vi.mocked(useBeaconSetup).mockReturnValue({ ...signedOut, ready: false } as ReturnType<
     typeof useBeaconSetup
   >);
   await screen.rerender(<BeaconStartupCoordinator enabled />);

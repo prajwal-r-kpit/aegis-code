@@ -143,6 +143,66 @@ it("keeps sign-in and sign-out read-only while status remains visible", async ()
   await expect.element(screen.getByRole("button", { name: "Sign out of Beacon" })).toBeDisabled();
 });
 
+it("keeps onboarding model setup automatic and exposes manual recovery only when needed", async () => {
+  const actions = {
+    onSignIn: vi.fn(),
+    onReopen: vi.fn(),
+    onCancel: vi.fn(),
+    onSignOut: vi.fn(),
+    onCluster: vi.fn(),
+  };
+  const status: BeaconStatus = {
+    ...emptyStatus,
+    phase: "signed-in",
+    account: "user",
+    clusters: ["AD-IDE"],
+    cluster: "AD-IDE",
+  };
+  await using screen = await render(
+    <BeaconAccountStatus
+      status={status}
+      disabled
+      checkedAt={0}
+      startup
+      configuring
+      ready={false}
+      {...actions}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("combobox", { name: "Beacon cluster" }))
+    .not.toBeInTheDocument();
+  await screen.rerender(
+    <BeaconAccountStatus
+      status={status}
+      disabled={false}
+      checkedAt={0}
+      startup
+      ready
+      {...actions}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("button", { name: "Refresh models" }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Beacon is enabled and ready to use in chat."))
+    .toBeInTheDocument();
+  await screen.rerender(
+    <BeaconAccountStatus
+      status={{ ...status, phase: "error" }}
+      disabled={false}
+      checkedAt={0}
+      startup
+      ready={false}
+      {...actions}
+    />,
+  );
+  await expect.element(screen.getByRole("combobox", { name: "Beacon cluster" })).toBeEnabled();
+  await screen.getByRole("button", { name: "Refresh models" }).click();
+  expect(actions.onCluster).toHaveBeenCalledExactlyOnceWith("AD-IDE");
+});
+
 it("keeps authenticated relay failures retryable without a new sign-in", async () => {
   const actions = {
     onSignIn: vi.fn(),
@@ -205,6 +265,37 @@ it("shows safe discovery diagnostics while keeping the signed-in cluster selecto
     .element(screen.getByText("Beacon discovery failed: gateway origin or URL was rejected."))
     .toBeInTheDocument();
   await expect.element(screen.getByRole("combobox", { name: "Beacon cluster" })).toBeEnabled();
+  await expect
+    .element(screen.getByRole("button", { name: "Sign in to Beacon" }))
+    .not.toBeInTheDocument();
+});
+
+it.each([
+  "Beacon account could not be verified. Refresh status to retry.",
+  "Beacon startup could not be completed. Refresh status to retry.",
+])("keeps temporary verification or startup failures retryable: %s", async (message) => {
+  const actions = {
+    onSignIn: vi.fn(),
+    onReopen: vi.fn(),
+    onCancel: vi.fn(),
+    onSignOut: vi.fn(),
+    onCluster: vi.fn(),
+  };
+  await using screen = await render(
+    <BeaconAccountStatus
+      status={{
+        ...emptyStatus,
+        phase: "error",
+        message,
+      }}
+      disabled={false}
+      checkedAt={0}
+      {...actions}
+    />,
+  );
+  await expect
+    .element(screen.getByRole("alert"))
+    .toHaveTextContent("Beacon is unavailable. Refresh status and try again.");
   await expect
     .element(screen.getByRole("button", { name: "Sign in to Beacon" }))
     .not.toBeInTheDocument();

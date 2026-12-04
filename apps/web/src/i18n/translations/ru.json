@@ -12981,5 +12981,7 @@
   "99451a5d2d40440f": "Отозван: {by}.",
   "3ee30a50b70fffab": "Отозван ({by}): {reason}",
   "92e129bf413a1220": "отозван",
-  "7bc79b9a864dfad7": "Восстановление аккаунта Beacon и активация моделей..."
+  "7bc79b9a864dfad7": "Восстановление аккаунта Beacon и активация моделей...",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "70b883f557ecedac": "Activate Beacon models"
 }
