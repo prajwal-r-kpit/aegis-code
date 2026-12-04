@@ -1,6 +1,7 @@
 import {
   ProviderDriverKind,
   RuntimeRequestId,
+  PlanId,
   isProviderSendTurnSupportedImageMimeType,
   type OrchestrationV2ProviderCapabilities,
   type OrchestrationV2ProviderSession,
@@ -10,6 +11,7 @@ import {
   type OrchestrationV2TurnItem,
   type OrchestrationV2RuntimeRequest,
   type ServerProviderModel,
+  isRuntimeModeAbove,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -27,6 +29,11 @@ import * as NodeCrypto from "node:crypto";
 import * as Adapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as Ids from "@t3tools/provider-core/server/IdAllocator";
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
+import {
+  makeSubagentChildThread,
+  makeSubagentConversationArtifacts,
+  subagentThreadTitle,
+} from "@t3tools/provider-core/server/subagentProjection";
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import { getModelSelectionStringOptionValue } from "@t3tools/shared/model";
 import type { ProviderAdapterDriver } from "@t3tools/provider-core/server/adapterDriver";
@@ -44,6 +51,11 @@ import {
   NativeTask,
   NativeTasks,
   makeAegisProtocol,
+  negotiateCapabilities,
+  NativeConfig,
+  NativeTodos,
+  MessageUsage,
+  type NativeCapabilities,
   type AegisEvent,
 } from "./protocol.ts";
 
@@ -142,6 +154,86 @@ export const beaconCapabilities = {
     nativeRequestIds: "strong",
   },
 } satisfies OrchestrationV2ProviderCapabilities;
+export function negotiatedBeaconCapabilities(
+  native: NativeCapabilities | undefined,
+  managed = false,
+): OrchestrationV2ProviderCapabilities {
+  const features = native?.features;
+  const config = features?.sessionConfig === true && features.isolatedProviders === true;
+  return {
+    ...beaconCapabilities,
+    turns: { ...beaconCapabilities.turns, exposesNativeTurnId: native !== undefined },
+    identity: { ...beaconCapabilities.identity, nativeTurnIds: native ? "strong" : "weak" },
+    sessions: {
+      ...beaconCapabilities.sessions,
+      supportsRuntimeModeSwitchInSession: config && features?.sessionPermissionModes === true,
+    },
+    threads: {
+      ...beaconCapabilities.threads,
+      canForkThread: !managed && features?.fork === true,
+      canForkFromTurn: !managed && features?.fork === true,
+    },
+    planning: { ...beaconCapabilities.planning, emitsTodoList: features?.todos === true },
+    context: {
+      ...beaconCapabilities.context,
+      acceptsSystemContext: config && features?.systemContext === true,
+      acceptsDeveloperContext: config && features?.systemContext === true,
+    },
+    subagents: {
+      ...beaconCapabilities.subagents,
+      supportsSubagents: features?.subagents === true,
+      exposesSubagentThreadIds: features?.subagents === true,
+      emitsSubagentLifecycle: features?.subagents === true,
+    },
+    // Native rollback restores the CLI journal. The host currently assumes rollback
+    // is conversation-only (including restoreFiles:false), so do not expose it yet.
+    checkpointing: { ...beaconCapabilities.checkpointing, appCanCheckpointFilesystem: false },
+  };
+}
+export function nativeForkBoundary(
+  sessionID: string,
+  messages: ReadonlyArray<NativeMessage>,
+  providerThreadId: OrchestrationV2ProviderThread["id"],
+  turns: ReadonlyArray<OrchestrationV2ProviderTurn>,
+  selectedId?: OrchestrationV2ProviderTurn["id"],
+): string | undefined {
+  if (
+    messages.some((message) => message.sessionID !== sessionID) ||
+    new Set(messages.map((message) => message.id)).size !== messages.length
+  )
+    throw new AegisTransportError("protocol");
+  if (selectedId === undefined) return undefined;
+  const selected = turns.find(
+    (turn) => turn.id === selectedId && turn.providerThreadId === providerThreadId,
+  );
+  const native = selected?.nativeTurnRef;
+  if (
+    !selected ||
+    selected.status !== "completed" ||
+    native?.driver !== BEACON_PROVIDER ||
+    !native.nativeId
+  )
+    throw new AegisTransportError("protocol");
+  const start = messages.findIndex(
+    (message) => message.id === native.nativeId && message.role === "user",
+  );
+  if (start < 0) throw new AegisTransportError("protocol");
+  const next = messages.findIndex(
+    (message, index) =>
+      index > start &&
+      message.role === "user" &&
+      !message.parts.some((part) => part.text?.includes("<background-task-notification")),
+  );
+  const end = next < 0 ? messages.length - 1 : next - 1;
+  const boundary = messages[end];
+  if (
+    !boundary ||
+    (boundary.role === "assistant" &&
+      (!boundary.finish || boundary.parts.some((part) => part.type === "tool_call")))
+  )
+    throw new AegisTransportError("protocol");
+  return boundary.id;
+}
 const now = () => DateTime.makeUnsafe(new Date());
 const terminalFailures = {
   execution:
@@ -190,11 +282,14 @@ const operation = <A>(
       });
     },
   });
-function checkPolicy(policy: Adapter.ProviderAdapterV2RuntimePolicy, directory: string) {
+export function checkPolicy(
+  policy: Adapter.ProviderAdapterV2RuntimePolicy,
+  directory: string,
+  native?: NativeCapabilities,
+) {
   // Native ask approvals do not provide a sandbox; unsupported restrictions must still fail closed.
   if (
-    policy.runtimeMode !== "full-access" ||
-    (policy.maxRuntimeMode && policy.maxRuntimeMode !== "full-access") ||
+    isRuntimeModeAbove(policy.runtimeMode, policy.maxRuntimeMode) ||
     policy.interactionMode !== "default" ||
     policy.cwd !== directory ||
     policy.workspace?.extraRoots.length ||
@@ -202,6 +297,28 @@ function checkPolicy(policy: Adapter.ProviderAdapterV2RuntimePolicy, directory: 
     policy.sandboxPolicy !== undefined
   )
     throw new AegisTransportError("policy");
+  const mode =
+    policy.runtimeMode === "approval-required"
+      ? "ask"
+      : policy.runtimeMode === "auto-accept-edits"
+        ? "auto"
+        : policy.runtimeMode === "full-access"
+          ? "yolo"
+          : undefined;
+  if (
+    native?.features.sessionConfig &&
+    native.features.isolatedProviders &&
+    native.features.sessionPermissionModes
+  ) {
+    if (!mode || !native.permissionModes.includes(mode)) throw new AegisTransportError("policy");
+    return mode;
+  }
+  if (
+    policy.runtimeMode !== "full-access" ||
+    (policy.maxRuntimeMode && policy.maxRuntimeMode !== "full-access")
+  )
+    throw new AegisTransportError("policy");
+  return undefined;
 }
 export function normalizeVariant(value: string | undefined) {
   const variant = value?.trim().toLowerCase() ?? "";
@@ -300,7 +417,17 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
       Adapter.ProviderAdapterV2.of({
         instanceId,
         driver: BEACON_PROVIDER,
-        getCapabilities: () => Effect.succeed(beaconCapabilities),
+        getCapabilities: Effect.fn("Beacon.getCapabilities")(() =>
+          operation(async (signal) => {
+            const client = makeAegisProtocol(config.serverUrl, runtimePassword(config));
+            const health = decode(Health, await client.json("/health", "GET", undefined, signal));
+            if (!health.healthy) throw new AegisTransportError("protocol");
+            return negotiatedBeaconCapabilities(
+              await negotiateCapabilities(client, health, signal),
+              Boolean(config.runtimeHome),
+            );
+          }),
+        ),
         planSelectionTransition: () => Effect.succeed(turnScopedSelectionTransition()),
         openSession: Effect.fn("Beacon.openSession")(function* (input) {
           const host = yield* Effect.serviceOption(ProviderHost);
@@ -308,7 +435,12 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
           const directory = yield* operation(async () => {
             if (!enabled) throw new AegisTransportError("protocol");
             if (!input.runtimePolicy.cwd) throw new AegisTransportError("policy");
-            checkPolicy(input.runtimePolicy, input.runtimePolicy.cwd);
+            // The endpoint has not negotiated its permission contract yet.
+            if (
+              input.runtimePolicy.sandboxPolicy !== undefined ||
+              input.runtimePolicy.workspace?.extraRoots.length
+            )
+              throw new AegisTransportError("policy");
             return input.runtimePolicy.cwd;
           });
           const owned = config.runtimeHome
@@ -340,9 +472,14 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
               decode(Health, await client.json("/health", "GET", undefined, signal)),
             "beacon_health",
           );
+          const nativeCapabilities = yield* operation(
+            (signal) => negotiateCapabilities(client, health, signal),
+            "beacon_health",
+          );
+          const capabilities = negotiatedBeaconCapabilities(nativeCapabilities, Boolean(owned));
           yield* operation(async () => {
             if (!health.healthy) throw new AegisTransportError();
-            checkPolicy(input.runtimePolicy, health.directory);
+            checkPolicy(input.runtimePolicy, health.directory, nativeCapabilities);
           }, "beacon_health");
           const catalog = yield* operation(
             async (signal) =>
@@ -374,10 +511,26 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
           const settlement = yield* Semaphore.make(1);
           const items = new Map<string, OrchestrationV2TurnItem>();
           const messageTurns = new Map<string, OrchestrationV2ProviderTurn["id"] | null>();
+          const usage = new Map<
+            string,
+            { turnId: OrchestrationV2ProviderTurn["id"]; value: typeof MessageUsage.Type }
+          >();
+          const pendingUsage = new Map<string, typeof MessageUsage.Type>();
           const requests = new Map<string, OrchestrationV2RuntimeRequest>();
           const requestNative = new Map<string, string>();
           const requestSessions = new Map<string, string>();
           const tasks = new Map<string, NativeTask>();
+          const children = new Map<
+            string,
+            {
+              task: NativeTask;
+              owner: Adapter.ProviderAdapterV2TurnInput;
+              turnId: OrchestrationV2ProviderTurn["id"];
+              app: ReturnType<typeof makeSubagentChildThread>;
+              provider: OrchestrationV2ProviderThread;
+              nodeId: ReturnType<typeof Ids.derive.nodeFromProviderItem>;
+            }
+          >();
           const isPending = (task: NativeTask) =>
             task.status === "queued" || task.status === "running";
           const ownsSession = (native: string) =>
@@ -390,7 +543,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             status: "ready",
             cwd: health.directory,
             model: catalog.current.id,
-            capabilities: beaconCapabilities,
+            capabilities,
             extensionStatuses: [],
             createdAt: now(),
             updatedAt: now(),
@@ -496,16 +649,153 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             items.set(item.id, item);
             return emit({ type: "turn_item.updated", driver: BEACON_PROVIDER, turnItem: item });
           };
+          const projectTodos = Effect.fn("Beacon.projectTodos")(function* (
+            value: typeof NativeTodos.Type,
+          ) {
+            if (
+              !thread ||
+              value.sessionID !== thread.nativeThreadRef?.nativeId ||
+              !capabilities.planning.emitsTodoList
+            )
+              return;
+            const row = base(`todos:${value.sessionID}`);
+            yield* putItem({
+              ...row,
+              type: "todo_list",
+              status: "completed",
+              completedAt: now(),
+              planId: PlanId.make(
+                `beacon-plan:${NodeCrypto.createHash("sha256")
+                  .update(scope(`todos:${value.sessionID}`))
+                  .digest("hex")}`,
+              ),
+              steps: value.todos.map((todo, index) => ({
+                id: todo.id ?? String(index),
+                text: todo.status === "cancelled" ? `[Cancelled] ${todo.content}` : todo.content,
+                status:
+                  todo.status === "cancelled"
+                    ? "pending"
+                    : todo.status === "in_progress"
+                      ? "running"
+                      : todo.status,
+              })),
+            });
+          });
+          const projectUsage = Effect.fn("Beacon.projectUsage")(function* (
+            value: typeof MessageUsage.Type,
+          ) {
+            if (
+              !active ||
+              !thread ||
+              value.sessionID !== thread.nativeThreadRef?.nativeId ||
+              nativeCapabilities?.features.turnUsage !== true
+            )
+              return;
+            if (!messageTurns.has(value.messageID)) {
+              pendingUsage.set(value.messageID, value);
+              return;
+            }
+            if (messageTurns.get(value.messageID) !== active.turn.id) return;
+            usage.set(value.messageID, { turnId: active.turn.id, value });
+            const snapshots = [...usage.values()].filter(
+              (entry) => entry.turnId === active!.turn.id,
+            );
+            const sum = (key: keyof typeof value.usage) =>
+              snapshots.reduce((total, entry) => total + entry.value.usage[key], 0);
+            active.turn = {
+              ...active.turn,
+              turnTokenUsage: {
+                usageScope: "main_agent",
+                usageStatus: "partial",
+                hasSubagents: [...tasks.values()].some(
+                  (task) => task.parentSessionID === value.sessionID,
+                ),
+                inputTokens: sum("inputTokens") + sum("cacheReadTokens") + sum("cacheWriteTokens"),
+                outputTokens: sum("outputTokens"),
+                cachedInputTokens: sum("cacheReadTokens"),
+                cacheCreationTokens: sum("cacheWriteTokens"),
+                models: [...new Set(snapshots.map((entry) => entry.value.model))],
+              },
+            };
+            yield* emit({
+              type: "provider_turn.updated",
+              driver: BEACON_PROVIDER,
+              threadId: input.threadId,
+              providerTurn: active.turn,
+            });
+          });
           const projectMessage = Effect.fn("Beacon.projectMessage")(function* (
             message: NativeMessage,
           ) {
-            if (!thread || message.sessionID !== thread.nativeThreadRef?.nativeId) return;
-            if (message.role === "user") return;
+            if (!thread) return;
+            if (message.sessionID !== thread.nativeThreadRef?.nativeId) {
+              const child = children.get(message.sessionID);
+              if (!child) return;
+              for (const [index, part] of message.parts.entries()) {
+                if (part.type !== "text" || message.role === "tool") continue;
+                const artifacts = makeSubagentConversationArtifacts({
+                  messageId: Ids.derive.messageFromProviderItem({
+                    driver: BEACON_PROVIDER,
+                    nativeItemId: scope(`${message.sessionID}:${message.id}:${index}`),
+                  }),
+                  turnItemId: Ids.derive.turnItemFromProviderItem({
+                    driver: BEACON_PROVIDER,
+                    nativeItemId: scope(`${message.sessionID}:${message.id}:${index}`),
+                  }),
+                  threadId: child.app.id,
+                  rootNodeId: child.nodeId,
+                  providerThreadId: child.provider.id,
+                  providerTurnId: null,
+                  nativeItemRef: ref(message.id),
+                  role: message.role,
+                  text: part.text ?? "",
+                  ordinal: index + 1,
+                  now: DateTime.makeUnsafe(message.updatedAt),
+                });
+                yield* emit({
+                  type: "message.updated",
+                  driver: BEACON_PROVIDER,
+                  message: artifacts.message,
+                });
+                yield* putItem(artifacts.turnItem);
+              }
+              return;
+            }
+            if (message.role === "user") {
+              if (
+                active &&
+                !messageTurns.has(message.id) &&
+                !active.turn.nativeTurnRef &&
+                !message.parts.some((part) => part.text?.includes("<background-task-notification"))
+              ) {
+                active.turn = { ...active.turn, nativeTurnRef: ref(message.id) };
+                messageTurns.set(message.id, active.turn.id);
+                yield* emit({
+                  type: "provider_turn.updated",
+                  driver: BEACON_PROVIDER,
+                  threadId: input.threadId,
+                  providerTurn: active.turn,
+                });
+              }
+              return;
+            }
             if (!messageTurns.has(message.id))
               messageTurns.set(message.id, active?.turn.id ?? null);
             // Native message updates are replacements and may arrive after settlement.
             // An old message must not reopen output or fail a newer app turn.
             if (!active || messageTurns.get(message.id) !== active.turn.id) return;
+            const pending = pendingUsage.get(message.id);
+            if (pending) {
+              pendingUsage.delete(message.id);
+              yield* projectUsage(pending);
+            }
+            if (message.usage && message.model)
+              yield* projectUsage({
+                sessionID: message.sessionID,
+                messageID: message.id,
+                model: message.model,
+                usage: message.usage,
+              });
             if (active.awaitingContinuation) {
               active.awaitingContinuation = false;
               active.continuationObserved = true;
@@ -589,11 +879,176 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             if (message.finish?.reason === "permission_denied") failure = "permission";
             else if (message.finish?.reason === "error") failure ??= "execution";
           });
+          const projectTask = Effect.fn("Beacon.projectTask")(function* (task: NativeTask) {
+            if (
+              !active ||
+              !thread ||
+              nativeCapabilities?.features.subagents !== true ||
+              !task.childSessionID
+            )
+              return;
+            let child = children.get(task.childSessionID);
+            if (!child) {
+              const nodeId = Ids.derive.nodeFromProviderItem({
+                driver: BEACON_PROVIDER,
+                nativeItemId: scope(`task:${task.id}`),
+              });
+              const appId = Ids.derive.subagentThread({
+                driver: BEACON_PROVIDER,
+                nativeThreadId: scope(task.childSessionID),
+              });
+              const provider = {
+                ...thread,
+                id: Ids.derive.providerThread({
+                  driver: BEACON_PROVIDER,
+                  providerInstanceId: instanceId,
+                  nativeThreadId: scope(task.childSessionID),
+                }),
+                appThreadId: appId,
+                ownerNodeId: nodeId,
+                nativeThreadRef: ref(task.childSessionID),
+                pendingBackgroundTasks: [],
+                nativeConversationHeadRef: null,
+                firstRunOrdinal: null,
+                lastRunOrdinal: null,
+                handoffIds: [],
+                forkedFrom: null,
+                contextUsage: null,
+              };
+              const app = makeSubagentChildThread({
+                parentThread: active.input.appThread,
+                childThreadId: appId,
+                parentNodeId: nodeId,
+                activeProviderThreadId: provider.id,
+                providerInstanceId: instanceId,
+                modelSelection: active.input.modelSelection,
+                title: subagentThreadTitle({
+                  parentTitle: active.input.appThread.title,
+                  prompt: task.description ?? "",
+                  ordinal: children.size + 1,
+                }),
+                now: now(),
+                createdBy: "agent",
+                creationSource: "provider",
+              });
+              child = { task, owner: active.input, turnId: active.turn.id, app, provider, nodeId };
+              children.set(task.childSessionID, child);
+              yield* emit({ type: "app_thread.created", driver: BEACON_PROVIDER, appThread: app });
+            }
+            child.task = task;
+            const status =
+              task.status === "queued"
+                ? "pending"
+                : task.status === "canceled"
+                  ? "cancelled"
+                  : task.status === "interrupted"
+                    ? "interrupted"
+                    : task.status;
+            const completedAt = isPending(task)
+              ? null
+              : DateTime.makeUnsafe(task.finishedAt ?? DateTime.toEpochMillis(now()));
+            child.provider = {
+              ...child.provider,
+              status: isPending(task) ? "active" : "idle",
+              updatedAt: now(),
+            };
+            yield* emit({
+              type: "provider_thread.updated",
+              driver: BEACON_PROVIDER,
+              providerThread: child.provider,
+            });
+            const startedAt = DateTime.makeUnsafe(
+              task.startedAt ?? task.createdAt ?? DateTime.toEpochMillis(now()),
+            );
+            yield* emit({
+              type: "node.updated",
+              driver: BEACON_PROVIDER,
+              node: {
+                id: child.nodeId,
+                threadId: child.owner.threadId,
+                runId: child.owner.runId,
+                parentNodeId: child.owner.rootNodeId,
+                rootNodeId: child.owner.rootNodeId,
+                kind: "subagent",
+                status,
+                countsForRun: false,
+                providerThreadId: child.provider.id,
+                providerTurnId: child.turnId,
+                nativeItemRef: ref(task.id),
+                runtimeRequestId: null,
+                checkpointScopeId: null,
+                startedAt,
+                completedAt,
+              },
+            });
+            yield* emit({
+              type: "subagent.updated",
+              driver: BEACON_PROVIDER,
+              subagent: {
+                id: child.nodeId,
+                threadId: child.owner.threadId,
+                runId: child.owner.runId,
+                parentNodeId: child.owner.rootNodeId,
+                origin: "provider_native",
+                createdBy: "agent",
+                driver: BEACON_PROVIDER,
+                providerInstanceId: instanceId,
+                providerThreadId: child.provider.id,
+                childThreadId: child.app.id,
+                nativeTaskRef: ref(task.id),
+                prompt: task.description ?? "",
+                title: task.agent ?? null,
+                model: null,
+                status,
+                result: task.result ?? null,
+                startedAt,
+                completedAt,
+                updatedAt: now(),
+              },
+            });
+            yield* putItem({
+              ...base(`task:${task.id}`),
+              nodeId: child.nodeId,
+              type: "subagent",
+              subagentId: child.nodeId,
+              origin: "provider_native",
+              driver: BEACON_PROVIDER,
+              providerInstanceId: instanceId,
+              childThreadId: child.app.id,
+              prompt: task.description ?? "",
+              result: task.result ?? null,
+              status,
+              startedAt,
+              completedAt,
+            });
+            if (task.status === "completed" || task.status === "failed") {
+              const history = yield* operation(async (signal) =>
+                decode(
+                  Schema.Struct({ messages: Schema.Array(NativeMessage) }),
+                  await client.json(
+                    `/sessions/${encodeURIComponent(task.childSessionID!)}/messages`,
+                    "GET",
+                    undefined,
+                    signal,
+                  ),
+                ),
+              ).pipe(Effect.result);
+              if (history._tag === "Success")
+                for (const message of history.success.messages)
+                  if (message.sessionID === task.childSessionID) yield* projectMessage(message);
+            }
+          });
           const settle = Effect.fn("Beacon.settle")(function* () {
             if (!active || !thread) return;
             const current = active;
             const terminalFailure = failure;
             const status = terminalFailure ? "failed" : current.cancel ? "cancelled" : "completed";
+            for (const task of tasks.values())
+              if (isPending(task))
+                yield* projectTask({
+                  ...task,
+                  status: current.cancel ? "canceled" : "interrupted",
+                });
             for (const item of items.values())
               if (item.providerTurnId === current.turn.id && item.status === "running") {
                 const messageRow = item.type === "assistant_message";
@@ -676,6 +1131,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 threadDisposition: "reusable",
               });
             active = undefined;
+            pendingUsage.clear();
             failure = undefined;
             tasks.clear();
           }, settlement.withPermit);
@@ -704,6 +1160,10 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                     yield* abortFailedTurn(thread!.nativeThreadRef!.nativeId!);
                 }).pipe(admission.withPermit);
               }
+            } else if (frame.type === "message.usage") {
+              yield* projectUsage(decode(MessageUsage, properties));
+            } else if (frame.type === "todo.updated") {
+              yield* projectTodos(decode(NativeTodos, properties));
             } else if (frame.type === "permission.asked") {
               const permission = decode(NativePermission, properties);
               if (!ownsSession(permission.sessionID)) return;
@@ -751,9 +1211,11 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 requestId: id,
                 requestKind: "permission",
                 prompt:
-                  permission.sessionID === thread.nativeThreadRef?.nativeId
-                    ? permission.description
-                    : "Beacon background task permission",
+                  nativeCapabilities?.features.permissionOrigin && permission.origin
+                    ? `${permission.origin}: ${permission.description}`
+                    : permission.sessionID === thread.nativeThreadRef?.nativeId
+                      ? permission.description
+                      : "Beacon background task permission",
                 reason: permission.action,
                 options: [
                   { decision: "accept", label: "Allow once" },
@@ -875,6 +1337,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
               )
                 active.awaitingContinuation = true;
               tasks.set(task.id, task);
+              yield* projectTask(task);
               yield* publishStatus(true);
             } else if (frame.type === "session.updated") {
               const native = decode(NativeSession, properties);
@@ -901,8 +1364,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
               Schema.Struct({ directory: Schema.NonEmptyString, version: Schema.NonEmptyString }),
               connected.properties,
             );
-            // The native CLI has no protocol-version negotiation. Verify both transports
-            // describe the same runtime instead of inventing a supported version range.
+            // SSE and HTTP must still describe the same runtime after negotiation.
             if (handshake.directory !== health.directory || handshake.version !== health.version)
               throw new AegisTransportError("protocol");
           }, "beacon_event");
@@ -977,7 +1439,11 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             operation(async (signal) => {
               if (closed || streamFailed || (owned && !owned.alive()))
                 throw new AegisTransportError();
-              checkPolicy(request.runtimePolicy, health.directory);
+              const permissionMode = checkPolicy(
+                request.runtimePolicy,
+                health.directory,
+                nativeCapabilities,
+              );
               if (
                 request.threadId !== input.threadId ||
                 (request.existingProviderThread &&
@@ -1026,6 +1492,47 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 permissions.permissions.length
               )
                 throw new AegisTransportError("busy");
+              if (permissionMode) {
+                const previous = decode(
+                  NativeConfig,
+                  await client.json(
+                    `/sessions/${encodeURIComponent(native.id)}/config`,
+                    "GET",
+                    undefined,
+                    signal,
+                  ),
+                );
+                const selected = catalog.models.find(
+                  (model) => model.id === request.modelSelection.model,
+                );
+                const variant = normalizeVariant(
+                  getModelSelectionStringOptionValue(request.modelSelection, "reasoningEffort"),
+                );
+                if (!selected || (variant && !selected.variants.includes(variant)))
+                  throw new AegisTransportError("invalid_model");
+                const configured = decode(
+                  NativeConfig,
+                  await client.json(
+                    `/sessions/${encodeURIComponent(native.id)}/config`,
+                    "PUT",
+                    {
+                      ...previous,
+                      model: selected.id,
+                      variant,
+                      permissionMode,
+                      ...(previous.model === selected.id ? {} : { maxTokens: 0 }),
+                    },
+                    signal,
+                  ),
+                );
+                if (
+                  configured.model !== selected.id ||
+                  configured.variant !== variant ||
+                  configured.permissionMode !== permissionMode
+                )
+                  throw new AegisTransportError("protocol");
+                session = { ...session, model: configured.model };
+              }
               thread = {
                 id:
                   request.existingProviderThread?.id ??
@@ -1069,7 +1576,24 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                   undefined
                 : undefined,
             events: Stream.fromQueue(queue),
-            ensureThread: ensure,
+            ensureThread: (request) =>
+              ensure(request).pipe(
+                Effect.tap((providerThread) =>
+                  nativeCapabilities?.features.todos
+                    ? operation(async (signal) =>
+                        decode(
+                          NativeTodos,
+                          await client.json(
+                            `/sessions/${encodeURIComponent(providerThread.nativeThreadRef!.nativeId!)}/todos`,
+                            "GET",
+                            undefined,
+                            signal,
+                          ),
+                        ),
+                      ).pipe(Effect.flatMap(projectTodos))
+                    : Effect.void,
+                ),
+              ),
             resumeThread: (request) =>
               owned && !thread
                 ? Effect.fail(
@@ -1089,7 +1613,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             injectHistory: () => Effect.succeed(false),
             startTurn: Effect.fn("Beacon.startTurn")(function* (turnInput) {
               const { native, variant } = yield* operation(async () => {
-                checkPolicy(turnInput.runtimePolicy, health.directory);
+                checkPolicy(turnInput.runtimePolicy, health.directory, nativeCapabilities);
                 const id = owns(turnInput.providerThread);
                 if (active) throw new AegisTransportError("busy");
                 const selected = catalog.models.find(
@@ -1181,10 +1705,19 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                   }, "beacon_prompt")
                 : [];
               const prompt = {
-                text: [
-                  ...(turnInput.appContext ?? []).map((context) => context.text),
-                  turnInput.message.text,
-                ].join("\n\n"),
+                text: capabilities.context.acceptsDeveloperContext
+                  ? turnInput.message.text
+                  : [
+                      ...(turnInput.appContext ?? []).map((context) => context.text),
+                      turnInput.message.text,
+                    ].join("\n\n"),
+                ...(capabilities.context.acceptsDeveloperContext
+                  ? {
+                      developer: (turnInput.appContext ?? [])
+                        .map((context) => context.text)
+                        .join("\n\n"),
+                    }
+                  : {}),
                 model: turnInput.modelSelection.model,
                 variant,
                 ...(selectedSkills.length ? { skills: selectedSkills } : {}),
@@ -1234,6 +1767,67 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 return yield* operation(async () => {
                   throw new AegisTransportError("busy");
                 }, "beacon_session");
+              const permissionMode = checkPolicy(
+                turnInput.runtimePolicy,
+                health.directory,
+                nativeCapabilities,
+              );
+              if (permissionMode) {
+                yield* operation(async (signal) => {
+                  const previous = decode(
+                    NativeConfig,
+                    await client.json(
+                      `/sessions/${encodeURIComponent(native)}/config`,
+                      "GET",
+                      undefined,
+                      signal,
+                    ),
+                  );
+                  const configured = decode(
+                    NativeConfig,
+                    await client.json(
+                      `/sessions/${encodeURIComponent(native)}/config`,
+                      "PUT",
+                      {
+                        ...previous,
+                        model: turnInput.modelSelection.model,
+                        variant,
+                        permissionMode,
+                        ...(previous.model === turnInput.modelSelection.model
+                          ? {}
+                          : { maxTokens: 0 }),
+                      },
+                      signal,
+                    ),
+                  );
+                  if (
+                    configured.permissionMode !== permissionMode ||
+                    configured.model !== turnInput.modelSelection.model ||
+                    configured.variant !== variant
+                  )
+                    throw new AegisTransportError("protocol");
+                }, "beacon_prompt");
+              }
+              // Seed known archive IDs before admitting a new run. Delayed replacement
+              // frames must never acquire the new turn's identity or usage.
+              const archive = yield* operation(async (signal) =>
+                decode(
+                  Schema.Struct({ messages: Schema.Array(NativeMessage) }),
+                  await client.json(
+                    `/sessions/${encodeURIComponent(native)}/messages`,
+                    "GET",
+                    undefined,
+                    signal,
+                  ),
+                ),
+              );
+              for (const message of archive.messages) {
+                if (message.sessionID !== native)
+                  return yield* operation(async () => {
+                    throw new AegisTransportError("protocol");
+                  });
+                if (!messageTurns.has(message.id)) messageTurns.set(message.id, null);
+              }
               // Stream failure can occur while preparation is awaiting native reads.
               yield* operation(async () => owns(turnInput.providerThread));
               tasks.clear();
@@ -1412,6 +2006,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 providerThread: thread!,
                 messages: projected,
                 runtimeRequests: [...requests.values()],
+                providerPayload: history,
               };
             }),
             rollbackThread: (request) =>
@@ -1421,13 +2016,101 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                   providerThreadId: request.providerThread.id,
                 }),
               ),
-            forkThread: (request) =>
-              Effect.fail(
-                new Adapter.ProviderAdapterForkThreadError({
+            forkThread: Effect.fn("Beacon.forkThread")(function* (request) {
+              const source = yield* operation(async () => {
+                const id = owns(request.sourceProviderThread);
+                if (!capabilities.threads.canForkThread || active)
+                  throw new AegisTransportError("busy");
+                if (request.runtimePolicy)
+                  checkPolicy(request.runtimePolicy, health.directory, nativeCapabilities);
+                return id;
+              });
+              const archive = yield* operation(async (signal) =>
+                decode(
+                  Schema.Struct({ messages: Schema.Array(NativeMessage) }),
+                  await client.json(
+                    `/sessions/${encodeURIComponent(source)}/messages`,
+                    "GET",
+                    undefined,
+                    signal,
+                  ),
+                ),
+              );
+              const boundary = yield* operation(async () =>
+                nativeForkBoundary(
+                  source,
+                  archive.messages,
+                  request.sourceProviderThread.id,
+                  request.sourceProviderTurns ?? [],
+                  request.providerTurnId,
+                ),
+              );
+              const result = yield* operation(async (signal) =>
+                decode(
+                  Schema.Struct({
+                    session: NativeSession,
+                    sourceSessionID: Schema.NonEmptyString,
+                    messageIDMap: Schema.Record(Schema.String, Schema.NonEmptyString),
+                  }),
+                  await client.json(
+                    `/sessions/${encodeURIComponent(source)}/fork`,
+                    "POST",
+                    boundary ? { messageID: boundary } : {},
+                    signal,
+                  ),
+                ),
+              );
+              yield* operation(async () => {
+                if (
+                  result.sourceSessionID !== source ||
+                  result.session.id === source ||
+                  result.session.parentID ||
+                  result.session.status !== "idle"
+                )
+                  throw new AegisTransportError("protocol");
+                const copied = boundary
+                  ? archive.messages.slice(
+                      0,
+                      archive.messages.findIndex((message) => message.id === boundary) + 1,
+                    )
+                  : archive.messages;
+                if (
+                  copied.some((message) => !result.messageIDMap[message.id]) ||
+                  Object.values(result.messageIDMap).some((id) =>
+                    archive.messages.some((message) => message.id === id),
+                  ) ||
+                  new Set(Object.values(result.messageIDMap)).size !== copied.length ||
+                  Object.keys(result.messageIDMap).length !== copied.length
+                )
+                  throw new AegisTransportError("protocol");
+              });
+              return {
+                ...request.sourceProviderThread,
+                id: Ids.derive.providerThread({
                   driver: BEACON_PROVIDER,
-                  providerThreadId: request.sourceProviderThread.id,
+                  providerInstanceId: instanceId,
+                  nativeThreadId: scope(result.session.id),
                 }),
-              ),
+                appThreadId: request.targetThreadId,
+                ownerNodeId: request.ownerNodeId ?? null,
+                nativeThreadRef: ref(result.session.id),
+                nativeConversationHeadRef: null,
+                firstRunOrdinal: null,
+                lastRunOrdinal: null,
+                handoffIds: [],
+                pendingBackgroundTasks: [],
+                contextUsage: null,
+                nativeMetadata: boundary
+                  ? { forkHeadMessageId: result.messageIDMap[boundary] }
+                  : null,
+                forkedFrom: {
+                  providerThreadId: request.sourceProviderThread.id,
+                  ...(request.providerTurnId ? { providerTurnId: request.providerTurnId } : {}),
+                },
+                createdAt: now(),
+                updatedAt: now(),
+              };
+            }, admission.withPermit),
           } satisfies Adapter.ProviderAdapterV2SessionRuntime;
         }),
       }),

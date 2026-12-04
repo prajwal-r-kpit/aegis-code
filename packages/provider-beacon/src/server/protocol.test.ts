@@ -17,9 +17,16 @@ import {
   type OrchestrationV2ProviderThread,
 } from "@t3tools/contracts";
 import { BeaconSettings } from "../settings.ts";
-import { BeaconAdapterV2Driver, validateCatalog, projectCatalog } from "./adapter.ts";
+import {
+  BeaconAdapterV2Driver,
+  validateCatalog,
+  projectCatalog,
+  nativeForkBoundary,
+  checkPolicy,
+  negotiatedBeaconCapabilities,
+} from "./adapter.ts";
 import * as BeaconRuntime from "./runtime.ts";
-import { makeAegisProtocol } from "./protocol.ts";
+import { makeAegisProtocol, negotiateCapabilities, decode, Health } from "./protocol.ts";
 import { knownProviderFailureMessage } from "@t3tools/provider-core/server/failure";
 import type { ProviderAdapterV2TurnInput } from "@t3tools/provider-core/server/ProviderAdapter";
 import type { ProviderAdapterV2Event } from "@t3tools/provider-core/server/ProviderAdapter";
@@ -37,14 +44,37 @@ const model = {
   variants: ["low", "high"],
   supportsAttachments: true,
 };
+const nativeCapabilities = {
+  schemaVersion: 1 as const,
+  protocol: "aegis-native" as const,
+  protocolVersion: 1 as const,
+  features: {
+    sessionConfig: true,
+    isolatedProviders: true,
+    systemContext: true,
+    fork: true,
+    rollback: true,
+    todos: true,
+    turnUsage: true,
+    subagents: true,
+    permissionOrigin: true,
+    sessionPermissionModes: true,
+    runtimeMcp: false,
+    structuredQuestions: false,
+    eventReplay: false,
+  },
+  permissionModes: ["ask", "auto", "yolo"] as ("ask" | "auto" | "yolo")[],
+};
 const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
-  options: { handshakeVersion?: string } = {},
+  options: { handshakeVersion?: string; native?: boolean } = {},
 ) {
   const encoder = new TextEncoder();
   let controller: ReadableStreamDefaultController<Uint8Array>;
   let nativeStatus = "idle";
   let contextTokens = 0;
   let nativeTasks: unknown[] = [];
+  let nativeMessages: unknown[] = [];
+  let reusedForkIds = false;
   let abortFails = false;
   let promptGate: Promise<void> | undefined;
   let taskGate: Promise<void> | undefined;
@@ -89,7 +119,44 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
         { headers: { "content-type": "text/event-stream" } },
       );
     if (path === "/health")
-      return Response.json({ healthy: true, version: "1", pid: 1, directory: "/test", model: {} });
+      return Response.json({
+        healthy: true,
+        version: "1",
+        pid: 1,
+        directory: "/test",
+        model: {},
+        ...(options.native
+          ? { protocol: "aegis-native", protocolVersion: 1, capabilities: nativeCapabilities }
+          : {}),
+      });
+    if (path === "/capabilities")
+      return options.native
+        ? Response.json(nativeCapabilities)
+        : new Response(null, { status: 404 });
+    if (path.endsWith("/config"))
+      return Response.json(
+        init?.method === "PUT"
+          ? JSON.parse(String(init.body))
+          : { model: model.id, variant: "", permissionMode: "ask" },
+      );
+    if (path.endsWith("/messages"))
+      return Response.json({
+        messages: path === "/sessions/native/messages" ? nativeMessages : [],
+      });
+    if (path.endsWith("/fork"))
+      return Response.json({
+        session: { ...native(), id: "fork" },
+        sourceSessionID: "native",
+        messageIDMap: Object.fromEntries(
+          nativeMessages.map((message) => [
+            (message as { id: string }).id,
+            reusedForkIds
+              ? (message as { id: string }).id
+              : `copy-${(message as { id: string }).id}`,
+          ]),
+        ),
+      });
+    if (path.endsWith("/todos")) return Response.json({ sessionID: "native", todos: [] });
     if (path === "/models")
       return Response.json({ models: [model], current: { id: model.id, variant: "" } });
     if (path === "/skills")
@@ -156,7 +223,7 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
   });
   const input: ProviderAdapterV2TurnInput = {
     threadId: ThreadId.make("app"),
-    appThread: {} as never,
+    appThread: { id: "app", title: "Test", lineage: { rootThreadId: "app" } } as never,
     runId: "run" as never,
     runOrdinal: 1,
     providerTurnOrdinal: 1,
@@ -218,6 +285,9 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
   });
   return {
     runtime,
+    setMessages: (value: unknown[]) => {
+      nativeMessages = value;
+    },
     thread,
     input,
     events,
@@ -266,9 +336,224 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
       promptGate = value;
     },
     closeStream: () => controller.close(),
+    reuseForkIds: () => {
+      reusedForkIds = true;
+    },
   };
 });
 describe("Beacon boundary", () => {
+  it.effect("forks quiet external native archives with validated fresh message mappings", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness({ native: true });
+        h.setMessages([
+          {
+            id: "user",
+            sessionID: "native",
+            role: "user",
+            parts: [{ type: "text", text: "Test" }],
+            createdAt: 1,
+            updatedAt: 1,
+          },
+        ]);
+        const fork = yield* h.runtime.forkThread({
+          sourceProviderThread: h.thread,
+          targetThreadId: ThreadId.make("fork-app"),
+        });
+        expect(fork.nativeThreadRef?.nativeId).toBe("fork");
+        expect(fork.appThreadId).toBe("fork-app");
+        expect(fork.pendingBackgroundTasks).toEqual([]);
+        expect(h.bodies[h.paths.indexOf("/sessions/native/fork")]).toEqual({});
+        h.reuseForkIds();
+        const reused = yield* Effect.result(
+          h.runtime.forkThread({
+            sourceProviderThread: h.thread,
+            targetThreadId: ThreadId.make("reused-fork-app"),
+          }),
+        );
+        expect(reused._tag).toBe("Failure");
+      }),
+    ),
+  );
+  it("negotiates only additive legacy absence and rejects broken/future native contracts", async () => {
+    const health = decode(Health, {
+      healthy: true,
+      version: "1",
+      pid: 1,
+      directory: "/test",
+      model: {},
+    });
+    const client = (status: number, body?: unknown) =>
+      makeAegisProtocol("http://localhost/", "test", async () =>
+        body ? Response.json(body) : new Response(null, { status }),
+      );
+    expect(await negotiateCapabilities(client(404), health)).toBe(undefined);
+    for (const status of [401, 403, 500])
+      await expect(negotiateCapabilities(client(status), health)).rejects.toThrow("Beacon");
+    await expect(
+      negotiateCapabilities(client(200, { ...nativeCapabilities, protocolVersion: 2 }), health),
+    ).rejects.toThrow("Beacon");
+    await expect(negotiateCapabilities(client(200, nativeCapabilities), health)).rejects.toThrow(
+      "Beacon",
+    );
+    expect(
+      await negotiateCapabilities(client(200, nativeCapabilities), {
+        ...health,
+        protocol: "aegis-native",
+        protocolVersion: 1,
+        capabilities: nativeCapabilities,
+      }),
+    ).toEqual(nativeCapabilities);
+  });
+  it("maps only native enforceable modes and keeps filesystem rollback disabled", () => {
+    const policy = {
+      runtimeMode: "approval-required" as const,
+      interactionMode: "default" as const,
+      cwd: "/test",
+    };
+    expect(checkPolicy(policy, "/test", nativeCapabilities)).toBe("ask");
+    expect(
+      checkPolicy({ ...policy, runtimeMode: "auto-accept-edits" }, "/test", nativeCapabilities),
+    ).toBe("auto");
+    expect(
+      checkPolicy({ ...policy, runtimeMode: "full-access" }, "/test", nativeCapabilities),
+    ).toBe("yolo");
+    expect(() =>
+      checkPolicy({ ...policy, runtimeMode: "auto" }, "/test", nativeCapabilities),
+    ).toThrow("Beacon");
+    expect(() =>
+      checkPolicy(
+        { ...policy, runtimeMode: "full-access", maxRuntimeMode: "approval-required" },
+        "/test",
+        nativeCapabilities,
+      ),
+    ).toThrow("Beacon");
+    expect(() =>
+      checkPolicy({ ...policy, sandboxPolicy: {} }, "/test", nativeCapabilities),
+    ).toThrow("Beacon");
+    expect(negotiatedBeaconCapabilities(nativeCapabilities).threads.canRollbackThread).toBe(false);
+    expect(
+      negotiatedBeaconCapabilities(nativeCapabilities).checkpointing.appCanCheckpointFilesystem,
+    ).toBe(false);
+    expect(negotiatedBeaconCapabilities(nativeCapabilities, true).threads.canForkThread).toBe(
+      false,
+    );
+  });
+  it("uses scoped native user boundaries and inclusive fork ends rather than global ordinals", () => {
+    const message = (id: string, role: "user" | "assistant" | "tool") => ({
+      id,
+      role,
+      sessionID: "native",
+      parts: [{ type: "text", text: id }],
+      createdAt: 1,
+      updatedAt: 1,
+      finish: { reason: "end_turn", time: 1 },
+    });
+    const messages = [
+      message("first", "user"),
+      message("answer", "assistant"),
+      message("next", "user"),
+    ];
+    const turns = [
+      {
+        id: "turn",
+        providerThreadId: "thread",
+        status: "completed",
+        ordinal: 100,
+        nativeTurnRef: { driver: "beacon", nativeId: "first", strength: "strong" },
+      },
+    ] as never;
+    expect(nativeForkBoundary("native", messages, "thread" as never, turns, "turn" as never)).toBe(
+      "answer",
+    );
+    expect(() =>
+      nativeForkBoundary("other", messages, "thread" as never, turns, "turn" as never),
+    ).toThrow("Beacon");
+    expect(() =>
+      nativeForkBoundary("native", messages, "other-thread" as never, turns, "turn" as never),
+    ).toThrow("Beacon");
+  });
+  it.effect("persists native config and projects deduplicated message usage and todos", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness({ native: true });
+        yield* h.runtime.startTurn({
+          ...h.input,
+          appContext: [{ key: "system", text: "Real developer context" }],
+        });
+        const prompt = h.bodies[h.paths.indexOf("/sessions/native/prompt")] as {
+          text: string;
+          developer: string;
+        };
+        expect(prompt.text).toBe("Test");
+        expect(prompt.developer).toBe("Real developer context");
+        const usage = {
+          sessionID: "native",
+          messageID: "answer",
+          model: model.id,
+          usage: {
+            inputTokens: 10,
+            outputTokens: 2,
+            cacheReadTokens: 3,
+            cacheWriteTokens: 4,
+            cost: 0.1,
+          },
+        };
+        yield* h.barrier(
+          (event) =>
+            event.type === "provider_turn.updated" && Boolean(event.providerTurn.turnTokenUsage),
+          () => {
+            h.message("answer");
+            h.push("message.usage", usage);
+          },
+        );
+        yield* h.barrier(
+          (event) => event.type === "turn_item.updated" && event.turnItem.type === "todo_list",
+          () => {
+            h.push("message.usage", usage);
+            h.push("todo.updated", {
+              sessionID: "native",
+              todos: [
+                { content: "Test todo", status: "pending" },
+                { content: "Not done", status: "cancelled" },
+              ],
+            });
+          },
+        );
+        const turn = h.events.filter((event) => event.type === "provider_turn.updated").at(-1);
+        expect(
+          turn?.type === "provider_turn.updated"
+            ? turn.providerTurn.turnTokenUsage?.inputTokens
+            : undefined,
+        ).toBe(17);
+        const todo = h.events
+          .filter((event) => event.type === "turn_item.updated")
+          .map((event) => event.turnItem)
+          .findLast((item) => item.type === "todo_list");
+        expect(todo?.type === "todo_list" ? todo.steps[1] : undefined).toMatchObject({
+          text: "[Cancelled] Not done",
+          status: "pending",
+        });
+        yield* h.barrier(
+          (event) => event.type === "subagent.updated" && event.subagent.status === "running",
+          () => {
+            const task = h.task("running");
+            h.setTasks([task]);
+            h.push("task.updated", task);
+          },
+        );
+        expect(h.events.some((event) => event.type === "app_thread.created")).toBe(true);
+        yield* h.barrier(
+          (event) => event.type === "subagent.updated" && event.subagent.status === "completed",
+          () => {
+            const task = h.task("completed");
+            h.setTasks([task]);
+            h.push("task.updated", task);
+          },
+        );
+      }),
+    ),
+  );
   it.effect("rejects inconsistent HTTP and SSE runtime identities", () =>
     Effect.scoped(
       Effect.gen(function* () {
@@ -1305,6 +1590,8 @@ describe("Beacon boundary", () => {
           const path = new URL(String(url)).pathname;
           paths.push(path);
           if (path.endsWith("/prompt")) prompts.push(JSON.parse(String(init?.body)));
+          if (path === "/capabilities") return new Response(null, { status: 404 });
+          if (path.endsWith("/messages")) return Response.json({ messages: [] });
           if (path === "/event")
             return new Response(
               new ReadableStream({
@@ -1524,7 +1811,7 @@ describe("Beacon boundary", () => {
         const messages = events
           .filter((event) => event.type === "message.updated")
           .map((event) => event.message);
-        expect(paths.slice(0, 3)).toEqual(["/event", "/health", "/models"]);
+        expect(paths.slice(0, 4)).toEqual(["/event", "/health", "/capabilities", "/models"]);
         expect(prompts).toEqual([{ text: "Test", model: model.id, variant: "high" }]);
         expect(guardLog.mock.calls).toHaveLength(0);
         expect(messages.map((message) => message.text)).toEqual(["hel", "hello"]);
@@ -1610,6 +1897,8 @@ describe("Beacon boundary", () => {
           );
         _fetch.mockImplementation(async (url) => {
           const path = new URL(String(url)).pathname;
+          if (path === "/capabilities") return new Response(null, { status: 404 });
+          if (path.endsWith("/messages")) return Response.json({ messages: [] });
           if (path === "/event")
             return new Response(
               new ReadableStream({
@@ -1837,13 +2126,39 @@ describe("Beacon boundary", () => {
     "fails closed before opening a native session when supervised policy is unverified",
     () =>
       Effect.gen(function* () {
+        using _fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (url) => {
+          const path = new URL(String(url)).pathname;
+          if (path === "/capabilities") return new Response(null, { status: 404 });
+          if (path === "/health")
+            return Response.json({
+              healthy: true,
+              version: "1",
+              pid: 1,
+              directory: "/test",
+              model: {},
+            });
+          if (path === "/event")
+            return new Response(
+              new ReadableStream({
+                start(controller) {
+                  controller.enqueue(
+                    new TextEncoder().encode(
+                      'event: server.connected\ndata: {"type":"server.connected","properties":{"version":"1","directory":"/test"}}\n\n',
+                    ),
+                  );
+                },
+              }),
+              { headers: { "content-type": "text/event-stream" } },
+            );
+          throw new Error("No native session may be opened");
+        });
         const driver = yield* Effect.scoped(
           BeaconAdapterV2Driver.create({
             instanceId: "test" as never,
             displayName: undefined,
             environment: {} as never,
             enabled: true,
-            config: settings,
+            config: { ...settings, serverUrl: "http://localhost/", serverPassword: "synthetic" },
           }),
         );
         const result = yield* Effect.scoped(

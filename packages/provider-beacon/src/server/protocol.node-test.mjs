@@ -21,6 +21,7 @@ for (const name of [
   "ProviderHost",
   "IdAllocator",
   "selectionTransition",
+  "subagentProjection",
   "failure",
 ])
   workspaceImports[`@t3tools/provider-core/server/${name}`] = new URL(
@@ -154,8 +155,8 @@ try {
 }
 NodeAssert.equal(
   cases.length,
-  31,
-  "The runner must register all thirty-one protocol/adapter cases",
+  36,
+  "The runner must register all thirty-six protocol/adapter cases",
 );
 for (const { name, run } of cases) {
   NodeTest.test(name, { concurrency: false, timeout: 10_000 }, async () => {
