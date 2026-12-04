@@ -25,6 +25,7 @@ const fixture = Effect.fn("test.Beacon.skillsDriver")(function* () {
   const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = new URL(String(input));
     requests.push(url.pathname + url.search);
+    if (url.pathname === "/capabilities") return new Response(null, { status: 404 });
     if (url.pathname === "/health")
       return Response.json({
         healthy: true,

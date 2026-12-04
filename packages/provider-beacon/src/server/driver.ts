@@ -17,7 +17,7 @@ import {
   projectCatalog,
   runtimePassword,
 } from "./adapter.ts";
-import { decode, Health, makeAegisProtocol } from "./protocol.ts";
+import { decode, Health, makeAegisProtocol, negotiateCapabilities } from "./protocol.ts";
 import { readSkills } from "./skills.ts";
 
 const decodeSyncBeaconSettings = Schema.decodeSync(BeaconSettings);
@@ -72,11 +72,12 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
           const client = makeAegisProtocol(input.config.serverUrl, runtimePassword(input.config));
           const health = decode(Health, await client.json("/health", "GET", undefined, signal));
           if (!health.healthy) throw new Error();
+          const capabilities = await negotiateCapabilities(client, health, signal);
           const catalog = validateCatalog(
             input.config,
             await client.json("/models", "GET", undefined, signal),
           );
-          return { health, catalog };
+          return { health, catalog, capabilities };
         },
         catch: () =>
           new ProviderDriverError({
@@ -96,6 +97,22 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
                 : null,
               status: "ready",
               auth: { status: "authenticated", type: "beacon" },
+              supportedRuntimeModes:
+                result.success.capabilities?.features.sessionConfig &&
+                result.success.capabilities.features.isolatedProviders &&
+                result.success.capabilities.features.sessionPermissionModes
+                  ? [
+                      ...(result.success.capabilities.permissionModes.includes("ask")
+                        ? ["approval-required" as const]
+                        : []),
+                      ...(result.success.capabilities.permissionModes.includes("auto")
+                        ? ["auto-accept-edits" as const]
+                        : []),
+                      ...(result.success.capabilities.permissionModes.includes("yolo")
+                        ? ["full-access" as const]
+                        : []),
+                    ]
+                  : ["full-access"],
               supportsTextGeneration,
               models: projectCatalog(input.config, result.success.catalog).map((model) => ({
                 ...model,
