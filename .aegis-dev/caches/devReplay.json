@@ -1,0 +1,81 @@
+{
+  "instanceId": "devReplay",
+  "driver": "acpRegistry",
+  "displayName": "Replay (dev)",
+  "continuation": {
+    "groupKey": "acpRegistry:instance:devReplay"
+  },
+  "enabled": true,
+  "installed": true,
+  "version": "1",
+  "status": "ready",
+  "auth": {
+    "status": "unknown",
+    "canLogout": false
+  },
+  "checkedAt": "2026-12-04T10:39:03.357Z",
+  "setup": {
+    "canInstall": false,
+    "canAuthenticate": false
+  },
+  "models": [
+    {
+      "slug": "showcase",
+      "name": "Showcase",
+      "isCustom": false,
+      "isDefault": true,
+      "capabilities": {
+        "optionDescriptors": []
+      }
+    },
+    {
+      "slug": "todo-list",
+      "name": "Plan and reads",
+      "isCustom": false,
+      "capabilities": {
+        "optionDescriptors": []
+      }
+    },
+    {
+      "slug": "approval",
+      "name": "Write approval",
+      "isCustom": false,
+      "capabilities": {
+        "optionDescriptors": []
+      }
+    },
+    {
+      "slug": "question",
+      "name": "Question",
+      "isCustom": false,
+      "capabilities": {
+        "optionDescriptors": []
+      }
+    },
+    {
+      "slug": "multi-turn",
+      "name": "Multi turn",
+      "isCustom": false,
+      "capabilities": {
+        "optionDescriptors": []
+      }
+    },
+    {
+      "slug": "command-output",
+      "name": "Command output",
+      "isCustom": false,
+      "capabilities": {
+        "optionDescriptors": []
+      }
+    }
+  ],
+  "nativeSessions": {
+    "canList": false,
+    "canLoad": true,
+    "canResume": false,
+    "canDelete": false
+  },
+  "configurableProviders": false,
+  "slashCommands": [],
+  "skills": []
+}

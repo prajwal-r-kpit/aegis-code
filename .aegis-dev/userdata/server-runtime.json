@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "pid": 197607,
+  "port": 13774,
+  "origin": "http://127.0.0.1:13774",
+  "devUrl": "http://localhost:5734/",
+  "startedAt": "2026-12-04T10:39:03.275Z",
+  "serverVersion": "0.1.12",
+  "managedPolicy": {
+    "source": "/etc/aegiscode/policy.json",
+    "organization": "Aegis Code local-only baseline",
+    "fingerprint": "cb55012ada2c"
+  },
+  "ownerId": "f9acdde2-0fe7-4e14-9e36-a6244c847a91"
+}

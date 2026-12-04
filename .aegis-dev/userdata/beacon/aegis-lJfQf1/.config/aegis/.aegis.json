@@ -1,0 +1,6 @@
+{
+  "beacon": { "enabled": true, "cluster": "AD-IDE" },
+  "data": {
+    "directory": "/home/prajwalr2/Documents/code/kpit/aegis-code/.aegis-dev/userdata/beacon/aegis-lJfQf1/catalog"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "projectSettingsFolded": true,
+  "idleCompaction": "onReturn",
+  "providerInstances": {
+    "devReplay": {
+      "driver": "acpRegistry",
+      "displayName": "Replay (dev)",
+      "config": {
+        "source": "local",
+        "commandPath": "/home/prajwalr2/.nvm/versions/node/v22.23.0/bin/node",
+        "commandArgs": [
+          "/home/prajwalr2/Documents/code/kpit/aegis-code/apps/server/scripts/dev-replay-agent.ts"
+        ]
+      }
+    },
+    "aegis-beacon": {
+      "driver": "beacon",
+      "displayName": "Beacon",
+      "enabled": true,
+      "config": {
+        "binaryPath": "/home/prajwalr2/.local/bin/aegis",
+        "cluster": "AD-IDE",
+        "runtimeHome": "/home/prajwalr2/Documents/code/kpit/aegis-code/.aegis-dev/userdata/beacon/aegis-lJfQf1",
+        "serverUrl": "http://127.0.0.1:34803/",
+        "serverPassword": "••••••",
+        "customModels": [
+          {
+            "slug": "balanced-thinking",
+            "name": "balanced-thinking"
+          },
+          {
+            "slug": "balanced-thinking-v2",
+            "name": "balanced-thinking-v2"
+          },
+          {
+            "slug": "claude-haiku-5-5",
+            "name": "claude-haiku-5-5"
+          },
+          {
+            "slug": "claude-sonnet-5-5",
+            "name": "claude-sonnet-5-5"
+          },
+          {
+            "slug": "deep-thinking",
+            "name": "deep-thinking"
+          },
+          {
+            "slug": "deep-thinking-v2",
+            "name": "deep-thinking-v2"
+          },
+          {
+            "slug": "deepseek-v4-pro",
+            "name": "deepseek-v4-pro"
+          },
+          {
+            "slug": "gpt-6-luna",
+            "name": "gpt-6-luna"
+          },
+          {
+            "slug": "gpt-6.1-sol",
+            "name": "gpt-6.1-sol"
+          },
+          {
+            "slug": "deepseek-v4.1-flash",
+            "name": "deepseek-v4.1-flash"
+          }
+        ]
+      }
+    }
+  }
+}

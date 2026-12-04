@@ -1,0 +1,27 @@
+{
+  "displayName": "Cursor",
+  "supportsConversationRollback": true,
+  "showInteractionModeToggle": true,
+  "enabled": false,
+  "installed": false,
+  "version": null,
+  "status": "disabled",
+  "auth": {
+    "status": "unknown",
+    "canLogout": true
+  },
+  "setup": {
+    "canAuthenticate": true,
+    "canInstall": false
+  },
+  "checkedAt": "2026-12-04T10:39:03.314Z",
+  "message": "Cursor is disabled in Aegis Code settings.",
+  "models": [],
+  "slashCommands": [],
+  "skills": [],
+  "instanceId": "cursor",
+  "driver": "cursor",
+  "continuation": {
+    "groupKey": "cursor:instance:cursor"
+  }
+}

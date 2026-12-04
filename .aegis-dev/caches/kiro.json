@@ -1,0 +1,50 @@
+{
+  "displayName": "Kiro",
+  "showInteractionModeToggle": false,
+  "supportedRuntimeModes": ["approval-required", "full-access"],
+  "enabled": false,
+  "installed": false,
+  "version": null,
+  "status": "disabled",
+  "auth": {
+    "status": "unknown"
+  },
+  "setup": {
+    "canAuthenticate": false,
+    "canInstall": false
+  },
+  "checkedAt": "2026-12-04T10:39:03.295Z",
+  "message": "Kiro is disabled in Aegis Code settings.",
+  "models": [
+    {
+      "slug": "default",
+      "name": "Kiro default",
+      "isCustom": false,
+      "capabilities": {
+        "optionDescriptors": []
+      }
+    }
+  ],
+  "slashCommands": [
+    {
+      "name": "compact",
+      "description": "Summarize the conversation and reduce context usage"
+    }
+  ],
+  "skills": [],
+  "versionAdvisory": {
+    "status": "unknown",
+    "currentVersion": null,
+    "latestVersion": null,
+    "updateCommand": null,
+    "canUpdate": false,
+    "canInstallVersion": false,
+    "checkedAt": "2026-12-04T10:39:03.295Z",
+    "message": null
+  },
+  "instanceId": "kiro",
+  "driver": "kiro",
+  "continuation": {
+    "groupKey": "kiro:instance:kiro"
+  }
+}
