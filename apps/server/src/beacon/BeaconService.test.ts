@@ -388,6 +388,32 @@ const harness = (policy?: ManagedPolicySummary, clusters = ["one"], modelIds = [
 };
 
 it.effect(
+  "explicit startup publishes every model before status and never duplicates launch",
+  () => {
+    const h = harness(undefined, ["AD-IDE"], ["model", "second"]);
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const service = yield* BeaconService.BeaconService;
+        assert.deepEqual(h.events, []);
+        yield* service.startup();
+        assert.deepEqual(
+          (
+            h.snapshot().providerInstances[beaconId]!.config as { customModels: { slug: string }[] }
+          ).customModels.map((model) => model.slug),
+          ["model", "second"],
+        );
+        assert.deepEqual(h.events, ["launch", "create", "reconcile", "refresh"]);
+        yield* service.startup();
+        const status = yield* service.status("owner");
+        assert.strictEqual(status.providerInstanceId, beaconId);
+        assert.isNull(status.model);
+        assert.deepEqual(h.events, ["launch", "create", "reconcile", "refresh"]);
+      }).pipe(Effect.provide(h.layer)),
+    );
+  },
+);
+
+it.effect(
   "startup activation recovers once without restoring auth or claiming premature readiness",
   () => {
     const h = harness(undefined, ["AD-IDE"]);
@@ -493,6 +519,9 @@ it.effect.each(["network", "http", "malformed-refresh"] as const)(
         h.accountFailure(failure);
         if (failure === "malformed-refresh") h.refresh();
         const before = h.stored();
+        yield* service.startup();
+        assert.deepEqual(h.stored(), before);
+        if (failure === "malformed-refresh") h.refresh();
         const failed = yield* service.status("owner");
         assert.strictEqual(failed.phase, "error");
         assert.isNull(failed.providerInstanceId);
@@ -846,10 +875,12 @@ it.effect.each([
   },
   { lockedSettings: ["providerInstances"] },
 ])("refuses managed provider constraints before launching", (policy) => {
-  const h = harness(policy as ManagedPolicySummary);
+  const h = harness(policy as ManagedPolicySummary, ["AD-IDE", "one"]);
   return Effect.scoped(
     Effect.gen(function* () {
       const service = yield* BeaconService.BeaconService;
+      yield* service.startup();
+      assert.isFalse(h.events.includes("launch"));
       yield* service.selectModel({ cluster: "one", model: "model" }, "owner").pipe(Effect.flip);
       assert.isFalse(h.events.includes("launch"));
     }).pipe(Effect.provide(h.layer)),

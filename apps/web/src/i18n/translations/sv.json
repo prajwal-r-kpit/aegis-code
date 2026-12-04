@@ -12988,5 +12988,7 @@
   "99451a5d2d40440f": "Återkallad av {by}.",
   "3ee30a50b70fffab": "Återkallad av {by}: {reason}",
   "92e129bf413a1220": "återkallad",
-  "7bc79b9a864dfad7": "Återställer ditt Beacon-konto och aktiverar modeller..."
+  "7bc79b9a864dfad7": "Återställer ditt Beacon-konto och aktiverar modeller...",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "70b883f557ecedac": "Activate Beacon models"
 }

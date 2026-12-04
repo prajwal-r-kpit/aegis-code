@@ -9,6 +9,23 @@ import {
   type ServerSettings,
 } from "@t3tools/contracts";
 
+export function beaconOnboardingStage(input: {
+  readonly connected: boolean;
+  readonly permitted: boolean;
+  readonly checking: boolean;
+  readonly failed: boolean;
+  readonly ready: boolean;
+  readonly status: BeaconStatus | null | undefined;
+}) {
+  if (!input.connected) return "connecting";
+  if (!input.permitted || input.failed) return "recovery";
+  if (input.checking) return input.status?.account ? "models" : "checking";
+  if (input.ready) return "ready";
+  if (input.status?.phase === "signed-out") return "sign-in";
+  if (input.status?.phase === "signing-in") return "signing-in";
+  return "recovery";
+}
+
 /** Account discovery alone is not activation: the selected entitled catalog must support tools. */
 export function isBeaconAccountReady(status: BeaconStatus | null | undefined) {
   return (

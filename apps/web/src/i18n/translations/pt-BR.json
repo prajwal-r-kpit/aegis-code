@@ -12981,5 +12981,7 @@
   "99451a5d2d40440f": "Retirada por {by}.",
   "3ee30a50b70fffab": "Retirada por {by}: {reason}",
   "92e129bf413a1220": "retirada",
-  "7bc79b9a864dfad7": "Restaurando sua conta Beacon e ativando modelos..."
+  "7bc79b9a864dfad7": "Restaurando sua conta Beacon e ativando modelos...",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "70b883f557ecedac": "Activate Beacon models"
 }

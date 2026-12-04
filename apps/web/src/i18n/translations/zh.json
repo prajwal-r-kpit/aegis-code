@@ -12995,5 +12995,7 @@
   "99451a5d2d40440f": "已由 {by} 撤回。",
   "3ee30a50b70fffab": "已由 {by} 撤回：{reason}",
   "92e129bf413a1220": "已撤回",
-  "7bc79b9a864dfad7": "正在恢复您的 Beacon 账户并激活模型..."
+  "7bc79b9a864dfad7": "正在恢复您的 Beacon 账户并激活模型...",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "70b883f557ecedac": "Activate Beacon models"
 }

@@ -12990,5 +12990,7 @@
   "99451a5d2d40440f": "Withdrawn by {by}.",
   "3ee30a50b70fffab": "Withdrawn by {by}: {reason}",
   "92e129bf413a1220": "withdrawn",
-  "7bc79b9a864dfad7": "Restoring your Beacon account and activating models..."
+  "7bc79b9a864dfad7": "Restoring your Beacon account and activating models...",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "70b883f557ecedac": "Activate Beacon models"
 }

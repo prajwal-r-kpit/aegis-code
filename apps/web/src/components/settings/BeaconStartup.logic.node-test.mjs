@@ -20,8 +20,17 @@ NodeTest.test(
 NodeTest.test(
   "startup closes on readiness or dismissal without reopening on navigation or reconnect",
   () => {
-    const input = { eligible: true, suppressed: false, settled: false, ready: false };
+    const input = {
+      eligible: true,
+      suppressed: false,
+      settled: false,
+      ready: false,
+      checking: false,
+      resolved: true,
+    };
     NodeAssert.equal(beaconStartupOpen(input), true);
+    NodeAssert.equal(beaconStartupOpen({ ...input, checking: true }), false);
+    NodeAssert.equal(beaconStartupOpen({ ...input, resolved: false }), false);
     NodeAssert.equal(beaconStartupOpen({ ...input, ready: true }), false);
     NodeAssert.equal(beaconStartupOpen({ ...input, suppressed: true }), false);
     NodeAssert.equal(beaconStartupOpen({ ...input, eligible: false }), false);

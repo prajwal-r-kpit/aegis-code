@@ -27,6 +27,7 @@ import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 
 import * as ServerConfig from "./config.ts";
+import * as BeaconService from "./beacon/BeaconService.ts";
 import * as ServiceLauncherClient from "./cloud/serviceLauncherClient.ts";
 import { flushCompileCache } from "./compileCache.ts";
 import * as Keybindings from "./keybindings.ts";
@@ -460,6 +461,7 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
   const agentAwarenessRelay = yield* AgentAwarenessRelay.AgentAwarenessRelay;
   const lifecycleEvents = yield* ServerLifecycleEvents.ServerLifecycleEvents;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
+  const beacon = yield* BeaconService.BeaconService;
   const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
   const random = yield* SecureRandom.SecureRandom;
   const launcher = yield* ServiceLauncherClient.ServiceLauncherClient;
@@ -564,6 +566,19 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
           startRelay: agentAwarenessRelay.start(),
           workerFiberRef: effectWorkerFiber,
         }),
+      ).pipe(
+        Effect.andThen(
+          runStartupPhase(
+            "beacon.startup",
+            beacon
+              .startup()
+              .pipe(
+                Effect.catchCause(() =>
+                  Effect.logWarning("Beacon startup could not be completed; status can retry."),
+                ),
+              ),
+          ),
+        ),
       ),
       autoBootstrap: (serverConfig.autoBootstrapProjectFromCwd
         ? runStartupPhase(

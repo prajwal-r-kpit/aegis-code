@@ -25,6 +25,7 @@ import * as Path from "effect/Path";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
 
 import * as ServerConfig from "./config.ts";
+import * as BeaconService from "./beacon/BeaconService.ts";
 import * as ServerRuntimeStartup from "./serverRuntimeStartup.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as ServiceLauncherClient from "./cloud/serviceLauncherClient.ts";
@@ -53,8 +54,10 @@ it.effect.each([
   "launch-failure",
   "project-failure",
   "project-refused",
+  "beacon-failure",
 ] as const)("keeps bootstrap launch failures separate from project failures: %s", (scenario) =>
   Effect.gen(function* () {
+    let beaconAttempted = false;
     const projectId = ProjectId.make("bootstrap-project");
     const instanceId = ProviderInstanceId.make(
       scenario === "disabled-default" ? "custom" : "codex",
@@ -105,6 +108,14 @@ it.effect.each([
         autoBootstrapProjectFromCwd: true,
       }),
       Layer.mock(Keybindings.Keybindings)({ start: Effect.void }),
+      Layer.mock(BeaconService.BeaconService)({
+        startup: () =>
+          Effect.sync(() => {
+            beaconAttempted = true;
+          }).pipe(
+            Effect.andThen(scenario === "beacon-failure" ? Effect.die("SECRET") : Effect.void),
+          ),
+      }),
       Layer.mock(LegacyV1ThreadImporter.LegacyV1ThreadImporter)({
         pendingThreadCount: Effect.succeed(0),
         reconcileShells: Effect.succeed(imports),
@@ -122,6 +133,7 @@ it.effect.each([
       Layer.mock(ServerLifecycleEvents.ServerLifecycleEvents)({
         publish: (event) =>
           Effect.sync(() => {
+            if (event.type === "welcome" || event.type === "ready") assert.isTrue(beaconAttempted);
             const published = { ...event, sequence: events.length + 1 };
             events.push(published);
             return published;
