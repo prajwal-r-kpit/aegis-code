@@ -45,6 +45,8 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
   let nativeTasks: unknown[] = [];
   let abortFails = false;
   let promptGate: Promise<void> | undefined;
+  let skillsStatus = 200;
+  let nativeSkills: unknown[] = [];
   let imageBytes: Uint8Array = new Uint8Array([1, 2, 3]);
   let imageSize = 3n;
   let imageType = "File";
@@ -82,6 +84,10 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
       return Response.json({ healthy: true, version: "1", pid: 1, directory: "/test", model: {} });
     if (path === "/models")
       return Response.json({ models: [model], current: { id: model.id, variant: "" } });
+    if (path === "/skills")
+      return skillsStatus === 200
+        ? Response.json({ skills: nativeSkills, warnings: [] })
+        : new Response(null, { status: skillsStatus });
     if (path === "/sessions" || path === "/sessions/native") return Response.json(native());
     if (path.endsWith("/tasks")) return Response.json({ tasks: nativeTasks });
     if (path === "/permissions") return Response.json({ permissions: [] });
@@ -221,6 +227,10 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
     setTasks: (value: unknown[]) => {
       nativeTasks = value;
     },
+    setSkills: (value: unknown[], status = 200) => {
+      nativeSkills = value;
+      skillsStatus = status;
+    },
     setContextTokens: (value: number) => {
       contextTokens = value;
     },
@@ -237,6 +247,77 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
   };
 });
 describe("Beacon boundary", () => {
+  it.effect("does not make currency amounts depend on skill discovery", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        h.setSkills([], 500);
+        yield* h.runtime.startTurn({
+          ...h.input,
+          message: { ...h.input.message, text: "Compare €100 and $50" },
+        });
+        expect(h.paths.includes("/skills")).toBe(false);
+        expect(h.bodies[h.paths.indexOf("/sessions/native/prompt")]).not.toHaveProperty("skills");
+      }),
+    ),
+  );
+  it.effect("dispatches only explicitly mentioned native skills, not app context", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        h.setSkills(
+          ["review", "context-only"].map((name) => ({
+            name,
+            description: "Test skill",
+            path: `/test/.aegis/skills/${name}/SKILL.md`,
+            source: "project",
+          })),
+        );
+        yield* h.runtime.startTurn({
+          ...h.input,
+          message: { ...h.input.message, text: "$review do this $review $unknown" },
+          appContext: [{ text: "$context-only" } as never],
+        });
+        expect(h.bodies[h.paths.indexOf("/sessions/native/prompt")]).toMatchObject({
+          skills: ["review"],
+          text: "$context-only\n\n$review do this $review $unknown",
+        });
+      }),
+    ),
+  );
+  it.effect("keeps ordinary chat working with an older CLI lacking skills", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        h.setSkills([], 404);
+        yield* h.runtime.startTurn({
+          ...h.input,
+          message: { ...h.input.message, text: "$review help" },
+        });
+        expect(h.bodies[h.paths.indexOf("/sessions/native/prompt")]).toEqual({
+          text: "$review help",
+          model: model.id,
+          variant: "",
+        });
+      }),
+    ),
+  );
+  it.effect("does not submit a skill-bearing prompt after catalog failure", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        h.setSkills([], 500);
+        const result = yield* h.runtime
+          .startTurn({
+            ...h.input,
+            message: { ...h.input.message, text: "$review help" },
+          })
+          .pipe(Effect.result);
+        expect(result._tag).toBe("Failure");
+        expect(h.paths.some((path) => path.endsWith("/prompt"))).toBe(false);
+      }),
+    ),
+  );
   it.effect("sends native images, rejects unsupported inputs and resets reasoning variants", () =>
     Effect.scoped(
       Effect.gen(function* () {
@@ -988,6 +1069,12 @@ describe("Beacon boundary", () => {
           password: "synthetic",
           alive: () => true,
           stop: async () => {},
+          stopped: () => false,
+          credentials: async () => ({
+            accessToken: "synthetic-access",
+            refreshToken: "synthetic-refresh",
+            expiresAt: 100,
+          }),
         });
         const encoder = new TextEncoder();
         let eventController: ReadableStreamDefaultController<Uint8Array> | undefined;
