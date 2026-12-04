@@ -1,7 +1,6 @@
 import type { ModelPreferences } from "@t3tools/contracts/settings";
 import {
   DEFAULT_MODEL_BY_PROVIDER,
-  DEFAULT_TEXT_GENERATION_MODEL,
   DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER,
   defaultInstanceIdForDriver,
   globalIdleCompaction,
@@ -82,22 +81,23 @@ export function fallbackTextGenerationModelSelection(
   // The thread default's custom model wins on its instance; the driver default still serves when that model is unusable.
   const selectionsFor = (instanceId: ProviderInstanceId, driver: ProviderDriverKind) => {
     const config = providerInstances[instanceId]?.config as { customModels?: unknown } | undefined;
-    const driverDefault = { instanceId, model: defaultTextGenerationModel(driver) };
+    const customModels = readCustomModelEntries(config?.customModels);
+    const defaultModel =
+      DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER[driver] ?? DEFAULT_MODEL_BY_PROVIDER[driver];
+    const defaults = defaultModel
+      ? [{ instanceId, model: defaultModel }]
+      : customModels.map((entry) => ({ instanceId, model: entry.slug }));
     return threadDefault?.instanceId === instanceId &&
-      readCustomModelEntries(config?.customModels).some(
-        (entry) => entry.slug === threadDefault.model,
-      )
-      ? [threadDefault, driverDefault]
-      : [driverDefault];
+      customModels.some((entry) => entry.slug === threadDefault.model)
+      ? [threadDefault, ...defaults]
+      : defaults;
   };
   const candidates = [
     ...TEXT_GENERATION_FALLBACK_DRIVERS.map(
       (driver) => [defaultInstanceIdForDriver(driver), driver] as const,
     ),
-    ...Object.entries(providerInstances).flatMap(([instanceId, instance]) =>
-      TEXT_GENERATION_FALLBACK_DRIVERS.includes(instance.driver)
-        ? [[ProviderInstanceId.make(instanceId), instance.driver] as const]
-        : [],
+    ...Object.entries(providerInstances).map(
+      ([instanceId, instance]) => [ProviderInstanceId.make(instanceId), instance.driver] as const,
     ),
   ];
   for (const [instanceId, driver] of candidates) {
@@ -106,14 +106,6 @@ export function fallbackTextGenerationModelSelection(
     }
   }
   return null;
-}
-
-function defaultTextGenerationModel(driver: ProviderDriverKind): string {
-  return (
-    DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER[driver] ??
-    DEFAULT_MODEL_BY_PROVIDER[driver] ??
-    DEFAULT_TEXT_GENERATION_MODEL
-  );
 }
 
 /** A text generator, or a provider whose snapshot can generate text; no snapshots trusts settings. */

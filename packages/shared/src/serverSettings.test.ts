@@ -77,6 +77,32 @@ describe("fallbackTextGenerationModelSelection", () => {
       applyServerSettingsPatch(settings, { fallbackModelSelection: null }).fallbackModelSelection,
     ).toBeNull();
   });
+  it("uses configured driver custom models without inventing a default model", () => {
+    const instanceId = ProviderInstanceId.make("aegis-beacon");
+    const instances = {
+      [instanceId]: {
+        driver: ProviderDriverKind.make("beacon"),
+        config: { customModels: ["unavailable-model", { slug: "entitled-chat", name: "Chat" }] },
+      },
+    };
+    expect(
+      fallbackTextGenerationModelSelection(
+        instances,
+        (id, _driver, model) => id === instanceId && model === "entitled-chat",
+      ),
+    ).toEqual({ instanceId, model: "entitled-chat" });
+    expect(fallbackTextGenerationModelSelection(instances, () => false)).toBeNull();
+    expect(
+      fallbackTextGenerationModelSelection(instances, (id) => id === "codex" || id === instanceId)
+        ?.instanceId,
+    ).toBe("codex");
+    expect(
+      fallbackTextGenerationModelSelection(
+        { [instanceId]: { driver: ProviderDriverKind.make("beacon"), config: {} } },
+        (id) => id === instanceId,
+      ),
+    ).toBeNull();
+  });
   it("falls back to a configured non-default instance", () => {
     const configured = ProviderInstanceId.make("codex_work");
     const providerInstances = {

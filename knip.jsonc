@@ -175,6 +175,15 @@
       // Standalone node:test suites are invoked directly, outside Vitest.
       "entry": ["src/**/*.node-test.{mjs,ts}"],
     },
+    "packages/provider-beacon": {
+      "includeEntryExports": true,
+      "entry": ["src/**/*.node-test.{mjs,ts}"],
+      // Knip traces .mjs implementations, not their companion declarations; audit runtime exports instead.
+      "ignoreIssues": {
+        "src/server/beaconPlatformProtocol.d.mts": ["exports"],
+        "src/server/textGenerationProtocol.d.mts": ["exports"],
+      },
+    },
     "packages/client-runtime": {
       "includeEntryExports": true,
       "entry": ["src/**/*.node-test.{mjs,ts}"],

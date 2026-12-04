@@ -75,6 +75,7 @@ const make = Effect.gen(function* () {
   const secret = yield* ProviderCredentialStore.make("beacon", "server");
   const lock = yield* Semaphore.make(1);
   let credentials: Credentials | undefined;
+  let persistedAccessToken: string | undefined;
   let restored = false;
   let restoreCleaned = false;
   let startupAttemptsRemaining = 0;
@@ -85,10 +86,34 @@ const make = Effect.gen(function* () {
     effect.pipe(Effect.mapError(() => new BeaconError({ operation })));
   const io = <A>(operation: BeaconOperation, run: () => Promise<A>) =>
     Effect.tryPromise({ try: run, catch: () => new BeaconError({ operation }) });
-  const persist = (operation: BeaconOperation) =>
-    credentials
-      ? safe(operation, secret.set(new TextEncoder().encode(JSON.stringify(credentials))))
-      : safe(operation, secret.remove);
+  const persist = Effect.fn("BeaconService.persist")(function* (
+    operation: BeaconOperation,
+    newLogin = false,
+  ) {
+    if (!credentials) return yield* safe(operation, secret.remove);
+    if (!newLogin) {
+      const stored = yield* safe(operation, secret.get);
+      if (Option.isNone(stored)) {
+        credentials = undefined;
+        return;
+      }
+      const durable = yield* io(
+        operation,
+        async () => JSON.parse(new TextDecoder().decode(stored.value)) as Credentials,
+      );
+      // Tool-free generation refreshes this same store; stale service/runtime state cannot undo it.
+      if (
+        durable.refreshToken !== credentials.refreshToken ||
+        (durable.accessToken !== persistedAccessToken && durable.expiresAt >= credentials.expiresAt)
+      ) {
+        credentials = durable;
+        persistedAccessToken = durable.accessToken;
+        return;
+      }
+    }
+    yield* safe(operation, secret.set(new TextEncoder().encode(JSON.stringify(credentials))));
+    persistedAccessToken = credentials.accessToken;
+  });
   const client = () =>
     platform.client({
       load: async () => {
@@ -295,6 +320,7 @@ const make = Effect.gen(function* () {
             displayName: "Beacon",
             enabled: true,
             config: {
+              enabled: true,
               binaryPath: binary,
               cluster,
               runtimeHome: launched.runtimeHome,
@@ -448,6 +474,7 @@ const make = Effect.gen(function* () {
           expiresAt: value.expiresAt,
         };
       });
+      persistedAccessToken = credentials.accessToken;
       const account = yield* io(operation, () => client().account()).pipe(
         Effect.catch(() =>
           Effect.gen(function* () {
@@ -555,7 +582,7 @@ const make = Effect.gen(function* () {
                   const account = yield* io("signIn", () => candidate.account());
                   if (flow !== pending) return;
                   credentials = value;
-                  yield* persist("signIn");
+                  yield* persist("signIn", true);
                   current = {
                     ...empty(),
                     phase: "signed-in",
