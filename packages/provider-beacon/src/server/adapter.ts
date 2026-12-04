@@ -76,7 +76,7 @@ export const beaconCapabilities = {
     supportsNativeResume: false,
     supportsActiveSteering: false,
     supportsSteeringByInterruptRestart: false,
-    supportsQueuedMessages: false,
+    supportsQueuedMessages: true,
     terminalStatusQuality: "weak",
   },
   streaming: {
