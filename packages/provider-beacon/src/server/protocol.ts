@@ -23,6 +23,17 @@ export const Models = Schema.Struct({
   models: Schema.Array(NativeModel),
   current: Schema.Struct({ id: ID, variant: Schema.String }),
 });
+export const Skills = Schema.Struct({
+  skills: Schema.Array(
+    Schema.Struct({
+      name: Schema.String.check(Schema.isPattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u)),
+      description: ID,
+      path: ID,
+      source: Schema.Literals(["project", "global"]),
+    }),
+  ),
+  warnings: Schema.Array(Schema.String),
+});
 export const NativeSession = Schema.Struct({
   id: ID,
   parentID: Schema.optional(Schema.String),

@@ -31,6 +31,7 @@ import { getModelSelectionStringOptionValue } from "@t3tools/shared/model";
 import type { ProviderAdapterDriver } from "@t3tools/provider-core/server/adapterDriver";
 import { BeaconSettings } from "../settings.ts";
 import { launchProjectRuntime } from "./runtime.ts";
+import { readSkills, selectedSkillNames, skillMentionNames } from "./skills.ts";
 import {
   AegisTransportError,
   decode,
@@ -1145,6 +1146,12 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                   data: Buffer.from(bytes).toString("base64"),
                 });
               }
+              const selectedSkills = skillMentionNames(turnInput.message.text).length
+                ? yield* operation(async (signal) => {
+                    const skills = await readSkills(client, undefined, signal);
+                    return selectedSkillNames(turnInput.message.text, skills?.skills ?? []);
+                  }, "beacon_prompt")
+                : [];
               const prompt = {
                 text: [
                   ...(turnInput.appContext ?? []).map((context) => context.text),
@@ -1152,6 +1159,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 ].join("\n\n"),
                 model: turnInput.modelSelection.model,
                 variant,
+                ...(selectedSkills.length ? { skills: selectedSkills } : {}),
                 ...(attachments.length ? { attachments } : {}),
               };
               yield* operation(async () => {

@@ -14,6 +14,7 @@ const workspace = new URL("../../../", import.meta.url);
 const workspaceImports = {
   "@t3tools/contracts": new URL("contracts/src/index.ts", workspace).href,
   "@t3tools/shared/model": new URL("shared/src/model.ts", workspace).href,
+  "@t3tools/shared/inlineSkills": new URL("shared/src/inlineSkills.ts", workspace).href,
 };
 for (const name of [
   "ProviderAdapter",
@@ -39,6 +40,7 @@ function fn(implementation = () => undefined) {
     implementation = replacement;
     return mock;
   };
+  mock.mockResolvedValue = (value) => mock.mockImplementation(async () => value);
   return mock;
 }
 const vi = {
@@ -53,11 +55,21 @@ const vi = {
     return spy;
   },
 };
+function matchObject(actual, expected) {
+  for (const [key, value] of Object.entries(expected)) {
+    if (value !== null && typeof value === "object" && !Array.isArray(value))
+      matchObject(actual[key], value);
+    else NodeAssert.deepStrictEqual(actual[key], value);
+  }
+}
 function expect(actual) {
   return {
     toBe: (expected) => NodeAssert.strictEqual(actual, expected),
     toEqual: (expected) => NodeAssert.deepStrictEqual(actual, expected),
     toHaveLength: (expected) => NodeAssert.strictEqual(actual.length, expected),
+    not: {
+      toHaveProperty: (key) => NodeAssert.ok(!Object.hasOwn(actual, key)),
+    },
     toThrow: (message) =>
       NodeAssert.throws(actual, (error) => {
         NodeAssert.ok(error instanceof Error);
@@ -67,10 +79,7 @@ function expect(actual) {
         );
         return true;
       }),
-    toMatchObject: (expected) => {
-      for (const [key, value] of Object.entries(expected))
-        NodeAssert.deepStrictEqual(actual[key], value);
-    },
+    toMatchObject: (expected) => matchObject(actual, expected),
     rejects: {
       toThrow: (message) =>
         NodeAssert.rejects(actual, (error) => {
@@ -89,6 +98,12 @@ it.effect = (name, run) => it(name, () => Effect.runPromise(run()));
 it.effect.each = (values) => (name, run) =>
   values.forEach((value) => it.effect(name.replace("%s", String(value)), () => run(value)));
 const token = "__beaconProtocolNodeTest";
+const runtimeToken = "__beaconProtocolRuntimeMock";
+globalThis[runtimeToken] = {
+  launchProjectRuntime: () => {
+    throw new Error("Native runtime launch is forbidden in protocol mock tests");
+  },
+};
 globalThis[token] = {
   describe: (_name, run) => run(),
   it,
@@ -102,12 +117,16 @@ const modules = {
   "vite-plus/test": dataModule(`export const { describe, it, expect, vi } = globalThis.${token};`),
   // None of these tests should launch a binary, even if their fixture changes.
   "./runtime.ts": dataModule(
-    'export const launchProjectRuntime = () => { throw new Error("Native runtime launch is forbidden in protocol mock tests"); };',
+    `export const launchProjectRuntime = (...args) => globalThis.${runtimeToken}.launchProjectRuntime(...args);`,
   ),
 };
 async function loadSource(filename) {
   const url = new URL(filename, import.meta.url);
   let source = NodeModule.stripTypeScriptTypes(await NodeFSP.readFile(url, "utf8"));
+  source = source.replace(
+    'import * as BeaconRuntime from "./runtime.ts";',
+    `const BeaconRuntime = globalThis.${runtimeToken};`,
+  );
   source = source.replace(/from "([^"]+)"/g, (_match, specifier) => {
     const replacement =
       modules[specifier] ??
@@ -127,6 +146,7 @@ async function loadSource(filename) {
 try {
   modules["../settings.ts"] = await loadSource("../settings.ts");
   modules["./protocol.ts"] = await loadSource("./protocol.ts");
+  modules["./skills.ts"] = await loadSource("./skills.ts");
   modules["./adapter.ts"] = await loadSource("./adapter.ts");
   await import(await loadSource("./protocol.test.ts"));
 } finally {
@@ -134,8 +154,8 @@ try {
 }
 NodeAssert.equal(
   cases.length,
-  21,
-  "The runner must register all twenty-one protocol/adapter cases",
+  25,
+  "The runner must register all twenty-five protocol/adapter cases",
 );
 for (const { name, run } of cases) {
   NodeTest.test(name, { concurrency: false, timeout: 10_000 }, async () => {

@@ -71,6 +71,11 @@ async function fixture(output, options = {}) {
       if (options.missing === path) throw new Error("private filesystem diagnostic");
       return stat(path);
     },
+    stat: async (path) => {
+      if (options.missingSkillRoot === path)
+        throw Object.assign(new Error("missing skill directory"), { code: "ENOENT" });
+      return stat(path);
+    },
     open: async (path, flags) => {
       calls.opened.push([path, flags]);
       return {
@@ -187,6 +192,14 @@ NodeTest.test(
       NodeAssert.strict.equal(opts.env.XDG_DATA_HOME, `${root}/home/.local/share`);
       NodeAssert.strict.equal(opts.env.BEACON_CONFIG_HOME, `${root}/home/.config/beacon`);
       NodeAssert.strict.equal(opts.env.AEGIS_DATA_DIRECTORY, root);
+      NodeAssert.strict.deepEqual(JSON.parse(opts.env.AEGIS_SKILL_ROOTS), [
+        "/synthetic/host-home/.config/aegis/skills",
+        "/synthetic/host-home/.config/beacon-code/skills",
+        "/synthetic/host-home/.config/opencode/skills",
+        "/synthetic/host-home/.config/opencode/skill",
+        "/synthetic/host-home/.claude/skills",
+        "/synthetic/host-home/.agents/skills",
+      ]);
       for (const key of [
         "XDG_CACHE_HOME",
         "XDG_STATE_HOME",
@@ -230,6 +243,38 @@ NodeTest.test(
     NodeAssert.strict.equal(f.calls.removed.length, 2);
   },
 );
+
+NodeTest.test("uses configured global roots while keeping the runtime home private", async () => {
+  const f = await fixture(listening, {
+    env: { AEGIS_SKILL_ROOTS: JSON.stringify(["/synthetic/team-skills"]) },
+  });
+  const runtime = await f.launchProjectRuntime(config, "/synthetic/project", signal());
+  NodeAssert.strict.deepEqual(JSON.parse(f.calls.spawn[0][2].env.AEGIS_SKILL_ROOTS), [
+    "/synthetic/team-skills",
+  ]);
+  NodeAssert.strict.equal(f.calls.spawn[0][2].env.HOME, "/synthetic/session-1/home");
+  await runtime.stop();
+});
+
+NodeTest.test("skips absent default skill roots and rejects invalid explicit roots", async () => {
+  const f = await fixture(listening, {
+    missingSkillRoot: "/synthetic/host-home/.config/aegis/skills",
+  });
+  const runtime = await f.launchProjectRuntime(config, "/synthetic/project", signal());
+  NodeAssert.strict.equal(JSON.parse(f.calls.spawn[0][2].env.AEGIS_SKILL_ROOTS).length, 5);
+  await runtime.stop();
+  for (const roots of ["not-json", '["relative"]', "null", '["/synthetic/missing"]']) {
+    const invalid = await fixture(listening, {
+      env: { AEGIS_SKILL_ROOTS: roots },
+      missingSkillRoot: "/synthetic/missing",
+    });
+    await NodeAssert.strict.rejects(
+      invalid.launchProjectRuntime(config, "/synthetic/project", signal()),
+      sanitized,
+    );
+    NodeAssert.strict.equal(invalid.calls.spawn.length, 0);
+  }
+});
 
 NodeTest.test("copies child refreshes back before deleting the isolated session home", async () => {
   const refreshed = {

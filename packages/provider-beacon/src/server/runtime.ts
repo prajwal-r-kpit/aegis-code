@@ -234,6 +234,40 @@ export async function launchProjectRuntime(
     ])
       if (process.env[key] !== undefined) env[key] = process.env[key];
     const hostHome = process.env.HOME || process.env.USERPROFILE || NodeOS.homedir();
+    const hostConfig = process.env.XDG_CONFIG_HOME || NodePath.join(hostHome, ".config");
+    const configuredRoots: unknown = process.env.AEGIS_SKILL_ROOTS
+      ? JSON.parse(process.env.AEGIS_SKILL_ROOTS)
+      : [
+          NodePath.join(hostConfig, "aegis", "skills"),
+          NodePath.join(hostConfig, "beacon-code", "skills"),
+          NodePath.join(hostConfig, "opencode", "skills"),
+          NodePath.join(hostConfig, "opencode", "skill"),
+          NodePath.join(hostHome, ".claude", "skills"),
+          NodePath.join(hostHome, ".agents", "skills"),
+        ];
+    if (
+      !Array.isArray(configuredRoots) ||
+      configuredRoots.length > 64 ||
+      configuredRoots.some((root) => typeof root !== "string" || !NodePath.isAbsolute(root))
+    )
+      throw new AegisTransportError("protocol");
+    const skillRoots: string[] = [];
+    for (const root of configuredRoots) {
+      try {
+        if (!(await NodeFSP.stat(root)).isDirectory()) throw new AegisTransportError("protocol");
+        skillRoots.push(root);
+      } catch (error) {
+        if (
+          !process.env.AEGIS_SKILL_ROOTS &&
+          error &&
+          typeof error === "object" &&
+          "code" in error &&
+          error.code === "ENOENT"
+        )
+          continue;
+        throw error;
+      }
+    }
     const appData = process.env.AppData || process.env.APPDATA;
     env.GH_CONFIG_DIR =
       process.env.GH_CONFIG_DIR ||
@@ -260,6 +294,7 @@ export async function launchProjectRuntime(
       LOCALAPPDATA: NodePath.join(home, ".local", "share"),
       BEACON_CONFIG_HOME: NodePath.join(home, ".config", "beacon"),
       AEGIS_DATA_DIRECTORY: dataDirectory,
+      AEGIS_SKILL_ROOTS: JSON.stringify(skillRoots),
       AEGIS_BEACON_ENABLED: "true",
       AEGIS_BEACON_CLUSTER: config.cluster ?? "ade",
       AEGIS_DISABLE_OPENCODE_IMPORT: "true",

@@ -18,6 +18,7 @@ import {
   runtimePassword,
 } from "./adapter.ts";
 import { decode, Health, makeAegisProtocol } from "./protocol.ts";
+import { readSkills } from "./skills.ts";
 
 const decodeSyncBeaconSettings = Schema.decodeSync(BeaconSettings);
 
@@ -29,6 +30,9 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
   create: Effect.fn("BeaconDriver.create")(function* (input) {
     const changes = yield* PubSub.unbounded<ServerProvider>();
     yield* Effect.addFinalizer(() => PubSub.shutdown(changes));
+    const rescans = yield* PubSub.unbounded<string>();
+    yield* Effect.addFinalizer(() => PubSub.shutdown(rescans));
+    const workspaces = new Set<string>();
     const identity = defaultProviderContinuationIdentity({
       driverKind: BEACON_PROVIDER,
       instanceId: input.instanceId,
@@ -103,7 +107,35 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
               message:
                 "Beacon runtime could not be verified. Check the managed endpoint, authentication and cluster model catalog.",
             };
+      if (current.status === "ready") {
+        const skills = yield* Effect.tryPromise({
+          try: (signal) =>
+            readSkills(
+              makeAegisProtocol(input.config.serverUrl, runtimePassword(input.config)),
+              undefined,
+              signal,
+            ),
+          catch: () =>
+            new ProviderDriverError({
+              driver: BEACON_PROVIDER,
+              instanceId: input.instanceId,
+              detail: "Aegis skills could not be discovered.",
+            }),
+        }).pipe(Effect.result);
+        current = {
+          ...current,
+          skills: skills._tag === "Success" ? (skills.success?.skills ?? []) : [],
+          ...(skills._tag === "Failure"
+            ? { message: "Aegis skills could not be discovered. Refresh the provider to retry." }
+            : skills.success === undefined
+              ? { message: "Update Aegis CLI to enable skills." }
+              : skills.success.warnings.length
+                ? { message: "Some Aegis skills could not be loaded. Check the CLI skill files." }
+                : {}),
+        };
+      }
       yield* PubSub.publish(changes, current);
+      for (const cwd of workspaces) yield* PubSub.publish(rescans, cwd);
       return current;
     });
     const adapter = yield* BeaconAdapterV2Driver.create(input).pipe(
@@ -125,6 +157,28 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
       accentColor: input.accentColor,
       enabled: input.enabled,
       orchestrationAdapter: adapter,
+      workspaceRescans: Stream.fromPubSub(rescans),
+      snapshotForCwd: Effect.fn("BeaconDriver.snapshotForCwd")(function* (cwd: string) {
+        if (current.status !== "ready") return current;
+        workspaces.delete(cwd);
+        workspaces.add(cwd);
+        if (workspaces.size > 32) workspaces.delete(workspaces.values().next().value!);
+        const catalog = yield* Effect.tryPromise({
+          try: (signal) =>
+            readSkills(
+              makeAegisProtocol(input.config.serverUrl, runtimePassword(input.config)),
+              cwd,
+              signal,
+            ),
+          catch: () =>
+            new ProviderDriverError({
+              driver: BEACON_PROVIDER,
+              instanceId: input.instanceId,
+              detail: "Aegis workspace skills could not be discovered.",
+            }),
+        });
+        return { ...current, skills: catalog?.skills ?? [] };
+      }),
       textGeneration: generation.textGeneration,
       snapshot: {
         getSnapshot: Effect.sync(() => current),
