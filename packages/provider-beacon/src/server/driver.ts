@@ -1,4 +1,4 @@
-import { TextGenerationError, type ServerProvider } from "@t3tools/contracts";
+import type { ServerProvider } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as PubSub from "effect/PubSub";
@@ -7,7 +7,7 @@ import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
 } from "@t3tools/provider-core/server/driver";
-import type { ProviderTextGeneration } from "@t3tools/provider-core/server/textGeneration";
+import { makeBeaconTextGeneration } from "./textGeneration.ts";
 import { ProviderDriverError } from "@t3tools/provider-core/server/errors";
 import { BeaconSettings } from "../settings.ts";
 import {
@@ -21,21 +21,6 @@ import { decode, Health, makeAegisProtocol } from "./protocol.ts";
 
 const decodeSyncBeaconSettings = Schema.decodeSync(BeaconSettings);
 
-const unsupported = (operation: string) =>
-  Effect.fail(
-    new TextGenerationError({
-      operation,
-      detail: "Beacon serve does not expose a tool-free text generation API.",
-    }),
-  );
-const textGeneration: ProviderTextGeneration = {
-  generateCommitMessage: () => unsupported("generateCommitMessage"),
-  generatePrContent: () => unsupported("generatePrContent"),
-  generateBranchName: () => unsupported("generateBranchName"),
-  generateThreadTitle: () => unsupported("generateThreadTitle"),
-  generateReviewGuide: () => unsupported("generateReviewGuide"),
-  generateTranscriptionPostProcessing: () => unsupported("generateTranscriptionPostProcessing"),
-};
 export const BeaconDriver: ProviderDriver<BeaconSettings> = {
   driverKind: BEACON_PROVIDER,
   metadata: { displayName: "Beacon", supportsMultipleInstances: true, hasDefaultInstance: false },
@@ -71,7 +56,9 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
       setup: { canAuthenticate: false, canInstall: false },
     });
     let current = baseline();
+    const generation = yield* makeBeaconTextGeneration(input);
     const refresh = Effect.gen(function* () {
+      const supportsTextGeneration = yield* generation.available;
       if (!input.enabled) {
         current = baseline();
         return current;
@@ -105,7 +92,11 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
                 : null,
               status: "ready",
               auth: { status: "authenticated", type: "beacon" },
-              models: projectCatalog(input.config, result.success.catalog),
+              supportsTextGeneration,
+              models: projectCatalog(input.config, result.success.catalog).map((model) => ({
+                ...model,
+                supportsTextGeneration,
+              })),
             }
           : {
               ...baseline(),
@@ -134,7 +125,7 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
       accentColor: input.accentColor,
       enabled: input.enabled,
       orchestrationAdapter: adapter,
-      textGeneration,
+      textGeneration: generation.textGeneration,
       snapshot: {
         getSnapshot: Effect.sync(() => current),
         refresh,
