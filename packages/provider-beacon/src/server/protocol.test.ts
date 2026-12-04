@@ -37,7 +37,9 @@ const model = {
   variants: ["low", "high"],
   supportsAttachments: true,
 };
-const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* () {
+const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
+  options: { handshakeVersion?: string } = {},
+) {
   const encoder = new TextEncoder();
   let controller: ReadableStreamDefaultController<Uint8Array>;
   let nativeStatus = "idle";
@@ -45,6 +47,8 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
   let nativeTasks: unknown[] = [];
   let abortFails = false;
   let promptGate: Promise<void> | undefined;
+  let taskGate: Promise<void> | undefined;
+  let promptStatus = 204;
   let skillsStatus = 200;
   let nativeSkills: unknown[] = [];
   let imageBytes: Uint8Array = new Uint8Array([1, 2, 3]);
@@ -52,6 +56,7 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
   let imageType = "File";
   let imageReadFails = false;
   const promptReached = Promise.withResolvers<void>();
+  const tasksReached = Promise.withResolvers<void>();
   const paths: string[] = [];
   const bodies: unknown[] = [];
   const push = (type: string, properties: unknown) =>
@@ -75,7 +80,10 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
         new ReadableStream({
           start(value) {
             controller = value;
-            push("server.connected", { directory: "/test" });
+            push("server.connected", {
+              directory: "/test",
+              version: options.handshakeVersion ?? "1",
+            });
           },
         }),
         { headers: { "content-type": "text/event-stream" } },
@@ -89,13 +97,20 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
         ? Response.json({ skills: nativeSkills, warnings: [] })
         : new Response(null, { status: skillsStatus });
     if (path === "/sessions" || path === "/sessions/native") return Response.json(native());
-    if (path.endsWith("/tasks")) return Response.json({ tasks: nativeTasks });
+    if (path.endsWith("/tasks")) {
+      if (taskGate) {
+        tasksReached.resolve();
+        await taskGate;
+      }
+      return Response.json({ tasks: nativeTasks });
+    }
     if (path === "/permissions") return Response.json({ permissions: [] });
     if (path.endsWith("/abort") && abortFails)
       return new Response("private-abort-error", { status: 500 });
     if (path.endsWith("/prompt")) {
       promptReached.resolve();
       if (promptGate) await promptGate;
+      return new Response(null, { status: promptStatus });
     }
     return new Response(null, { status: 204 });
   });
@@ -213,6 +228,13 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
     task,
     barrier,
     promptReached: promptReached.promise,
+    tasksReached: tasksReached.promise,
+    setTaskGate: (value: Promise<void>) => {
+      taskGate = value;
+    },
+    setPromptStatus: (value: number) => {
+      promptStatus = value;
+    },
     setImage: (
       bytes: Uint8Array,
       size = BigInt(bytes.length),
@@ -247,6 +269,200 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
   };
 });
 describe("Beacon boundary", () => {
+  it.effect("rejects inconsistent HTTP and SSE runtime identities", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const result = yield* backgroundHarness({ handshakeVersion: "different" }).pipe(
+          Effect.result,
+        );
+        expect(result._tag).toBe("Failure");
+      }),
+    ),
+  );
+  it.effect("serializes awaited admission so concurrent starts cannot replace a turn", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        const gate = Promise.withResolvers<void>();
+        h.setTaskGate(gate.promise);
+        const first = yield* h.runtime.startTurn(h.input).pipe(Effect.forkScoped);
+        yield* Effect.promise(() => h.tasksReached);
+        const second = yield* h.runtime
+          .startTurn({ ...h.input, runId: "second" as never })
+          .pipe(Effect.result, Effect.forkScoped);
+        gate.resolve();
+        yield* Fiber.join(first);
+        expect((yield* Fiber.join(second))._tag).toBe("Failure");
+        expect(h.paths.filter((path) => path.endsWith("/prompt"))).toHaveLength(1);
+        yield* h.barrier(
+          (event) => event.type === "turn.terminal",
+          () => h.push("session.status", { sessionID: "native", status: "idle" }),
+        );
+        expect(h.events.filter((event) => event.type === "turn.terminal")).toHaveLength(1);
+      }),
+    ),
+  );
+  it.effect("settles open output and approvals after an ambiguous prompt failure", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        const gate = Promise.withResolvers<void>();
+        h.setPromptGate(gate.promise);
+        h.setPromptStatus(500);
+        const first = yield* h.runtime.startTurn(h.input).pipe(Effect.result, Effect.forkScoped);
+        yield* Effect.promise(() => h.promptReached);
+        yield* h.barrier(
+          (event) =>
+            event.type === "turn_item.updated" && event.turnItem.type === "approval_request",
+          () => {
+            h.message("partial output");
+            h.push("permission.asked", {
+              id: "permission",
+              sessionID: "native",
+              tool: "bash",
+              action: "execute",
+              description: "Test",
+              path: "",
+            });
+          },
+        );
+        gate.resolve();
+        expect((yield* Fiber.join(first))._tag).toBe("Failure");
+        yield* h.barrier(
+          (event) => event.type === "provider_thread.updated",
+          () => h.push("session.status", { sessionID: "native", status: "idle" }),
+        );
+        expect(h.paths.includes("/sessions/native/abort")).toBe(true);
+        expect(h.events.filter((event) => event.type === "turn.terminal")).toHaveLength(1);
+        expect(
+          h.events.some((event) => event.type === "message.updated" && !event.message.streaming),
+        ).toBe(true);
+        expect(
+          h.events.some(
+            (event) =>
+              event.type === "runtime_request.updated" &&
+              event.runtimeRequest.status === "cancelled",
+          ),
+        ).toBe(true);
+        yield* h.barrier(
+          (event) => event.type === "provider_thread.updated",
+          () => {
+            h.push("permission.replied", {
+              id: "permission",
+              sessionID: "native",
+              reply: "reject",
+            });
+            h.push("session.status", { sessionID: "native", status: "idle" });
+          },
+        );
+        expect(
+          h.events.some(
+            (event) =>
+              event.type === "runtime_request.updated" &&
+              event.runtimeRequest.status === "resolved",
+          ),
+        ).toBe(false);
+      }),
+    ),
+  );
+  it.effect("invalidates the runtime after stream loss even when no turn was active", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        yield* h.barrier(
+          (event) => event.type === "provider_session.updated",
+          () => h.closeStream(),
+        );
+        const result = yield* h.runtime.startTurn(h.input).pipe(Effect.result);
+        expect(result._tag).toBe("Failure");
+        const ensured = yield* h.runtime
+          .ensureThread({
+            threadId: h.input.threadId,
+            modelSelection: h.input.modelSelection,
+            runtimePolicy: h.input.runtimePolicy,
+          })
+          .pipe(Effect.result);
+        expect(ensured._tag).toBe("Failure");
+        expect(h.paths.some((path) => path.endsWith("/prompt"))).toBe(false);
+      }),
+    ),
+  );
+  it.effect("does not let late replacement messages reopen or fail a newer turn", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        yield* h.runtime.startTurn(h.input);
+        yield* h.barrier(
+          (event) => event.type === "message.updated",
+          () => h.message("old"),
+        );
+        yield* h.barrier(
+          (event) => event.type === "turn.terminal",
+          () => h.push("session.status", { sessionID: "native", status: "idle" }),
+        );
+        yield* h.runtime.startTurn({ ...h.input, runId: "next" as never });
+        const before = h.events.filter((event) => event.type === "message.updated").length;
+        yield* h.barrier(
+          (event) => event.type === "provider_thread.updated",
+          () => {
+            h.push("message.updated", {
+              id: "old",
+              sessionID: "native",
+              role: "assistant",
+              parts: [{ type: "text", text: "late replacement" }],
+              finish: { reason: "error", time: 3 },
+              createdAt: 1,
+              updatedAt: 3,
+            });
+            h.push("session.status", { sessionID: "native", status: "busy" });
+          },
+        );
+        expect(h.events.filter((event) => event.type === "message.updated")).toHaveLength(before);
+        expect(h.events.filter((event) => event.type === "turn.terminal")).toHaveLength(1);
+        yield* h.barrier(
+          (event) => event.type === "turn.terminal",
+          () => h.push("session.status", { sessionID: "native", status: "idle" }),
+        );
+        expect(h.events.filter((event) => event.type === "turn.terminal")[1]?.status).toBe(
+          "completed",
+        );
+      }),
+    ),
+  );
+  it.effect("cleans up admission and wakes early Stop when the start fiber is interrupted", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness();
+        const gate = Promise.withResolvers<void>();
+        h.setPromptGate(gate.promise);
+        const starting = yield* h.runtime.startTurn(h.input).pipe(Effect.forkScoped);
+        yield* Effect.promise(() => h.promptReached);
+        yield* h.barrier(
+          (event) => event.type === "message.updated",
+          () => h.message("partial"),
+        );
+        const turn = h.events.find((event) => event.type === "provider_turn.updated");
+        if (turn?.type !== "provider_turn.updated") throw new Error("Missing turn");
+        const stopping = yield* h.runtime
+          .interruptTurn({
+            providerThread: h.thread,
+            providerTurnId: turn.providerTurn.id,
+          })
+          .pipe(Effect.result, Effect.forkScoped);
+        yield* Fiber.interrupt(starting);
+        expect((yield* Fiber.join(stopping))._tag).toBe("Failure");
+        gate.resolve();
+        yield* h.barrier(
+          (event) => event.type === "provider_thread.updated",
+          () => h.push("session.status", { sessionID: "native", status: "idle" }),
+        );
+        expect(h.paths.includes("/sessions/native/abort")).toBe(true);
+        expect(h.events.filter((event) => event.type === "turn.terminal")).toHaveLength(1);
+        h.setPromptGate(Promise.resolve());
+        yield* h.runtime.startTurn({ ...h.input, runId: "next" as never });
+      }),
+    ),
+  );
   it.effect("does not make currency amounts depend on skill discovery", () =>
     Effect.scoped(
       Effect.gen(function* () {
@@ -1399,7 +1615,7 @@ describe("Beacon boundary", () => {
               new ReadableStream({
                 start(value) {
                   controller = value;
-                  push("server.connected", { directory: "/test" });
+                  push("server.connected", { directory: "/test", version: "1" });
                 },
               }),
               { headers: { "content-type": "text/event-stream" } },
