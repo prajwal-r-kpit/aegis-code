@@ -890,6 +890,8 @@ describe("Beacon boundary", () => {
         Effect.gen(function* () {
           const h = yield* backgroundHarness();
           h.setTasks([h.task("running")]);
+          expect(h.runtime.providerSession.capabilities.turns.supportsQueuedMessages).toBe(true);
+          expect(h.runtime.providerSession.capabilities.turns.supportsActiveSteering).toBe(false);
           const refused = yield* h.runtime.startTurn(h.input).pipe(Effect.result);
           expect(refused._tag).toBe("Failure");
           expect(h.paths.some((path) => path.endsWith("/prompt"))).toBe(false);
@@ -923,6 +925,18 @@ describe("Beacon boundary", () => {
             (event) => event.type === "turn.terminal",
             () => h.push("session.status", { sessionID: "native", status: "idle" }),
           );
+          yield* h.runtime.startTurn({
+            ...h.input,
+            runId: "queued-run" as never,
+            attemptId: "queued-attempt" as never,
+            runOrdinal: 2,
+            providerTurnOrdinal: 2,
+            message: { ...h.input.message, messageId: "queued-user" as never, text: "Follow-up" },
+          });
+          expect(h.paths.filter((path) => path.endsWith("/prompt"))).toHaveLength(2);
+          expect(h.bodies[h.paths.lastIndexOf("/sessions/native/prompt")]).toMatchObject({
+            text: "Follow-up",
+          });
         }),
       ),
   );

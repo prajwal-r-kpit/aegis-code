@@ -231,10 +231,29 @@ export async function launchProjectRuntime(
       "GITHUB_ENTERPRISE_TOKEN",
       "GH_HOST",
       "DBUS_SESSION_BUS_ADDRESS",
+      "GIT_CONFIG_GLOBAL",
+      "GIT_AUTHOR_NAME",
+      "GIT_AUTHOR_EMAIL",
+      "GIT_COMMITTER_NAME",
+      "GIT_COMMITTER_EMAIL",
+      "EMAIL",
+      "SSH_AUTH_SOCK",
     ])
       if (process.env[key] !== undefined) env[key] = process.env[key];
     const hostHome = process.env.HOME || process.env.USERPROFILE || NodeOS.homedir();
     const hostConfig = process.env.XDG_CONFIG_HOME || NodePath.join(hostHome, ".config");
+    if (env.GIT_CONFIG_GLOBAL === undefined) {
+      // Git normally reads the XDG config before ~/.gitconfig; preserve both under the isolated HOME.
+      const gitConfig = NodePath.join(home, ".gitconfig");
+      await NodeFSP.writeFile(
+        gitConfig,
+        [NodePath.join(hostConfig, "git", "config"), NodePath.join(hostHome, ".gitconfig")]
+          .map((path) => `[include]\n\tpath = ${JSON.stringify(path)}\n`)
+          .join(""),
+        { flag: "wx", mode: 0o600 },
+      );
+      env.GIT_CONFIG_GLOBAL = gitConfig;
+    }
     const configuredRoots: unknown = process.env.AEGIS_SKILL_ROOTS
       ? JSON.parse(process.env.AEGIS_SKILL_ROOTS)
       : [

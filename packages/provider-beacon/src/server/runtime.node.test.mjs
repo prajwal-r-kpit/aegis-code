@@ -231,7 +231,7 @@ NodeTest.test(
     for (const [path, , opts] of f.calls.written) {
       NodeAssert.strict.match(
         path,
-        /^\/synthetic\/session-[12]\/home\/\.config\/(aegis\/\.aegis\.json|beacon\/beacon-code\/platform-credentials\.json)$/,
+        /^\/synthetic\/session-[12]\/home\/(\.gitconfig|\.config\/(aegis\/\.aegis\.json|beacon\/beacon-code\/platform-credentials\.json))$/,
       );
       NodeAssert.strict.deepEqual(opts, { flag: "wx", mode: 0o600 });
     }
@@ -310,6 +310,12 @@ NodeTest.test(
   async () => {
     const inherited = {
       PATH: "/synthetic/bin",
+      GIT_AUTHOR_NAME: "Synthetic Author",
+      GIT_AUTHOR_EMAIL: "author@synthetic.invalid",
+      GIT_COMMITTER_NAME: "Synthetic Committer",
+      GIT_COMMITTER_EMAIL: "committer@synthetic.invalid",
+      EMAIL: "fallback@synthetic.invalid",
+      SSH_AUTH_SOCK: "/synthetic/ssh-agent",
       GH_TOKEN: "synthetic-gh-token",
       GITHUB_TOKEN: "synthetic-github-token",
       GH_ENTERPRISE_TOKEN: "synthetic-enterprise-token",
@@ -351,6 +357,17 @@ NodeTest.test(
         for (const [key, value] of Object.entries(inherited))
           NodeAssert.strict.equal(env[key], value);
         NodeAssert.strict.equal(env.GH_CONFIG_DIR, expected);
+        NodeAssert.strict.equal(env.GIT_CONFIG_GLOBAL, "/synthetic/session-1/home/.gitconfig");
+        const hostHome = settings.HOME ?? "/synthetic/host-home";
+        const hostConfig = settings.XDG_CONFIG_HOME ?? `${hostHome}/.config`;
+        NodeAssert.strict.deepEqual(
+          f.calls.written.find(([path]) => path === env.GIT_CONFIG_GLOBAL),
+          [
+            env.GIT_CONFIG_GLOBAL,
+            `[include]\n\tpath = "${hostConfig}/git/config"\n[include]\n\tpath = "${hostHome}/.gitconfig"\n`,
+            { flag: "wx", mode: 0o600 },
+          ],
+        );
         NodeAssert.strict.equal(env.BEACON_TOKEN, undefined);
         NodeAssert.strict.equal(env.ANTHROPIC_API_KEY, undefined);
         NodeAssert.strict.equal(env.AEGIS_SERVER_PASSWORD, runtime.password);
@@ -372,6 +389,25 @@ NodeTest.test(
       NodeAssert.strict.equal(env.GITHUB_TOKEN, undefined);
     } finally {
       await runtime.stop();
+    }
+  },
+);
+
+NodeTest.test(
+  "preserves an explicitly configured global Git config without writing a replacement",
+  async () => {
+    for (const globalConfig of ["/synthetic/custom-gitconfig", ""]) {
+      const f = await fixture(listening, { env: { GIT_CONFIG_GLOBAL: globalConfig } });
+      const runtime = await f.launchProjectRuntime(config, "/synthetic/project", signal());
+      try {
+        NodeAssert.strict.equal(f.calls.spawn[0][2].env.GIT_CONFIG_GLOBAL, globalConfig);
+        NodeAssert.strict.equal(
+          f.calls.written.some(([path]) => path.endsWith("/.gitconfig")),
+          false,
+        );
+      } finally {
+        await runtime.stop();
+      }
     }
   },
 );
