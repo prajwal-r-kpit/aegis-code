@@ -154,8 +154,8 @@ try {
 }
 NodeAssert.equal(
   cases.length,
-  25,
-  "The runner must register all twenty-five protocol/adapter cases",
+  31,
+  "The runner must register all thirty-one protocol/adapter cases",
 );
 for (const { name, run } of cases) {
   NodeTest.test(name, { concurrency: false, timeout: 10_000 }, async () => {

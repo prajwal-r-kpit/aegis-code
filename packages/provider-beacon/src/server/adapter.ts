@@ -18,6 +18,7 @@ import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
+import * as Semaphore from "effect/Semaphore";
 import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import { ProviderHost } from "@t3tools/provider-core/server/ProviderHost";
@@ -364,10 +365,15 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
               }
             | undefined;
           let closed = false;
+          let streamFailed = false;
           let failure: keyof typeof terminalFailures | undefined;
           let ordinal = 0;
+          // Preparation includes awaited file/catalog reads. Admission must remain exclusive
+          // until the prompt reply, without blocking the event consumer or early Stop.
+          const admission = yield* Semaphore.make(1);
+          const settlement = yield* Semaphore.make(1);
           const items = new Map<string, OrchestrationV2TurnItem>();
-          const messages = new Map<string, NativeMessage>();
+          const messageTurns = new Map<string, OrchestrationV2ProviderTurn["id"] | null>();
           const requests = new Map<string, OrchestrationV2RuntimeRequest>();
           const requestNative = new Map<string, string>();
           const requestSessions = new Map<string, string>();
@@ -412,8 +418,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
               description: "Beacon background task",
               awaited: true as const,
             }));
-            const running =
-              busy || pendingBackgroundTasks.length > 0 || Boolean(active?.awaitingContinuation);
+            const running = busy || pendingBackgroundTasks.length > 0 || Boolean(active);
             thread = {
               ...thread,
               pendingBackgroundTasks,
@@ -495,8 +500,12 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             message: NativeMessage,
           ) {
             if (!thread || message.sessionID !== thread.nativeThreadRef?.nativeId) return;
-            messages.set(message.id, message);
-            if (message.role === "user" || !active) return;
+            if (message.role === "user") return;
+            if (!messageTurns.has(message.id))
+              messageTurns.set(message.id, active?.turn.id ?? null);
+            // Native message updates are replacements and may arrive after settlement.
+            // An old message must not reopen output or fail a newer app turn.
+            if (!active || messageTurns.get(message.id) !== active.turn.id) return;
             if (active.awaitingContinuation) {
               active.awaitingContinuation = false;
               active.continuationObserved = true;
@@ -669,7 +678,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             active = undefined;
             failure = undefined;
             tasks.clear();
-          });
+          }, settlement.withPermit);
           const abortFailedTurn = Effect.fn("Beacon.abortFailedTurn")(function* (native: string) {
             yield* cancelTasks(native);
             yield* operation((signal) =>
@@ -688,7 +697,13 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             const properties = frame.properties;
             if (frame.type === "message.created" || frame.type === "message.updated") {
               yield* projectMessage(decode(NativeMessage, properties));
-              if (active && failure) yield* abortFailedTurn(thread.nativeThreadRef!.nativeId!);
+              if (active && failure) {
+                const current = active;
+                yield* Effect.gen(function* () {
+                  if (active === current)
+                    yield* abortFailedTurn(thread!.nativeThreadRef!.nativeId!);
+                }).pipe(admission.withPermit);
+              }
             } else if (frame.type === "permission.asked") {
               const permission = decode(NativePermission, properties);
               if (!ownsSession(permission.sessionID)) return;
@@ -757,6 +772,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
               for (const [id, native] of requestNative)
                 if (native === reply.id && requestSessions.get(id) === reply.sessionID) {
                   const request = requests.get(id)!;
+                  if (request.status !== "pending") continue;
                   const updated = {
                     ...request,
                     status: "resolved" as const,
@@ -835,7 +851,9 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 // A terminal task cannot prove continuation has started; require root output
                 // or busy after background work, followed by idle with no pending tasks.
                 if (!busy && !active.awaitingContinuation && ![...tasks.values()].some(isPending))
-                  yield* settle();
+                  yield* Effect.gen(function* () {
+                    if (active === current && !current.cancel) yield* settle();
+                  }).pipe(admission.withPermit);
               }
               yield* publishStatus(busy || Boolean(active?.cancel));
             } else if (frame.type === "task.updated") {
@@ -870,17 +888,23 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             } else if (frame.type === "session.error") {
               const error = decode(Schema.Struct({ sessionID: Schema.String }), properties);
               if (active && error.sessionID === thread.nativeThreadRef?.nativeId) {
+                const current = active;
                 failure ??= "session";
-                yield* abortFailedTurn(error.sessionID);
+                yield* Effect.gen(function* () {
+                  if (active === current) yield* abortFailedTurn(error.sessionID);
+                }).pipe(admission.withPermit);
               }
             }
           });
           yield* operation(async () => {
             const handshake = decode(
-              Schema.Struct({ directory: Schema.String }),
+              Schema.Struct({ directory: Schema.NonEmptyString, version: Schema.NonEmptyString }),
               connected.properties,
             );
-            if (handshake.directory !== health.directory) throw new AegisTransportError("protocol");
+            // The native CLI has no protocol-version negotiation. Verify both transports
+            // describe the same runtime instead of inventing a supported version range.
+            if (handshake.directory !== health.directory || handshake.version !== health.version)
+              throw new AegisTransportError("protocol");
           }, "beacon_event");
           yield* Effect.addFinalizer(() =>
             Effect.gen(function* () {
@@ -910,6 +934,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             Effect.catchCause(() =>
               Effect.gen(function* () {
                 if (closed) return;
+                streamFailed = true;
                 if (thread) yield* cancelTasks(thread.nativeThreadRef!.nativeId!);
                 if (thread)
                   yield* operation((signal) =>
@@ -937,6 +962,8 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
           const owns = (candidate: OrchestrationV2ProviderThread) => {
             if (
               (owned && !owned.alive()) ||
+              closed ||
+              streamFailed ||
               !thread ||
               candidate.id !== thread.id ||
               candidate.providerInstanceId !== instanceId ||
@@ -948,7 +975,8 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
           };
           const ensure: Adapter.ProviderAdapterV2SessionRuntime["ensureThread"] = (request) =>
             operation(async (signal) => {
-              if (owned && !owned.alive()) throw new AegisTransportError();
+              if (closed || streamFailed || (owned && !owned.alive()))
+                throw new AegisTransportError();
               checkPolicy(request.runtimePolicy, health.directory);
               if (
                 request.threadId !== input.threadId ||
@@ -1026,7 +1054,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 updatedAt: now(),
               };
               return thread;
-            }, "beacon_session");
+            }, "beacon_session").pipe(admission.withPermit);
           return {
             instanceId,
             driver: BEACON_PROVIDER,
@@ -1206,10 +1234,12 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 return yield* operation(async () => {
                   throw new AegisTransportError("busy");
                 }, "beacon_session");
+              // Stream failure can occur while preparation is awaiting native reads.
+              yield* operation(async () => owns(turnInput.providerThread));
               tasks.clear();
               for (const task of pending.tasks)
                 if (task.parentSessionID === native) tasks.set(task.id, task);
-              active = {
+              const current = {
                 input: turnInput,
                 turn,
                 cancel: false,
@@ -1217,6 +1247,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 awaitingContinuation: false,
                 continuationObserved: false,
               };
+              active = current;
               failure = undefined;
               session = { ...session, model: turnInput.modelSelection.model, updatedAt: now() };
               yield* emit({
@@ -1235,10 +1266,36 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                   ),
                 "beacon_prompt",
               ).pipe(
+                Effect.onInterrupt(() =>
+                  Effect.gen(function* () {
+                    yield* Deferred.fail(
+                      accepted,
+                      new Adapter.ProviderAdapterProtocolError({
+                        driver: BEACON_PROVIDER,
+                        reason: "beacon_prompt",
+                        detail: "Beacon prompt admission was interrupted.",
+                      }),
+                    );
+                    if (active === current) {
+                      current.cancel = true;
+                      yield* abortFailedTurn(native);
+                    }
+                  }),
+                ),
                 Effect.catch((error) =>
                   Effect.gen(function* () {
                     yield* Deferred.fail(accepted, error);
-                    active = undefined;
+                    if (active === current) {
+                      failure ??= "execution";
+                      // A transport failure is ambiguous: Run uses the server context,
+                      // not the HTTP request, so losing the reply does not cancel it.
+                      if (error.reason !== "beacon_busy" && error.reason !== "beacon_model")
+                        yield* abortFailedTurn(native);
+                      else {
+                        yield* settle();
+                        yield* publishStatus(false);
+                      }
+                    }
                     return yield* Effect.fail(
                       new Adapter.ProviderAdapterTurnStartError({
                         driver: BEACON_PROVIDER,
@@ -1246,14 +1303,15 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                         providerThreadId: thread!.id,
                         runId: turnInput.runId,
                         cause: error,
-                        refusedBeforePrompt: error.detail.includes("busy"),
+                        refusedBeforePrompt:
+                          error.reason === "beacon_busy" || error.reason === "beacon_model",
                       }),
                     );
                   }),
                 ),
               );
               yield* Deferred.succeed(accepted, undefined);
-            }),
+            }, admission.withPermit),
             steerTurn: (request) =>
               Effect.fail(
                 new Adapter.ProviderAdapterSteerRunUnsupportedError({
@@ -1262,7 +1320,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 }),
               ),
             interruptTurn: Effect.fn("Beacon.interruptTurn")(function* (request) {
-              const accepted = active?.accepted;
+              const current = active;
               const native = yield* operation(async () => {
                 const id = owns(request.providerThread);
                 if (!active || active.turn.id !== request.providerTurnId)
@@ -1270,18 +1328,23 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 active.cancel = true;
                 return id;
               });
-              if (accepted) yield* Deferred.await(accepted);
-              yield* cancelTasks(native);
-              yield* operation((signal) =>
-                client.json(
-                  `/sessions/${encodeURIComponent(native)}/abort`,
-                  "POST",
-                  undefined,
-                  signal,
-                ),
-              ).pipe(Effect.ignore);
-              yield* settle();
-              yield* publishStatus(false);
+              if (current) yield* Deferred.await(current.accepted);
+              yield* Effect.gen(function* () {
+                // A terminal event may win while the prompt reply is awaited.
+                // Never let an old Stop abort a replacement turn in the same session.
+                if (active !== current) return;
+                yield* cancelTasks(native);
+                yield* operation((signal) =>
+                  client.json(
+                    `/sessions/${encodeURIComponent(native)}/abort`,
+                    "POST",
+                    undefined,
+                    signal,
+                  ),
+                ).pipe(Effect.ignore);
+                yield* settle();
+                yield* publishStatus(false);
+              }).pipe(admission.withPermit);
             }),
             respondToRuntimeRequest: (response) =>
               operation(async (signal) => {
@@ -1289,6 +1352,8 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 const native = requestNative.get(response.requestId);
                 if (
                   !native ||
+                  closed ||
+                  streamFailed ||
                   request?.status !== "pending" ||
                   response.feedback ||
                   response.answers
