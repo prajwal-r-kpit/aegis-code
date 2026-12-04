@@ -35,6 +35,8 @@ export function discoveryFailureMessage(error) {
     "runtime-fields": "Beacon runtime model fields have unsupported types.",
     gateway: "Beacon discovery failed: gateway origin or URL was rejected.",
     models: "Beacon discovery failed: no unambiguous entitled coding models were found.",
+    selection:
+      "Beacon discovery failed: the selected model could not be matched unambiguously to the entitled catalog.",
   };
   return error instanceof BeaconError && Object.hasOwn(messages, error.discoveryStage)
     ? messages[error.discoveryStage]
@@ -315,18 +317,32 @@ export class BeaconClient {
       if (!models.length || new Set(models.map((model) => model.id)).size !== models.length)
         fail("No unambiguous entitled chat models.");
       return { cluster, models, base, user };
-    } catch {
-      const safe = new BeaconError("Beacon model discovery failed.");
+    } catch (error) {
+      const status =
+        error instanceof BeaconError
+          ? error.status
+          : error?.cause instanceof BeaconError
+            ? error.cause.status
+            : undefined;
+      const safe = new BeaconError("Beacon model discovery failed.", status);
       safe.discoveryStage = stage;
       throw safe;
     }
   }
   async selected(options) {
     const runtime = await this.discover(options);
-    const matches = runtime.models.filter(
+    let matches = runtime.models.filter(
       (model) => model.id === options.model || model.name === options.model,
     );
-    if (!options.model || matches.length !== 1) fail("Select one discovered model using --model.");
+    // Managed catalogs may publish a native ID distinct from the discovery ID.
+    if (!matches.length && options.modelName) {
+      matches = runtime.models.filter((model) => model.name === options.modelName);
+    }
+    if (!options.model || matches.length !== 1) {
+      const error = new BeaconError("Select one discovered model using --model.");
+      error.discoveryStage = "selection";
+      throw error;
+    }
     const model = { ...matches[0] };
     if (
       typeof model.key !== "string" ||

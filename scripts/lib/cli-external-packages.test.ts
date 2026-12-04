@@ -50,6 +50,14 @@ describe("shouldBundleCliDependency", () => {
   it("treats prefix-matched siblings as external", () => {
     assert.strictEqual(shouldBundleCliDependency("node-gyp-build-optional-packages"), false);
   });
+
+  it("stages YAML when server chunks import it externally", () => {
+    assert.strictEqual(shouldBundleCliDependency("yaml"), false);
+    assert.deepStrictEqual(
+      selectCliRuntimeExternalDependencies({ yaml: "^2.9.0", effect: "4.1.5" }),
+      { yaml: "^2.9.0" },
+    );
+  });
 });
 
 it.layer(NodeServices.layer)("external package dependency closure", (it) => {
@@ -196,7 +204,7 @@ var x = 1;
     const result = findInlinedExternalPackages(source);
 
     assert.deepStrictEqual(result.inlinedPackages, ["effect", "yaml"]);
-    assert.deepStrictEqual(result.inlined, []);
+    assert.deepStrictEqual(result.inlined, ["yaml"]);
   });
 
   it("reads the plain `// <path>` markers newer Rolldown emits", () => {

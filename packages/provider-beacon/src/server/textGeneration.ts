@@ -11,6 +11,7 @@ import {
   decodeCredentials,
   generateText,
   isManagedTextGeneration,
+  textGenerationFailureMessage,
 } from "./textGenerationProtocol.mjs";
 
 export const makeBeaconTextGeneration = Effect.fn("makeBeaconTextGeneration")(function* (
@@ -41,11 +42,10 @@ export const makeBeaconTextGeneration = Effect.fn("makeBeaconTextGeneration")(fu
     const store = makeCredentialStore();
     const text = yield* Effect.tryPromise({
       try: (signal) => generateText(input, request, store, { signal }),
-      catch: () =>
+      catch: (error) =>
         new TextGenerationError({
           operation: request.operation,
-          detail:
-            "Beacon text generation failed. Check Beacon sign-in and the selected cluster model.",
+          detail: textGenerationFailureMessage(error),
         }),
     });
     return yield* TextGenerationOperations.decodeJsonReply(request, "Beacon", text).pipe(

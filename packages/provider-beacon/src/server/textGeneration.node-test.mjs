@@ -4,7 +4,9 @@ import {
   decodeCredentials,
   generateText,
   isManagedTextGeneration,
+  textGenerationFailureMessage,
 } from "./textGenerationProtocol.mjs";
+import { BeaconError } from "./beaconPlatformProtocol.mjs";
 
 const input = {
   instanceId: "aegis-beacon",
@@ -53,6 +55,8 @@ function fixture(options = {}) {
     fetchImpl: async (url, init) => {
       calls.push({ url, init });
       const path = new URL(url).pathname;
+      if (options.httpPath && path.endsWith(options.httpPath))
+        return json({ error: "synthetic-private-token https://private.invalid" }, options.status);
       if (path.endsWith("/verifyToken")) {
         return json(
           options.refreshRejected ? { success: false } : { success: true, data: "synthetic-fresh" },
@@ -74,6 +78,8 @@ function fixture(options = {}) {
       if (path.endsWith("/api-key")) return json({ key: "synthetic-gateway-key" });
       if (path.endsWith("/chat/completions")) {
         if (options.failure) throw new Error("private secret gateway diagnostic");
+        if (Object.hasOwn(JSON.parse(init.body), "tool_choice"))
+          return json({ error: "tool_choice unsupported" }, 400);
         return json(
           options.reply ?? { choices: [{ message: { content: '{"title":"Useful title"}' } }] },
         );
@@ -94,7 +100,6 @@ NodeTest.test(
       messages: [{ role: "user", content: request.prompt }],
       max_tokens: 4096,
       stream: false,
-      tool_choice: "none",
     });
     NodeAssert.equal(call.init.redirect, "error");
     NodeAssert.equal(call.init.headers.Authorization, "Bearer synthetic-gateway-key");
@@ -203,10 +208,9 @@ NodeTest.test(
     ]) {
       const h = fixture(options);
       await NodeAssert.rejects(generateText(input, request, h.store, h), (error) => {
-        NodeAssert.equal(
-          error.message,
-          "Beacon text generation failed. Check Beacon sign-in and the selected cluster model.",
-        );
+        NodeAssert.match(error.message, /^Beacon text generation failed:/);
+        NodeAssert.doesNotMatch(error.message, /private|secret|https?:|synthetic-/);
+        NodeAssert.equal(textGenerationFailureMessage(error), error.message);
         NodeAssert.equal(error.cause, undefined);
         return true;
       });
@@ -214,6 +218,90 @@ NodeTest.test(
         NodeAssert.ok(h.calls.every((call) => !call.url.endsWith("/chat/completions")));
       }
     }
+  },
+);
+
+NodeTest.test("HTTP diagnostics retain only category, status and discovery stage", async () => {
+  for (const [status, category] of [
+    [400, "request rejected"],
+    [401, "authentication rejected"],
+    [403, "access denied"],
+    [429, "rate limit or quota exceeded"],
+  ]) {
+    for (const httpPath of ["/chat/completions", "/models", "/user-clusters", "/api-key"]) {
+      const h = fixture({ status, httpPath });
+      await NodeAssert.rejects(generateText(input, request, h.store, h), (error) => {
+        NodeAssert.equal(error.status, status);
+        NodeAssert.ok(error.message.includes(`HTTP ${status}`));
+        NodeAssert.ok(error.message.includes(category));
+        NodeAssert.ok(
+          error.message.includes(
+            httpPath === "/chat/completions"
+              ? "gateway completion"
+              : httpPath === "/api-key"
+                ? "key selection"
+                : "Beacon",
+          ),
+        );
+        NodeAssert.doesNotMatch(error.message, /synthetic|https?:|private/);
+        NodeAssert.equal(error.cause, undefined);
+        return true;
+      });
+    }
+  }
+  for (const error of [new Error("private"), new BeaconError("private"), { message: "private" }]) {
+    NodeAssert.equal(
+      textGenerationFailureMessage(error),
+      "Beacon text generation failed. Check Beacon sign-in and the selected cluster model.",
+    );
+  }
+});
+
+NodeTest.test(
+  "managed native IDs resolve through the published discovery name, never the native gateway ID",
+  async () => {
+    const candidate = {
+      ...input,
+      config: { ...input.config, customModels: [{ slug: "native-chat", name: "custom-chat" }] },
+    };
+    const query = {
+      ...request,
+      modelSelection: { ...request.modelSelection, model: "native-chat" },
+    };
+    const h = fixture();
+    await generateText(candidate, query, h.store, h);
+    NodeAssert.equal(JSON.parse(h.calls.at(-1).init.body).model, "custom-chat");
+    const unknown = fixture();
+    await NodeAssert.rejects(
+      generateText(
+        {
+          ...candidate,
+          config: {
+            ...candidate.config,
+            customModels: [{ slug: "native-chat", name: "not-entitled" }],
+          },
+        },
+        query,
+        unknown.store,
+        unknown,
+      ),
+    );
+    NodeAssert.ok(unknown.calls.every((call) => !call.url.endsWith("/chat/completions")));
+    const ambiguous = fixture();
+    const fetchImpl = async (url, init) => {
+      const response = await ambiguous.fetchImpl(url, init);
+      if (!new URL(url).pathname.endsWith("/user-clusters")) return response;
+      const account = await response.json();
+      account.config_data.ade += account.config_data.ade
+        .replace("models:\n", "")
+        .replace("model: custom-chat", "model: other-id");
+      return json(account);
+    };
+    await NodeAssert.rejects(
+      generateText(candidate, query, ambiguous.store, { fetchImpl }),
+      /selected model could not be matched unambiguously/,
+    );
+    NodeAssert.ok(ambiguous.calls.every((call) => !call.url.endsWith("/chat/completions")));
   },
 );
 

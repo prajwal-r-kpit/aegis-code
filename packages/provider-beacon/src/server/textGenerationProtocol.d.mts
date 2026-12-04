@@ -4,6 +4,7 @@ import type * as TextGenerationOperations from "@t3tools/provider-core/server/te
 import type { BeaconSettings } from "../settings.ts";
 import type { Credentials, Store } from "./beaconPlatformProtocol.mjs";
 
+export function textGenerationFailureMessage(error: unknown): string;
 export function isManagedTextGeneration(input: ProviderDriverCreateInput<BeaconSettings>): boolean;
 export function decodeCredentials(bytes: Uint8Array): Credentials;
 export function generateText(

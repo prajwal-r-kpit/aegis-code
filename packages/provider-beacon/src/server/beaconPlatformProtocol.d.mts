@@ -24,13 +24,14 @@ export const API: string;
 export class BeaconError extends Error {
   constructor(message: string, status?: number);
   status?: number;
+  discoveryStage?: string;
 }
 export function discoveryFailureMessage(error: unknown): string;
 export class BeaconClient {
   constructor(options: { store: Store; fetchImpl?: typeof fetch; signal?: AbortSignal });
   account(cluster?: string): Promise<{ username: string; clusters: string[] }>;
   discover(options: { cluster: string }): Promise<{ cluster: string; models: Model[] }>;
-  selected(options: { cluster: string; model: string }): Promise<Model>;
+  selected(options: { cluster: string; model: string; modelName?: string }): Promise<Model>;
 }
 export function callbackGate(options: {
   state: string;

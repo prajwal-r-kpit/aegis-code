@@ -131,6 +131,7 @@ NodeTest.test(
       }),
     );
     let gatewayBody;
+    let gatewayRejected = false;
     const json = (value) => new Response(JSON.stringify(value));
     globalThis.fetch = async (url, init) => {
       const path = new URL(url).pathname;
@@ -147,6 +148,8 @@ NodeTest.test(
       if (path.endsWith("/models")) return json({ models: ["custom-chat"] });
       if (path.endsWith("/chat/completions")) {
         gatewayBody = JSON.parse(init.body);
+        if (gatewayRejected)
+          return new Response("private-token https://private.invalid", { status: 400 });
         return json({ choices: [{ message: { content: '{"title":"  Useful title  "}' } }] });
       }
       throw new Error("Unexpected request");
@@ -182,8 +185,16 @@ NodeTest.test(
         { role: "user", content: buildThreadTitlePrompt(query).prompt },
       ]);
       NodeAssert.equal(gatewayBody.max_tokens, 4096);
-      NodeAssert.equal(gatewayBody.tool_choice, "none");
+      NodeAssert.equal(gatewayBody.tool_choice, undefined);
       NodeAssert.equal(gatewayBody.tools, undefined);
+      gatewayRejected = true;
+      const rejected = await Effect.runPromise(
+        generation.textGeneration.generateThreadTitle(query).pipe(Effect.result),
+      );
+      NodeAssert.equal(rejected._tag, "Failure");
+      NodeAssert.match(rejected.failure.detail, /gateway completion: request rejected.*HTTP 400/);
+      NodeAssert.doesNotMatch(rejected.failure.detail, /private|https?:/);
+      NodeAssert.equal(rejected.failure.cause, undefined);
     } finally {
       globalThis.fetch = originalFetch;
     }
@@ -261,10 +272,8 @@ NodeTest.test(
         const failed = await result;
         NodeAssert.equal(failed._tag, "Failure");
         NodeAssert.equal(failed.failure.cause, undefined);
-        NodeAssert.equal(
-          failed.failure.detail,
-          "Beacon text generation failed. Check Beacon sign-in and the selected cluster model.",
-        );
+        NodeAssert.match(failed.failure.detail, /Beacon discovery failed: account/);
+        NodeAssert.doesNotMatch(failed.failure.detail, /synthetic|https?:/);
         if (replacementLogin) {
           NodeAssert.equal(
             JSON.parse(new TextDecoder().decode(durable)).refreshToken,
