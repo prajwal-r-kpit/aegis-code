@@ -109,6 +109,15 @@ const PROVIDER_FAILURE_REASONS: Record<ProviderAdapterFailureReason, string> = {
   beacon_prompt: "Beacon's Aegis runtime failed to accept the prompt",
 };
 
+const BEACON_STARTUP_FAILURES: Record<string, string> = {
+  "managed-home": "private runtime or host MCP configuration could not be prepared",
+  spawn: "the Aegis process could not be started; check the executable and project directory",
+  exit: "Aegis exited before reporting readiness; check Beacon setup and MCP configuration",
+  timeout: "Aegis timed out before reporting readiness; check MCP startup and network access",
+  output: "startup output exceeded the safe limit",
+  aborted: "runtime startup was cancelled",
+};
+
 /**
  * Walks a cause chain for curated text without reading arbitrary provider
  * defect text. `known` is the message of a domain error T3 raised itself;
@@ -214,8 +223,15 @@ function curatedCauseMessages(cause: unknown): {
             typedReason.startsWith("beacon_") &&
             Object.hasOwn(PROVIDER_FAILURE_REASONS, typedReason)
           ) {
+            const stage = (cause as Record<string, unknown>).startupStage;
+            const startup =
+              typedReason === "beacon_runtime" &&
+              typeof stage === "string" &&
+              Object.hasOwn(BEACON_STARTUP_FAILURES, stage)
+                ? `: ${BEACON_STARTUP_FAILURES[stage]}`
+                : "";
             return {
-              known: `${PROVIDER_FAILURE_REASONS[typedReason as ProviderAdapterFailureReason]}.`,
+              known: `${PROVIDER_FAILURE_REASONS[typedReason as ProviderAdapterFailureReason]}${startup}.`,
               category: categoryMessage(),
             };
           }

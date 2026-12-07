@@ -38,7 +38,7 @@ import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import { getModelSelectionStringOptionValue } from "@t3tools/shared/model";
 import type { ProviderAdapterDriver } from "@t3tools/provider-core/server/adapterDriver";
 import { BeaconSettings } from "../settings.ts";
-import { launchProjectRuntime } from "./runtime.ts";
+import { launchProjectRuntime, RuntimeStartError } from "./runtime.ts";
 import { readSkills, selectedSkillNames, skillMentionNames } from "./skills.ts";
 import {
   AegisTransportError,
@@ -268,7 +268,11 @@ const operation = <A>(
       const safe = safeError(error);
       return new Adapter.ProviderAdapterProtocolError({
         driver: BEACON_PROVIDER,
-        detail: safe.message,
+        ...(error instanceof RuntimeStartError ? { startupStage: error.reason } : {}),
+        detail:
+          error instanceof RuntimeStartError
+            ? `Beacon project runtime startup failed at ${error.reason}; cleanup completed: ${error.cleanupCompleted}.`
+            : safe.message,
         reason:
           safe.code === "policy"
             ? "beacon_policy"
@@ -281,7 +285,13 @@ const operation = <A>(
                   : reason,
       });
     },
-  });
+  }).pipe(
+    Effect.tapError((error) =>
+      reason === "beacon_runtime"
+        ? Effect.logWarning("Beacon project runtime startup failed", { detail: error.detail })
+        : Effect.void,
+    ),
+  );
 export function checkPolicy(
   policy: Adapter.ProviderAdapterV2RuntimePolicy,
   directory: string,
@@ -446,7 +456,8 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
           const owned = config.runtimeHome
             ? yield* Effect.acquireRelease(
                 operation(
-                  (signal) => launchProjectRuntime(config, directory, signal),
+                  (signal) =>
+                    launchProjectRuntime({ ...config, importMcpServers: false }, directory, signal),
                   "beacon_runtime",
                 ),
                 (runtime) => operation(() => runtime.stop()).pipe(Effect.ignore),

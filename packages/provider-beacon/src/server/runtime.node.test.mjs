@@ -581,6 +581,17 @@ NodeTest.test(
       GITHUB_ENTERPRISE_TOKEN: "synthetic-github-enterprise-token",
       GH_HOST: "github.synthetic.invalid",
       DBUS_SESSION_BUS_ADDRESS: "unix:path=/synthetic/keyring-bus",
+      HTTP_PROXY: "http://synthetic-proxy.invalid:8080",
+      HTTPS_PROXY: "http://synthetic-proxy.invalid:8080",
+      ALL_PROXY: "socks5://synthetic-proxy.invalid:1080",
+      NO_PROXY: "localhost,127.0.0.1",
+      http_proxy: "http://synthetic-lowercase.invalid:8080",
+      https_proxy: "http://synthetic-lowercase.invalid:8080",
+      all_proxy: "socks5://synthetic-lowercase.invalid:1080",
+      no_proxy: "localhost,127.0.0.1",
+      SSL_CERT_FILE: "/synthetic/corporate-ca.pem",
+      SSL_CERT_DIR: "/synthetic/certificates",
+      NODE_EXTRA_CA_CERTS: "/synthetic/node-ca.pem",
     };
     for (const [platform, settings, expected] of [
       [
@@ -835,6 +846,94 @@ NodeTest.test("cleans up aborted startup and rejects relative paths without spaw
     [config, "relative"],
   ])
     await NodeAssert.strict.rejects(f.launchProjectRuntime(settings, cwd, signal()), sanitized);
+});
+
+NodeTest.test(
+  "adapter retains startup stages in safe diagnostics without exposing native errors",
+  async () => {
+    const adapter = await NodeFSP.readFile(new URL("./adapter.ts", import.meta.url), "utf8");
+    const source = adapter.slice(
+      adapter.indexOf("const safeError"),
+      adapter.indexOf("export function checkPolicy"),
+    );
+    const { operation, RuntimeStartError, warnings } = await import(
+      `data:text/javascript;base64,${Buffer.from(`
+      class AegisTransportError extends Error { constructor() { super("Beacon transport failed."); this.code = "transport"; } }
+      class RuntimeStartError extends AegisTransportError { constructor(reason, cleanupCompleted) { super(); this.reason = reason; this.cleanupCompleted = cleanupCompleted; } }
+      const warnings = [];
+      const BEACON_PROVIDER = "beacon";
+      const Adapter = { ProviderAdapterProtocolError: class extends Error { constructor(fields) { super(); Object.assign(this, fields); } } };
+      const Effect = {
+        tryPromise: ({ catch: onError }) => ({ pipe: (tap) => (error) => { const mapped = onError(error); tap(mapped); return mapped; } }),
+        tapError: (fn) => fn,
+        logWarning: (...args) => warnings.push(args),
+        void: undefined,
+      };
+      ${NodeModule.stripTypeScriptTypes(source)}
+      export { operation, RuntimeStartError, warnings };
+    `).toString("base64")}`
+    );
+    const map = operation(() => {}, "beacon_runtime");
+    for (const stage of ["managed-home", "spawn", "exit", "timeout", "output", "aborted"]) {
+      const error = new RuntimeStartError(stage, false);
+      error.message = "synthetic-private-token";
+      const mapped = map(error);
+      NodeAssert.strict.equal(mapped.reason, "beacon_runtime");
+      NodeAssert.strict.equal(mapped.startupStage, stage);
+      NodeAssert.strict.equal(
+        mapped.detail,
+        `Beacon project runtime startup failed at ${stage}; cleanup completed: false.`,
+      );
+    }
+    NodeAssert.strict.equal(
+      map(new Error("synthetic-private-token")).detail,
+      "Beacon transport failed.",
+    );
+    NodeAssert.strict.doesNotMatch(JSON.stringify(warnings), /synthetic-private-token/);
+    NodeAssert.strict.equal(warnings.length, 7);
+  },
+);
+
+NodeTest.test("shared failure rendering exposes only fixed Beacon startup guidance", async () => {
+  const failure = await NodeFSP.readFile(
+    new URL("../../../provider-core/src/server/failure.ts", import.meta.url),
+    "utf8",
+  );
+  const source = failure.slice(
+    failure.indexOf("const PROVIDER_FAILURE_REASONS"),
+    failure.indexOf("// Only the structured status"),
+  );
+  const { curatedCauseMessages } = await import(
+    `data:text/javascript;base64,${Buffer.from(`
+      const Cause = { isCause: () => false };
+      const PROVIDER_FAILURE_CATEGORIES = {};
+      ${NodeModule.stripTypeScriptTypes(source)}
+      export { curatedCauseMessages };
+    `).toString("base64")}`
+  );
+  const base = {
+    _tag: "ProviderAdapterProtocolError",
+    driver: "beacon",
+    reason: "beacon_runtime",
+    detail: "synthetic-private-token",
+  };
+  for (const startupStage of ["managed-home", "spawn", "exit", "timeout", "output", "aborted"]) {
+    const { known } = curatedCauseMessages({ ...base, startupStage });
+    NodeAssert.strict.match(
+      known,
+      /^Beacon could not launch the project's isolated Aegis runtime: /,
+    );
+    NodeAssert.strict.doesNotMatch(known, /synthetic-private-token/);
+  }
+  for (const startupStage of [undefined, "synthetic-private-token", "toString"])
+    NodeAssert.strict.equal(
+      curatedCauseMessages({ ...base, startupStage }).known,
+      "Beacon could not launch the project's isolated Aegis runtime.",
+    );
+  NodeAssert.strict.equal(
+    curatedCauseMessages({ ...base, driver: "codex", startupStage: "timeout" }).known,
+    undefined,
+  );
 });
 
 NodeTest.test("adapter identity, model validation and permissions fail closed", async () => {

@@ -118,7 +118,9 @@ const modules = {
   "vite-plus/test": dataModule(`export const { describe, it, expect, vi } = globalThis.${token};`),
   // None of these tests should launch a binary, even if their fixture changes.
   "./runtime.ts": dataModule(
-    `export const launchProjectRuntime = (...args) => globalThis.${runtimeToken}.launchProjectRuntime(...args);`,
+    `import { AegisTransportError } from ${JSON.stringify(new URL("./protocol.ts", import.meta.url).href)};
+    export class RuntimeStartError extends AegisTransportError {}
+    export const launchProjectRuntime = (...args) => globalThis.${runtimeToken}.launchProjectRuntime(...args);`,
   ),
 };
 async function loadSource(filename) {
