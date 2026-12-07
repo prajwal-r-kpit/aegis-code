@@ -544,6 +544,32 @@ describe("Beacon boundary", () => {
         );
         expect(h.events.some((event) => event.type === "app_thread.created")).toBe(true);
         yield* h.barrier(
+          (event) =>
+            event.type === "provider_thread.updated" &&
+            event.providerThread.pendingBackgroundTasks?.some(
+              (task) => task.kind === "subagent",
+            ) === true,
+          () => h.push("task.updated", h.task("running")),
+        );
+        const child = h.events.find((event) => event.type === "app_thread.created");
+        const taskItem = h.events
+          .filter((event) => event.type === "turn_item.updated")
+          .map((event) => event.turnItem)
+          .findLast((item) => item.type === "subagent");
+        const parent = h.events
+          .filter((event) => event.type === "provider_thread.updated")
+          .findLast((event) => event.providerThread.nativeThreadRef?.nativeId === "native");
+        expect(parent?.providerThread.pendingBackgroundTasks).toHaveLength(1);
+        expect(parent?.providerThread.pendingBackgroundTasks?.[0]).toMatchObject({
+          taskId: h.task("running").id,
+          kind: "subagent",
+          childThreadId: child?.appThread.id,
+        });
+        expect(taskItem?.nativeItemRef?.nativeId).toBe(h.task("running").id);
+        expect(taskItem?.type === "subagent" ? taskItem.childThreadId : undefined).toBe(
+          child?.appThread.id,
+        );
+        yield* h.barrier(
           (event) => event.type === "subagent.updated" && event.subagent.status === "completed",
           () => {
             const task = h.task("completed");
@@ -551,6 +577,44 @@ describe("Beacon boundary", () => {
             h.push("task.updated", task);
           },
         );
+      }),
+    ),
+  );
+  it.effect("projects viewable subagents discovered only by an idle task snapshot", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* backgroundHarness({ native: true });
+        yield* h.runtime.startTurn(h.input);
+        h.setTasks([h.task("running")]);
+        yield* h.barrier(
+          (event) =>
+            event.type === "provider_thread.updated" &&
+            event.providerThread.pendingBackgroundTasks?.some(
+              (task) => task.kind === "subagent",
+            ) === true,
+          () => h.push("session.status", { sessionID: "native", status: "idle" }),
+        );
+        const child = h.events.find((event) => event.type === "app_thread.created");
+        if (!child) throw new Error("Missing child thread");
+        const parent = h.events
+          .filter((event) => event.type === "provider_thread.updated")
+          .findLast((event) => event.providerThread.nativeThreadRef?.nativeId === "native");
+        expect(parent?.providerThread.pendingBackgroundTasks).toEqual([
+          {
+            taskId: h.task("running").id,
+            kind: "subagent",
+            description: h.task("running").description,
+            childThreadId: child.appThread.id,
+            awaited: true,
+          },
+        ]);
+        const item = h.events
+          .filter((event) => event.type === "turn_item.updated")
+          .map((event) => event.turnItem)
+          .findLast((item) => item.type === "subagent");
+        expect(item?.nativeItemRef?.nativeId).toBe(h.task("running").id);
+        expect(item?.type === "subagent" ? item.childThreadId : undefined).toBe(child.appThread.id);
+        expect(h.events.some((event) => event.type === "turn.terminal")).toBe(false);
       }),
     ),
   );
