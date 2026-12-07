@@ -75,7 +75,7 @@ export async function launch(cluster, credentials, binary, stateDir) {
     );
     stage = "launch";
     runtime = await launchProjectRuntime(
-      { binaryPath: binary, runtimeHome, cluster },
+      { binaryPath: binary, runtimeHome, cluster, importMcpServers: false },
       runtimeHome,
       AbortSignal.timeout(30_000),
     );

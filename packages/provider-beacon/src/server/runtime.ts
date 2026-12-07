@@ -211,7 +211,12 @@ async function copyManagedHome(source: string, home: string, mcpServers: Record<
 }
 
 export async function launchProjectRuntime(
-  config: { binaryPath: string; runtimeHome: string; cluster?: string },
+  config: {
+    binaryPath: string;
+    runtimeHome: string;
+    cluster?: string;
+    importMcpServers?: boolean;
+  },
   cwd: string,
   signal: AbortSignal,
 ) {
@@ -314,7 +319,8 @@ export async function launchProjectRuntime(
       [home, cache, state, runtime].map((path) => NodeFSP.mkdir(path, { mode: 0o700 })),
     );
     const { home: hostHome, configHome: hostConfig } = hostConfigPaths();
-    const mcpServers = await readHostMcpServers(hostHome, hostConfig);
+    const mcpServers =
+      config.importMcpServers === false ? {} : await readHostMcpServers(hostHome, hostConfig);
     await copyManagedHome(config.runtimeHome, home, mcpServers);
     await NodeFSP.mkdir(NodePath.join(home, ".local", "share"), { recursive: true, mode: 0o700 });
     if (signal.aborted) startReason = "aborted";

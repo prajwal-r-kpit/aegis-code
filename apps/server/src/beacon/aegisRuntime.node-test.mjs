@@ -202,7 +202,12 @@ NodeTest.test(
     );
     NodeAssert.equal(h.launches.length, 1);
     const [options, home, signal] = h.launches[0];
-    NodeAssert.deepEqual(options, { binaryPath: binary, runtimeHome, cluster });
+    NodeAssert.deepEqual(options, {
+      binaryPath: binary,
+      runtimeHome,
+      cluster,
+      importMcpServers: false,
+    });
     NodeAssert.equal(home, runtimeHome);
     NodeAssert.ok(signal instanceof AbortSignal);
     NodeAssert.equal(signal.aborted, false);
