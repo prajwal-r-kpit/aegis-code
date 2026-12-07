@@ -12983,5 +12983,41 @@
   "92e129bf413a1220": "retirée",
   "7bc79b9a864dfad7": "Restauration de votre compte Beacon et activation des modèles...",
   "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models"
+  "70b883f557ecedac": "Activate Beacon models",
+  "d0b86d60e395c469": "Configurer GitHub CLI",
+  "374016a37d3d8212": "Exécutez ces commandes dans un terminal sur l'hôte du serveur.",
+  "b80bc27905c8c218": [
+    "Installez ou mettez à jour ",
+    { "t": "code", "i": 1, "c": "gh" },
+    " vers la version",
+    " ",
+    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    " ou ultérieure."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian et Ubuntu fournissent un ",
+    { "t": "code", "i": 1, "c": "gh" },
+    " plus ancien, ces commandes ajoutent donc le dépôt de paquets de GitHub. Sur les autres distributions, suivez le",
+    " ",
+    { "t": "ExternalLink", "i": 2, "c": "guide d'installation Linux" },
+    "."
+  ],
+  "8a8b20bbd590f2d8": [
+    "Suivez le ",
+    { "t": "ExternalLink", "i": 1, "c": "guide d'installation" },
+    " de votre système."
+  ],
+  "f4e5d03f2cefd51f": "Connectez-vous. Choisissez GitHub.com, puis connectez-vous avec un navigateur web.",
+  "35bb69582210306e": "Relancez l'analyse pour prendre en compte la nouvelle connexion.",
+  "eadfc57f78c59bdf": "Relancer l'analyse",
+  "e5bddd90a6686c50": [
+    "Le jeton enregistré ci-dessus est utilisé à la place de cette connexion ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ". Supprimez-le pour utiliser ",
+    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    "."
+  ],
+  "44fc49ef9a76b056": "Impossible de lancer la connexion à GitHub",
+  "2aeee8581b2cf7cd": "Ce fil n'a pas de terminal de projet que vous pouvez utiliser.",
+  "da40bbee1190709b": "Se connecter à GitHub CLI"
 }
