@@ -14,6 +14,7 @@ async function fixture(output, options = {}) {
     signals: [],
     mkdir: [],
     opened: [],
+    read: [],
     written: [],
     chmod: [],
     timers: [],
@@ -76,6 +77,13 @@ async function fixture(output, options = {}) {
         throw Object.assign(new Error("missing skill directory"), { code: "ENOENT" });
       return stat(path);
     },
+    readFile: async (path) => {
+      calls.read.push(path);
+      if (options.configReadError === path)
+        throw Object.assign(new Error("private config diagnostic"), { code: "EACCES" });
+      if (options.hostConfigs?.[path] !== undefined) return options.hostConfigs[path];
+      throw Object.assign(new Error("missing host config"), { code: "ENOENT" });
+    },
     open: async (path, flags) => {
       calls.opened.push([path, flags]);
       return {
@@ -83,7 +91,7 @@ async function fixture(output, options = {}) {
         readFile: async () =>
           Buffer.from(
             path.includes("/.config/aegis/")
-              ? "synthetic cluster config"
+              ? JSON.stringify({ beacon: { enabled: true }, data: { directory: "private" } })
               : JSON.stringify(
                   path.startsWith("/synthetic/session-") && options.refreshed
                     ? options.refreshed
@@ -255,6 +263,85 @@ NodeTest.test("uses configured global roots while keeping the runtime home priva
   NodeAssert.strict.equal(f.calls.spawn[0][2].env.HOME, "/synthetic/session-1/home");
   await runtime.stop();
 });
+
+NodeTest.test("imports only global MCP servers with Aegis and XDG precedence", async () => {
+  const legacy = { command: "legacy-tool", disabled: true };
+  const current = { command: "aegis-tool", args: ["--stdio"], env: ["TOKEN=synthetic"] };
+  for (const [settings, active] of [
+    [{}, "/synthetic/host-home/.aegis.json"],
+    [{ XDG_CONFIG_HOME: "/synthetic/xdg" }, "/synthetic/xdg/aegis/.aegis.json"],
+    [{ HOME: "/synthetic/user" }, "/synthetic/user/.config/aegis/.aegis.json"],
+  ]) {
+    const host = settings.HOME ?? "/synthetic/host-home";
+    const f = await fixture(listening, {
+      env: settings,
+      hostConfigs: {
+        [`${host}/.beacon-code.json`]: JSON.stringify({
+          mcpServers: { shared: legacy, legacy },
+        }),
+        [`${host}/.config/aegis/.aegis.json`]: JSON.stringify({
+          mcpServers: { fallback: legacy },
+        }),
+        [active]: JSON.stringify({
+          mcpServers: { Shared: current },
+          providers: { anthropic: { apiKey: "synthetic-do-not-import" } },
+          beacon: { enabled: false },
+          data: { directory: "host-data-do-not-import" },
+        }),
+      },
+    });
+    const runtime = await f.launchProjectRuntime(config, "/synthetic/project", signal());
+    try {
+      const [, contents, opts] = f.calls.written.find(([path]) =>
+        path.endsWith("/.config/aegis/.aegis.json"),
+      );
+      const imported = JSON.parse(contents.toString());
+      NodeAssert.strict.deepEqual(imported, {
+        beacon: { enabled: true },
+        data: { directory: "private" },
+        mcpServers: { shared: current, legacy },
+      });
+      NodeAssert.strict.deepEqual(opts, { flag: "wx", mode: 0o600 });
+      NodeAssert.strict.equal(f.calls.spawn[0][2].env.HOME, "/synthetic/session-1/home");
+      NodeAssert.strict.equal(f.calls.read.includes("/synthetic/project/.aegis.json"), false);
+    } finally {
+      await runtime.stop();
+    }
+  }
+});
+
+NodeTest.test(
+  "imports legacy-only MCP configuration and rejects unreadable or malformed config",
+  async () => {
+    const path = "/synthetic/host-home/.beacon-code.json";
+    const f = await fixture(listening, {
+      hostConfigs: { [path]: JSON.stringify({ mcpServers: { legacy: { command: "tool" } } }) },
+    });
+    const runtime = await f.launchProjectRuntime(config, "/synthetic/project", signal());
+    try {
+      const [, contents] = f.calls.written.find(([file]) => file.endsWith("/aegis/.aegis.json"));
+      NodeAssert.strict.deepEqual(JSON.parse(contents.toString()).mcpServers, {
+        legacy: { command: "tool" },
+      });
+    } finally {
+      await runtime.stop();
+    }
+    for (const options of [
+      { configReadError: path },
+      ...["not-json", "[]", '{"mcpServers":[]}'].map((contents) => ({
+        hostConfigs: { [path]: contents },
+      })),
+    ]) {
+      const invalid = await fixture(listening, options);
+      await NodeAssert.strict.rejects(
+        invalid.launchProjectRuntime(config, "/synthetic/project", signal()),
+        { ...sanitized, reason: "managed-home" },
+      );
+      NodeAssert.strict.equal(invalid.calls.spawn.length, 0);
+      NodeAssert.strict.equal(invalid.calls.removed.at(-1)[0], "/synthetic/session-1");
+    }
+  },
+);
 
 NodeTest.test("skips absent default skill roots and rejects invalid explicit roots", async () => {
   const f = await fixture(listening, {
