@@ -343,6 +343,155 @@ NodeTest.test(
   },
 );
 
+NodeTest.test(
+  "configured MCP inventory is passive and exposes only names, transport and enabled",
+  async () => {
+    const secretFields = {
+      command: "synthetic-secret-command",
+      args: ["synthetic-secret-argument"],
+      env: { TOKEN: "synthetic-secret-env" },
+      cwd: "/synthetic-secret-cwd",
+      token: "synthetic-secret-token",
+      url: "https://synthetic-secret-url.invalid/?token=secret",
+      headers: { Authorization: "synthetic-secret-header" },
+    };
+    const f = await fixture([], {
+      hostConfigs: {
+        "/synthetic/host-home/.beacon-code.json": JSON.stringify({
+          mcpServers: {
+            Shared: { command: "legacy" },
+            Legacy: { command: "tool", disabled: true },
+          },
+        }),
+        "/synthetic/host-home/.aegis.json": JSON.stringify({
+          mcpServers: {
+            Shared: { ...secretFields, type: "stdio" },
+            Events: { ...secretFields, transport: "sse", disabled: true },
+            Remote: { ...secretFields, type: "http", enabled: false },
+            Inferred: { url: secretFields.url },
+            Local: { command: secretFields.command },
+            Future: { ...secretFields, type: "future" },
+            Empty: {},
+          },
+        }),
+      },
+    });
+    const inventory = await f.readConfiguredMcpInventory();
+    NodeAssert.strict.deepEqual(inventory, {
+      mcpServers: [
+        { name: "shared", transport: "stdio", enabled: true },
+        { name: "legacy", transport: "stdio", enabled: false },
+        { name: "events", transport: "sse", enabled: false },
+        { name: "remote", transport: "http", enabled: false },
+        { name: "inferred", transport: "http", enabled: true },
+        { name: "local", transport: "stdio", enabled: true },
+        { name: "future", transport: "unknown", enabled: true },
+        { name: "empty", transport: "unknown", enabled: true },
+      ],
+    });
+    NodeAssert.strict.doesNotMatch(
+      JSON.stringify(inventory),
+      /synthetic-secret|command|args|env|url|headers|cwd|token/,
+    );
+    const bounded = await fixture([], {
+      hostConfigs: {
+        "/synthetic/host-home/.aegis.json": JSON.stringify({
+          mcpServers: Object.fromEntries(
+            Array.from({ length: 128 }, (_, index) => [
+              index === 0 ? "n".repeat(512) : `server-${index}`,
+              {},
+            ]),
+          ),
+        }),
+      },
+    });
+    const boundedInventory = await bounded.readConfiguredMcpInventory();
+    NodeAssert.strict.equal(boundedInventory.mcpServers.length, 128);
+    NodeAssert.strict.equal(boundedInventory.mcpServers[0].name.length, 512);
+    NodeAssert.strict.deepEqual(bounded.calls.spawn, []);
+    NodeAssert.strict.deepEqual(f.calls.spawn, []);
+    NodeAssert.strict.deepEqual(f.calls.opened, []);
+    NodeAssert.strict.deepEqual(f.calls.written, []);
+    NodeAssert.strict.deepEqual(f.calls.mkdir, []);
+  },
+);
+
+NodeTest.test(
+  "configured MCP inventory shares host home resolution and config precedence",
+  async () => {
+    for (const [env, path] of [
+      [
+        { HOME: "/synthetic/user", USERPROFILE: "/synthetic/ignored" },
+        "/synthetic/user/.aegis.json",
+      ],
+      [{ USERPROFILE: "/synthetic/windows" }, "/synthetic/windows/.config/aegis/.aegis.json"],
+      [{ XDG_CONFIG_HOME: "/synthetic/xdg" }, "/synthetic/xdg/aegis/.aegis.json"],
+    ]) {
+      const f = await fixture([], {
+        env,
+        hostConfigs: {
+          "/synthetic/host-home/.config/aegis/.aegis.json": JSON.stringify({
+            mcpServers: { ignored: {} },
+          }),
+          [path]: JSON.stringify({ MCPServers: { Chosen: { type: "sse" } } }),
+        },
+      });
+      NodeAssert.strict.deepEqual(await f.readConfiguredMcpInventory(), {
+        mcpServers: [{ name: "chosen", transport: "sse", enabled: true }],
+      });
+      NodeAssert.strict.deepEqual(f.calls.spawn, []);
+    }
+  },
+);
+
+NodeTest.test(
+  "configured MCP inventory returns an empty list or a generic warning without spawning",
+  async () => {
+    const absent = await fixture([]);
+    NodeAssert.strict.deepEqual(await absent.readConfiguredMcpInventory(), { mcpServers: [] });
+    NodeAssert.strict.deepEqual(absent.calls.spawn, []);
+    const path = "/synthetic/host-home/.aegis.json";
+    for (const options of [
+      { configReadError: path },
+      ...[
+        "private-invalid-json",
+        "[]",
+        '{"mcpServers":[]}',
+        '{"mcpServers":{"invalid":null}}',
+        '{"mcpServers":{"":{}}}',
+        JSON.stringify({
+          mcpServers: Object.fromEntries(
+            Array.from({ length: 129 }, (_, i) => [`server-${i}`, {}]),
+          ),
+        }),
+        ...[
+          "n".repeat(513),
+          "control\u0001name",
+          "sk-synthetic-secret",
+          "ghp_synthetic-secret",
+          "github_pat_synthetic-secret",
+          "Bearer synthetic-secret",
+          "token=synthetic-secret",
+          "password:synthetic-secret",
+          "https://user:password@example.invalid",
+          "eyJsynthetic.payload.signature",
+        ].map((name) => JSON.stringify({ mcpServers: { [name]: {} } })),
+      ].map((contents) => ({
+        hostConfigs: { [path]: contents },
+      })),
+    ]) {
+      const f = await fixture([], options);
+      NodeAssert.strict.deepEqual(await f.readConfiguredMcpInventory(), {
+        mcpServers: [],
+        mcpServersWarning:
+          "Configured MCP servers could not be read. Check the host MCP configuration.",
+      });
+      NodeAssert.strict.deepEqual(f.calls.spawn, []);
+      NodeAssert.strict.deepEqual(f.calls.written, []);
+    }
+  },
+);
+
 NodeTest.test("skips absent default skill roots and rejects invalid explicit roots", async () => {
   const f = await fixture(listening, {
     missingSkillRoot: "/synthetic/host-home/.config/aegis/skills",

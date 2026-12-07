@@ -110,6 +110,60 @@ async function readHostMcpServers(home: string, configHome: string) {
   return { ...legacy, ...aegis };
 }
 
+function hostConfigPaths() {
+  const home = process.env.HOME || process.env.USERPROFILE || NodeOS.homedir();
+  return { home, configHome: process.env.XDG_CONFIG_HOME || NodePath.join(home, ".config") };
+}
+
+export async function readConfiguredMcpInventory() {
+  try {
+    const { home, configHome } = hostConfigPaths();
+    const servers = await readHostMcpServers(home, configHome);
+    const entries = Object.entries(servers);
+    if (entries.length > 128) throw new AegisTransportError("protocol");
+    const mcpServers = entries.map(([name, server]) => {
+      if (
+        !name.trim() ||
+        name.length > 512 ||
+        /[\x00-\x1f\x7f]/u.test(name) ||
+        /(?:sk-|gh[pousr]_|github_pat_|bearer\s|(?:token|secret|password|api[_-]?key)\s*[=:]|:\/\/|eyj[a-z0-9_-]+\.)/iu.test(
+          name,
+        ) ||
+        !server ||
+        typeof server !== "object" ||
+        Array.isArray(server)
+      )
+        throw new AegisTransportError("protocol");
+      const fields = server as Record<string, unknown>;
+      const configuredTransport = fields.transport ?? fields.type;
+      const transport: "stdio" | "sse" | "http" | "unknown" =
+        configuredTransport === "stdio" ||
+        configuredTransport === "sse" ||
+        configuredTransport === "http"
+          ? configuredTransport
+          : configuredTransport !== undefined
+            ? "unknown"
+            : typeof fields.command === "string"
+              ? "stdio"
+              : typeof fields.url === "string"
+                ? "http"
+                : "unknown";
+      return {
+        name: name.trim(),
+        transport,
+        enabled: fields.disabled !== true && fields.enabled !== false,
+      };
+    });
+    return { mcpServers };
+  } catch {
+    return {
+      mcpServers: [],
+      mcpServersWarning:
+        "Configured MCP servers could not be read. Check the host MCP configuration.",
+    };
+  }
+}
+
 async function copyManagedHome(source: string, home: string, mcpServers: Record<string, unknown>) {
   const check = (stat: NodeFS.Stats, directory: boolean) => {
     if (
@@ -259,8 +313,7 @@ export async function launchProjectRuntime(
     await Promise.all(
       [home, cache, state, runtime].map((path) => NodeFSP.mkdir(path, { mode: 0o700 })),
     );
-    const hostHome = process.env.HOME || process.env.USERPROFILE || NodeOS.homedir();
-    const hostConfig = process.env.XDG_CONFIG_HOME || NodePath.join(hostHome, ".config");
+    const { home: hostHome, configHome: hostConfig } = hostConfigPaths();
     const mcpServers = await readHostMcpServers(hostHome, hostConfig);
     await copyManagedHome(config.runtimeHome, home, mcpServers);
     await NodeFSP.mkdir(NodePath.join(home, ".local", "share"), { recursive: true, mode: 0o700 });

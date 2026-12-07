@@ -19,6 +19,7 @@ import {
 } from "./adapter.ts";
 import { decode, Health, makeAegisProtocol, negotiateCapabilities } from "./protocol.ts";
 import { readSkills } from "./skills.ts";
+import { readConfiguredMcpInventory } from "./runtime.ts";
 
 const decodeSyncBeaconSettings = Schema.decodeSync(BeaconSettings);
 
@@ -61,10 +62,14 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
     });
     let current = baseline();
     const generation = yield* makeBeaconTextGeneration(input);
-    const refresh = Effect.gen(function* () {
+    const refresh = Effect.fn("BeaconDriver.refresh")(function* () {
+      const inventory = input.config.runtimeHome
+        ? yield* Effect.promise(() => readConfiguredMcpInventory())
+        : {};
       const supportsTextGeneration = yield* generation.available;
       if (!input.enabled) {
-        current = baseline();
+        current = { ...baseline(), ...inventory };
+        yield* PubSub.publish(changes, current);
         return current;
       }
       const result = yield* Effect.tryPromise({
@@ -124,6 +129,7 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
               message:
                 "Beacon runtime could not be verified. Check the managed endpoint, authentication and cluster model catalog.",
             };
+      current = { ...current, ...inventory };
       if (current.status === "ready") {
         const skills = yield* Effect.tryPromise({
           try: (signal) =>
@@ -165,7 +171,7 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
           }),
       ),
     );
-    yield* refresh;
+    yield* refresh();
     return {
       instanceId: input.instanceId,
       driverKind: BEACON_PROVIDER,
@@ -199,7 +205,7 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
       textGeneration: generation.textGeneration,
       snapshot: {
         getSnapshot: Effect.sync(() => current),
-        refresh,
+        refresh: refresh(),
         isAwaitingFirstCheck: Effect.succeed(false),
         streamChanges: Stream.fromPubSub(changes),
         applyUsageLimits: () => Effect.void,

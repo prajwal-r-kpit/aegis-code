@@ -104,6 +104,7 @@ import { ProviderInstanceCard } from "./ProviderInstanceCard";
 import { useSecretSources } from "./SecretSourceInput";
 import { TextGeneratorsSettings } from "./TextGeneratorsSettings";
 import { BeaconSettings } from "./BeaconSettings";
+import { ProviderMcpServersSettings } from "./ProviderMcpServersSettings";
 import { UsageProviderSettings } from "./UsageProviderSettings";
 import { ProviderSetupSection, readAntigravityAuthMethod } from "./ProviderSetupSection";
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
@@ -1147,6 +1148,8 @@ export function EnvironmentProviderSettings({
       </SettingsSection>
 
       <BeaconSettings key={environmentId} environmentId={environmentId} readOnly={readOnly} />
+
+      <ProviderMcpServersSettings providers={serverProviders} />
 
       <UsageProviderSettings
         key={environmentId}

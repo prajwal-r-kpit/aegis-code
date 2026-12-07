@@ -12990,5 +12990,11 @@
   "92e129bf413a1220": "återkallad",
   "7bc79b9a864dfad7": "Återställer ditt Beacon-konto och aktiverar modeller...",
   "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models"
+  "70b883f557ecedac": "Activate Beacon models",
+  "724baefb1716842b": "MCP servers",
+  "d80a2da81908e9f9": "Unknown transport",
+  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
+  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
+  "b23637a6f3b224c3": "No MCP servers configured.",
+  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration"
 }

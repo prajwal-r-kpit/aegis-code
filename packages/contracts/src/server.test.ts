@@ -16,6 +16,7 @@ import { ServerSettings } from "./settings.ts";
 
 const decodeServerProvider = Schema.decodeUnknownSync(ServerProvider);
 const decodeServerProviders = Schema.decodeUnknownSync(ServerProviders);
+const encodeServerProvider = Schema.encodeSync(ServerProvider);
 
 const baseProviderSnapshot = {
   instanceId: "codex",
@@ -30,6 +31,49 @@ const baseProviderSnapshot = {
 };
 
 describe("ServerProvider", () => {
+  it("preserves optional configured MCP inventory through the wire codec", () => {
+    const inventory = {
+      mcpServers: [
+        { name: "local", transport: "stdio", enabled: true },
+        { name: "events", transport: "sse", enabled: false },
+        { name: "remote", transport: "http", enabled: true },
+        { name: "other", transport: "unknown", enabled: true },
+      ],
+      mcpServersWarning: "Some configured servers could not be read.",
+    };
+    const decoded = decodeServerProvider({ ...baseProviderSnapshot, ...inventory });
+    const wire = encodeServerProvider(decoded);
+    expect(wire).toMatchObject(inventory);
+    expect(decodeServerProvider(wire)).toEqual(decoded);
+    expect(decodeServerProvider(baseProviderSnapshot)).not.toHaveProperty("mcpServers");
+    expect(decodeServerProvider(baseProviderSnapshot)).not.toHaveProperty("mcpServersWarning");
+    for (const server of [
+      { name: "bad", transport: "websocket", enabled: true },
+      { name: "bad", transport: "stdio", enabled: "true" },
+      { name: "n".repeat(513), transport: "stdio", enabled: true },
+    ]) {
+      expect(() =>
+        decodeServerProvider({ ...baseProviderSnapshot, mcpServers: [server] }),
+      ).toThrow();
+    }
+    const server = { name: "n".repeat(512), transport: "stdio", enabled: true };
+    expect(
+      decodeServerProvider({
+        ...baseProviderSnapshot,
+        mcpServers: Array.from({ length: 128 }, () => ({ ...server })),
+      }).mcpServers,
+    ).toHaveLength(128);
+    expect(() =>
+      decodeServerProvider({
+        ...baseProviderSnapshot,
+        mcpServers: Array.from({ length: 129 }, () => ({ ...server })),
+      }),
+    ).toThrow();
+    expect(() =>
+      decodeServerProvider({ ...baseProviderSnapshot, mcpServersWarning: "w".repeat(513) }),
+    ).toThrow();
+  });
+
   it("preserves installed-version presence through the provider wire codec", () => {
     const encode = Schema.encodeSync(ServerProvider);
     for (const installation of [{}, { installedVersion: null }, { installedVersion: "1.2.3" }]) {
@@ -45,6 +89,24 @@ describe("ServerProvider", () => {
 });
 
 describe("provider status deltas", () => {
+  it("preserves configured MCP inventory updates and removals without catalog changes", () => {
+    const previous = [decodeServerProvider(baseProviderSnapshot)];
+    const configured = decodeServerProvider({
+      ...baseProviderSnapshot,
+      mcpServers: [{ name: "local", transport: "stdio", enabled: true }],
+      mcpServersWarning: "Configuration could not be fully read.",
+    });
+    const codec = Schema.toCodecJson(ServerConfigProviderStatusDeltasPayload);
+    for (const next of [configured, { ...configured, mcpServers: [] }, previous[0]!]) {
+      const deltas = serverProviderDeltas(previous, [next]);
+      const wire = Schema.encodeSync(codec)({ providers: deltas });
+      const received = Schema.decodeSync(codec)(wire).providers;
+      expect(deltas[0]).not.toHaveProperty("models");
+      expect(applyServerProviderDeltas(previous, received)).toEqual([next]);
+      previous[0] = next;
+    }
+  });
+
   it("send a provider's lists only when they change and rebuild the full list", () => {
     const codex = decodeServerProvider({
       ...baseProviderSnapshot,
