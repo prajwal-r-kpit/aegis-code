@@ -12998,6 +12998,70 @@
   "7bc79b9a864dfad7": "正在恢复您的 Beacon 账户并激活模型...",
   "4986b2be74417cfb": "Beacon setup progress",
   "70b883f557ecedac": "Activate Beacon models",
+  "d0b86d60e395c469": "设置 GitHub CLI",
+  "374016a37d3d8212": "在服务器主机的终端中运行以下命令。",
+  "b80bc27905c8c218": [
+    "安装 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " 或将其更新到",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " 或更高版本。"
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian 和 Ubuntu 自带的 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " 版本较旧，因此这些命令会添加 GitHub 的软件包仓库。在其他发行版上，请按照",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "Linux 安装指南"
+    },
+    "操作。"
+  ],
+  "8a8b20bbd590f2d8": [
+    "请按照适用于你系统的",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "安装指南"
+    },
+    "操作。"
+  ],
+  "f4e5d03f2cefd51f": "登录。选择 GitHub.com，然后使用网页浏览器登录。",
+  "35bb69582210306e": "重新扫描以识别新的登录。",
+  "eadfc57f78c59bdf": "重新扫描",
+  "e5bddd90a6686c50": [
+    "将使用上方保存的令牌，而不是此 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 登录。如需使用 ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "，请移除该令牌。"
+  ],
+  "44fc49ef9a76b056": "无法开始 GitHub 登录",
+  "2aeee8581b2cf7cd": "此线程没有可用的项目终端。",
+  "da40bbee1190709b": "登录 GitHub CLI",
   "724baefb1716842b": "MCP servers",
   "d80a2da81908e9f9": "Unknown transport",
   "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",

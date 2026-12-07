@@ -126,11 +126,15 @@ function reasonFor(
   }
 }
 
+// GitHub answers "not found" for repositories the credential cannot see, so name that cause too.
+const NOT_FOUND_DETAIL =
+  "GitHub could not find the requested issue, or the GitHub credential in use cannot see its repository. Check the token or account in Settings → Source control & issues.";
+
 const FAILURE_DETAIL: Record<IssueTrackerError["reason"], string> = {
   "missing-tool": "GitHub CLI is not installed.",
   unauthenticated: "GitHub authentication is unavailable. Sign in and retry.",
   "rate-limited": "GitHub API rate limit exceeded.",
-  "not-found": "GitHub could not find the requested issue.",
+  "not-found": NOT_FOUND_DETAIL,
   failed: "The GitHub issue request failed.",
 };
 
@@ -160,8 +164,7 @@ export const make = Effect.gen(function* () {
   const invalid = (operation: string, detail: string, reason: "failed" | "not-found" = "failed") =>
     new IssueTrackerError({ tracker: KIND, operation, reason, detail });
 
-  const notFound = (operation: string) =>
-    invalid(operation, "GitHub could not find the requested issue.", "not-found");
+  const notFound = (operation: string) => invalid(operation, NOT_FOUND_DETAIL, "not-found");
 
   const repository = Effect.fn("GitHubIssueTracker.repository")(function* (
     scope: string,

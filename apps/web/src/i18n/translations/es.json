@@ -12979,6 +12979,70 @@
   "7bc79b9a864dfad7": "Restaurando tu cuenta de Beacon y activando modelos...",
   "4986b2be74417cfb": "Beacon setup progress",
   "70b883f557ecedac": "Activate Beacon models",
+  "d0b86d60e395c469": "Configurar GitHub CLI",
+  "374016a37d3d8212": "Ejecuta estos comandos en una terminal del host del servidor.",
+  "b80bc27905c8c218": [
+    "Instala o actualiza ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " a la versión",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " o posterior."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian y Ubuntu incluyen un ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " más antiguo, así que estos comandos añaden el repositorio de paquetes de GitHub. En otras distribuciones, sigue la",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "guía de instalación para Linux"
+    },
+    "."
+  ],
+  "8a8b20bbd590f2d8": [
+    "Sigue la ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "guía de instalación"
+    },
+    " para tu sistema."
+  ],
+  "f4e5d03f2cefd51f": "Inicia sesión. Elige GitHub.com y luego inicia sesión con un navegador web.",
+  "35bb69582210306e": "Vuelve a escanear para detectar el nuevo inicio de sesión.",
+  "eadfc57f78c59bdf": "Volver a escanear",
+  "e5bddd90a6686c50": [
+    "Se usa el token guardado arriba en lugar de este inicio de sesión de ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Quítalo para usar ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "."
+  ],
+  "44fc49ef9a76b056": "No se pudo iniciar el inicio de sesión de GitHub",
+  "2aeee8581b2cf7cd": "Este hilo no tiene una terminal de proyecto que puedas usar.",
+  "da40bbee1190709b": "Iniciar sesión en GitHub CLI",
   "724baefb1716842b": "MCP servers",
   "d80a2da81908e9f9": "Unknown transport",
   "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",

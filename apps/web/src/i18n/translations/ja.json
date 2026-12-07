@@ -12920,6 +12920,69 @@
   "7bc79b9a864dfad7": "Beacon アカウントを復元し、モデルを有効にしています...",
   "4986b2be74417cfb": "Beacon setup progress",
   "70b883f557ecedac": "Activate Beacon models",
+  "d0b86d60e395c469": "GitHub CLI をセットアップ",
+  "374016a37d3d8212": "サーバーホストのターミナルで次のコマンドを実行してください。",
+  "b80bc27905c8c218": [
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " をインストールするか、",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " 以降に更新してください。"
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian と Ubuntu には古い ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " が含まれているため、これらのコマンドで GitHub のパッケージリポジトリを追加します。その他のディストリビューションでは、",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "Linux インストールガイド"
+    },
+    "に従ってください。"
+  ],
+  "8a8b20bbd590f2d8": [
+    "お使いのシステム向けの",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "インストールガイド"
+    },
+    "に従ってください。"
+  ],
+  "f4e5d03f2cefd51f": "サインインします。GitHub.com を選び、Web ブラウザでログインしてください。",
+  "35bb69582210306e": "再スキャンして新しいサインインを反映します。",
+  "eadfc57f78c59bdf": "再スキャン",
+  "e5bddd90a6686c50": [
+    "この ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ログインの代わりに、上で保存したトークンが使われます。",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " を使うにはトークンを削除してください。"
+  ],
+  "44fc49ef9a76b056": "GitHub のサインインを開始できませんでした",
+  "2aeee8581b2cf7cd": "このスレッドには使用できるプロジェクトのターミナルがありません。",
+  "da40bbee1190709b": "GitHub CLI にサインイン",
   "724baefb1716842b": "MCP servers",
   "d80a2da81908e9f9": "Unknown transport",
   "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",

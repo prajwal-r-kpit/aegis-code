@@ -25,7 +25,6 @@ import {
 
 import { cn } from "~/lib/utils";
 import { Button, buttonVariants } from "~/components/ui/button";
-import { useComposerDraftStore } from "~/composerDraftStore";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import {
   buildVisibleToastLayout,
@@ -34,7 +33,7 @@ import {
   shouldRenderThreadScopedToast,
 } from "./toast.logic";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "./tooltip";
-import { useThreadRouteTarget } from "~/hooks/useThreadRouteTarget";
+import { useActiveThreadRefFromRoute } from "~/hooks/useActiveThreadRefFromRoute";
 
 export type ThreadToastData = {
   threadRef?: ScopedThreadRef | null;
@@ -464,24 +463,6 @@ type ToastPosition =
 
 interface ToastProviderProps extends Toast.Provider.Props {
   position?: ToastPosition;
-}
-
-function useActiveThreadRefFromRoute(): ScopedThreadRef | null {
-  const routeTarget = useThreadRouteTarget();
-  const activeDraftSession = useComposerDraftStore((store) =>
-    routeTarget?.kind === "draft" ? store.getDraftSession(routeTarget.draftId) : null,
-  );
-
-  if (routeTarget?.kind === "server") {
-    return routeTarget.threadRef;
-  }
-  if (routeTarget?.kind === "draft" && activeDraftSession) {
-    return {
-      environmentId: activeDraftSession.environmentId,
-      threadId: activeDraftSession.threadId,
-    };
-  }
-  return null;
 }
 
 function ThreadToastVisibleAutoDismiss({

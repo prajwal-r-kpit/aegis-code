@@ -1,7 +1,23 @@
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
-import { memo } from "react";
+import { msg, T, useGT } from "gt-react";
+import { memo, useState } from "react";
+import { useLiveRefresh } from "../../hooks/useLiveRefresh";
+import { useEnvironmentQuery } from "../../state/query";
+import { sourceControlEnvironment } from "../../state/sourceControl";
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
+import {
+  isAtomCommandInterrupted,
+  squashAtomCommandFailure,
+} from "@t3tools/client-runtime/state/runtime";
+import { m } from "~/i18n/messages";
+import { sourceControlIcon } from "~/sourceControlPresentation";
+import { useActiveThreadRefFromRoute } from "../../hooks/useActiveThreadRefFromRoute";
+import { focusTerminal } from "../../lib/terminalFocus";
+import { useTerminalUiStateStore } from "../../terminalUiStateStore";
+import { useThreadTerminalActions } from "../terminal/useThreadTerminalActions";
+import { toastManager } from "../ui/toast";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useAtomValue } from "@effect/atom-react";
@@ -225,6 +241,81 @@ function SidebarUtilityItem({
   );
 }
 
+const GitHubIcon = sourceControlIcon(sourceControlClients.get("github"));
+
+function terminalFailureToast(error: unknown) {
+  toastManager.add({
+    type: "error",
+    title: m(msg("Could not start GitHub sign-in")),
+    description: thrownErrorMessage(error, m) ?? m(msg("An unexpected error occurred.")),
+  });
+}
+
+/** Opens a terminal on the active thread's server and starts `gh auth login` there. */
+function SidebarGitHubSignInItem({ onStart }: { onStart: () => void }) {
+  const gt = useGT();
+  const threadRef = useActiveThreadRefFromRoute();
+  const terminalActions = useThreadTerminalActions(threadRef);
+  const newTerminal = useTerminalUiStateStore((state) => state.newTerminal);
+  // The same shared query Settings reads; it runs once per environment, never on a timer.
+  const discovery = useEnvironmentQuery(
+    threadRef === null
+      ? null
+      : sourceControlEnvironment.discovery({ environmentId: threadRef.environmentId, input: {} }),
+  );
+  const [signInStarted, setSignInStarted] = useState(false);
+  const github = discovery.data?.sourceControlProviders.find((item) => item.kind === "github");
+  const needsSignIn =
+    github !== undefined && github.status === "available" && github.auth.status !== "authenticated";
+  // `gh auth login` finishes in a browser, so check again when the user comes back.
+  useLiveRefresh(
+    () => {
+      if (!discovery.isPending) discovery.refresh();
+    },
+    {
+      enabled: signInStarted && needsSignIn,
+      key: `sidebar-github-sign-in:${threadRef?.environmentId ?? ""}`,
+      intervalMs: null,
+    },
+  );
+  // Terminals belong to a thread, so this needs one open.
+  if (threadRef === null || !needsSignIn) return null;
+
+  const signIn = async () => {
+    setSignInStarted(true);
+    const launched = terminalActions.launchTerminal({
+      place: (terminalId) => newTerminal(threadRef, terminalId),
+    });
+    if (!launched) {
+      toastManager.add({
+        type: "error",
+        title: m(msg("Could not start GitHub sign-in")),
+        description: m(msg("This thread has no project terminal you can use.")),
+      });
+      return;
+    }
+    onStart();
+    focusTerminal(threadRef, launched.terminalId);
+    const opened = await launched.result;
+    if (opened._tag === "Failure") {
+      if (!isAtomCommandInterrupted(opened)) terminalFailureToast(squashAtomCommandFailure(opened));
+      return;
+    }
+    const written = await terminalActions.writeToTerminal(launched.terminalId, "gh auth login\r");
+    if (written?._tag === "Failure" && !isAtomCommandInterrupted(written)) {
+      terminalFailureToast(squashAtomCommandFailure(written));
+    }
+  };
+
+  return (
+    <SidebarUtilityItem
+      icon={<GitHubIcon />}
+      label={gt("Sign in to GitHub CLI")}
+      onClick={() => void signIn()}
+    />
+  );
+}
+
 const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
@@ -305,6 +396,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt("Usage")}
             onClick={handleUsageClick}
           />
+          <SidebarGitHubSignInItem onStart={closeMobileSidebar} />
         </>
       )}
       <SidebarThreadUndoNotice />

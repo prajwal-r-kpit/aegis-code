@@ -12984,6 +12984,70 @@
   "7bc79b9a864dfad7": "Beacon-Konto wird wiederhergestellt und Modelle werden aktiviert...",
   "4986b2be74417cfb": "Beacon setup progress",
   "70b883f557ecedac": "Activate Beacon models",
+  "d0b86d60e395c469": "GitHub CLI einrichten",
+  "374016a37d3d8212": "Führe diese Befehle in einem Terminal auf dem Server-Host aus.",
+  "b80bc27905c8c218": [
+    "Installiere oder aktualisiere ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " auf",
+    " ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " oder neuer."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian und Ubuntu liefern ein älteres ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " aus, daher fügen diese Befehle das Paket-Repository von GitHub hinzu. Folge auf anderen Distributionen der",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "Linux-Installationsanleitung"
+    },
+    "."
+  ],
+  "8a8b20bbd590f2d8": [
+    "Folge der ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "Installationsanleitung"
+    },
+    " für dein System."
+  ],
+  "f4e5d03f2cefd51f": "Melde dich an. Wähle GitHub.com und melde dich dann mit einem Webbrowser an.",
+  "35bb69582210306e": "Scanne erneut, um die neue Anmeldung zu übernehmen.",
+  "eadfc57f78c59bdf": "Erneut scannen",
+  "e5bddd90a6686c50": [
+    "Das oben gespeicherte Token wird statt dieser ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "-Anmeldung verwendet. Entferne es, um ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " zu verwenden."
+  ],
+  "44fc49ef9a76b056": "GitHub-Anmeldung konnte nicht gestartet werden",
+  "2aeee8581b2cf7cd": "Dieser Thread hat kein Projektterminal, das du verwenden kannst.",
+  "da40bbee1190709b": "Bei GitHub CLI anmelden",
   "724baefb1716842b": "MCP servers",
   "d80a2da81908e9f9": "Unknown transport",
   "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
