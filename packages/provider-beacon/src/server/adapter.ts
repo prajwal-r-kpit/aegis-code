@@ -565,12 +565,20 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             JSON.stringify([instanceId, input.providerSessionId, native]);
           const publishStatus = Effect.fn("Beacon.publishStatus")(function* (busy: boolean) {
             if (!thread) return;
-            const pendingBackgroundTasks = [...tasks.values()].filter(isPending).map((task) => ({
-              taskId: `beacon-task:${NodeCrypto.createHash("sha256").update(scope(task.id)).digest("hex")}`,
-              kind: "background_task" as const,
-              description: "Beacon background task",
-              awaited: true as const,
-            }));
+            const pendingBackgroundTasks = [...tasks.values()].filter(isPending).map((task) => {
+              const child = task.childSessionID ? children.get(task.childSessionID) : undefined;
+              return {
+                taskId: child
+                  ? task.id
+                  : `beacon-task:${NodeCrypto.createHash("sha256").update(scope(task.id)).digest("hex")}`,
+                kind: child ? ("subagent" as const) : ("background_task" as const),
+                description: child
+                  ? task.description || task.agent || "Beacon background task"
+                  : "Beacon background task",
+                ...(child ? { childThreadId: child.app.id } : {}),
+                awaited: true as const,
+              };
+            });
             const running = busy || pendingBackgroundTasks.length > 0 || Boolean(active);
             thread = {
               ...thread,
@@ -1008,6 +1016,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
             });
             yield* putItem({
               ...base(`task:${task.id}`),
+              nativeItemRef: ref(task.id),
               nodeId: child.nodeId,
               type: "subagent",
               subagentId: child.nodeId,
@@ -1282,7 +1291,10 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 for (const [id, task] of tasks)
                   if (isPending(task) && !present.has(id)) tasks.delete(id);
                 for (const task of snapshot.tasks)
-                  if (task.parentSessionID === status.sessionID) tasks.set(task.id, task);
+                  if (task.parentSessionID === status.sessionID) {
+                    tasks.set(task.id, task);
+                    yield* projectTask(task);
+                  }
                 const parent = yield* operation(
                   async (signal) =>
                     decode(
