@@ -492,6 +492,29 @@ NodeTest.test(
   },
 );
 
+NodeTest.test("catalog startup does not read or import host MCP configuration", async () => {
+  const path = "/synthetic/host-home/.aegis.json";
+  for (const options of [
+    { configReadError: path },
+    { hostConfigs: { [path]: JSON.stringify({ mcpServers: { blocked: { command: "tool" } } }) } },
+  ]) {
+    const f = await fixture(listening, options);
+    const runtime = await f.launchProjectRuntime(
+      { ...config, importMcpServers: false },
+      config.runtimeHome,
+      signal(),
+    );
+    try {
+      NodeAssert.strict.deepEqual(f.calls.read, []);
+      const managed = f.calls.written.find(([file]) => file.endsWith("/aegis/.aegis.json"));
+      NodeAssert.strict.equal(JSON.parse(managed[1].toString()).mcpServers, undefined);
+      NodeAssert.strict.equal(runtime.serverUrl, "http://127.0.0.1:43123/");
+    } finally {
+      await runtime.stop();
+    }
+  }
+});
+
 NodeTest.test("skips absent default skill roots and rejects invalid explicit roots", async () => {
   const f = await fixture(listening, {
     missingSkillRoot: "/synthetic/host-home/.config/aegis/skills",
