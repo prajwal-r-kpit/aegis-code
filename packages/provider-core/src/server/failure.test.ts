@@ -113,6 +113,54 @@ it("does not expose arbitrary cause messages and preserves explicit messages", (
   }
 });
 
+it("shows only validated Beacon startup stages without exposing private details", () => {
+  const messages = {
+    "managed-home": "private runtime or host MCP configuration could not be prepared",
+    spawn: "the Aegis process could not be started; check the executable and project directory",
+    exit: "Aegis exited before reporting readiness; check Beacon setup and MCP configuration",
+    timeout: "Aegis timed out before reporting readiness; check MCP startup and network access",
+    output: "startup output exceeded the safe limit",
+    aborted: "runtime startup was cancelled",
+  } as const;
+  for (const stage of Object.keys(messages) as Array<keyof typeof messages>) {
+    const error = new ProviderAdapter.ProviderAdapterProtocolError({
+      driver: ProviderDriverKind.make("beacon"),
+      reason: "beacon_runtime",
+      startupStage: stage,
+      detail: "synthetic-private-token https://user:password@example.test?token=private",
+    });
+    const expected = `Beacon could not launch the project's isolated Aegis runtime: ${messages[stage]}.`;
+    assert.equal(makeProviderFailure({ cause: Cause.fail(error) }).message, expected);
+    assert.equal(knownProviderFailureMessage(error), expected);
+  }
+  for (const startupStage of [undefined, "private-token", "toString"]) {
+    assert.equal(
+      makeProviderFailure({
+        cause: {
+          _tag: "ProviderAdapterProtocolError",
+          driver: "beacon",
+          reason: "beacon_runtime",
+          startupStage,
+          detail: "synthetic-private-token",
+        },
+      }).message,
+      "Beacon could not launch the project's isolated Aegis runtime.",
+    );
+  }
+  assert.equal(
+    makeProviderFailure({
+      cause: {
+        _tag: "ProviderAdapterProtocolError",
+        driver: "codex",
+        reason: "beacon_runtime",
+        startupStage: "timeout",
+        detail: "synthetic-private-token",
+      },
+    }).message,
+    "Provider turn failed.",
+  );
+});
+
 it("preserves actionable T3 errors wrapped by turn startup", () => {
   for (const error of [
     new ContextHandoffBudgetError(),

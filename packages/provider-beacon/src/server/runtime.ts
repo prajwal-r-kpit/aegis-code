@@ -348,6 +348,17 @@ export async function launchProjectRuntime(
       "GIT_COMMITTER_EMAIL",
       "EMAIL",
       "SSH_AUTH_SOCK",
+      "HTTP_PROXY",
+      "HTTPS_PROXY",
+      "ALL_PROXY",
+      "NO_PROXY",
+      "http_proxy",
+      "https_proxy",
+      "all_proxy",
+      "no_proxy",
+      "SSL_CERT_FILE",
+      "SSL_CERT_DIR",
+      "NODE_EXTRA_CA_CERTS",
     ])
       if (process.env[key] !== undefined) env[key] = process.env[key];
     if (env.GIT_CONFIG_GLOBAL === undefined) {

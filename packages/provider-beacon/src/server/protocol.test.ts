@@ -1728,6 +1728,11 @@ describe("Beacon boundary", () => {
               modelSelection: selection,
               runtimePolicy: policy,
             });
+            if (managed) {
+              expect(_launch.mock.calls[0]?.[0]).toMatchObject({ importMcpServers: false });
+            } else {
+              expect(_launch.mock.calls.length).toBe(0);
+            }
             const placeholder: OrchestrationV2ProviderThread = {
               id: ProviderThreadId.make("native-thread:pending%3Arun%3Atest"),
               driver: runtime.driver,
