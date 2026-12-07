@@ -69,7 +69,48 @@ export class RuntimeStartError extends AegisTransportError {
   }
 }
 
-async function copyManagedHome(source: string, home: string) {
+async function readHostMcpServers(home: string, configHome: string) {
+  const read = async (app: string) => {
+    const candidates = new Set([
+      NodePath.join(home, `.${app}.json`),
+      NodePath.join(configHome, app, `.${app}.json`),
+      NodePath.join(home, ".config", app, `.${app}.json`),
+    ]);
+    for (const path of candidates) {
+      let contents: string;
+      try {
+        contents = await NodeFSP.readFile(path, "utf8");
+      } catch (error) {
+        if (
+          error &&
+          typeof error === "object" &&
+          "code" in error &&
+          (error.code === "ENOENT" || error.code === "EISDIR")
+        )
+          continue;
+        throw error;
+      }
+      const value: unknown = JSON.parse(contents);
+      if (!value || typeof value !== "object" || Array.isArray(value))
+        throw new AegisTransportError("protocol");
+      const servers: unknown = Object.entries(value).find(
+        ([key]) => key.toLowerCase() === "mcpservers",
+      )?.[1];
+      if (servers === undefined || servers === null) return {};
+      if (typeof servers !== "object" || Array.isArray(servers))
+        throw new AegisTransportError("protocol");
+      return Object.fromEntries(
+        Object.entries(servers).map(([name, server]) => [name.toLowerCase(), server]),
+      );
+    }
+    return {};
+  };
+  const legacy = await read("beacon-code");
+  const aegis = await read("aegis");
+  return { ...legacy, ...aegis };
+}
+
+async function copyManagedHome(source: string, home: string, mcpServers: Record<string, unknown>) {
   const check = (stat: NodeFS.Stats, directory: boolean) => {
     if (
       stat.isSymbolicLink() ||
@@ -98,7 +139,14 @@ async function copyManagedHome(source: string, home: string) {
         throw new AegisTransportError("protocol");
       const destination = NodePath.join(home, ...parts.slice(0, -1));
       await NodeFSP.mkdir(destination, { recursive: true, mode: 0o700 });
-      await NodeFSP.writeFile(NodePath.join(home, ...parts), await file.readFile(), {
+      let contents = await file.readFile();
+      if (parts === MANAGED_FILES[0] && Object.keys(mcpServers).length > 0) {
+        const managed: unknown = JSON.parse(contents.toString("utf8"));
+        if (!managed || typeof managed !== "object" || Array.isArray(managed))
+          throw new AegisTransportError("protocol");
+        contents = Buffer.from(JSON.stringify({ ...managed, mcpServers }));
+      }
+      await NodeFSP.writeFile(NodePath.join(home, ...parts), contents, {
         flag: "wx",
         mode: 0o600,
       });
@@ -211,7 +259,10 @@ export async function launchProjectRuntime(
     await Promise.all(
       [home, cache, state, runtime].map((path) => NodeFSP.mkdir(path, { mode: 0o700 })),
     );
-    await copyManagedHome(config.runtimeHome, home);
+    const hostHome = process.env.HOME || process.env.USERPROFILE || NodeOS.homedir();
+    const hostConfig = process.env.XDG_CONFIG_HOME || NodePath.join(hostHome, ".config");
+    const mcpServers = await readHostMcpServers(hostHome, hostConfig);
+    await copyManagedHome(config.runtimeHome, home, mcpServers);
     await NodeFSP.mkdir(NodePath.join(home, ".local", "share"), { recursive: true, mode: 0o700 });
     if (signal.aborted) startReason = "aborted";
     signal.throwIfAborted();
@@ -240,8 +291,6 @@ export async function launchProjectRuntime(
       "SSH_AUTH_SOCK",
     ])
       if (process.env[key] !== undefined) env[key] = process.env[key];
-    const hostHome = process.env.HOME || process.env.USERPROFILE || NodeOS.homedir();
-    const hostConfig = process.env.XDG_CONFIG_HOME || NodePath.join(hostHome, ".config");
     if (env.GIT_CONFIG_GLOBAL === undefined) {
       // Git normally reads the XDG config before ~/.gitconfig; preserve both under the isolated HOME.
       const gitConfig = NodePath.join(home, ".gitconfig");
