@@ -12983,5 +12983,41 @@
   "92e129bf413a1220": "retirada",
   "7bc79b9a864dfad7": "Restaurando sua conta Beacon e ativando modelos...",
   "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models"
+  "70b883f557ecedac": "Activate Beacon models",
+  "d0b86d60e395c469": "Configurar o GitHub CLI",
+  "374016a37d3d8212": "Execute estes comandos em um terminal no host do servidor.",
+  "b80bc27905c8c218": [
+    "Instale ou atualize o ",
+    { "t": "code", "i": 1, "c": "gh" },
+    " para a versão",
+    " ",
+    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    " ou mais recente."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian e Ubuntu incluem um ",
+    { "t": "code", "i": 1, "c": "gh" },
+    " mais antigo, então estes comandos adicionam o repositório de pacotes do GitHub. Em outras distribuições, siga o",
+    " ",
+    { "t": "ExternalLink", "i": 2, "c": "guia de instalação para Linux" },
+    "."
+  ],
+  "8a8b20bbd590f2d8": [
+    "Siga o ",
+    { "t": "ExternalLink", "i": 1, "c": "guia de instalação" },
+    " do seu sistema."
+  ],
+  "f4e5d03f2cefd51f": "Entre. Escolha GitHub.com e depois faça login com um navegador.",
+  "35bb69582210306e": "Verifique novamente para detectar o novo login.",
+  "eadfc57f78c59bdf": "Verificar novamente",
+  "e5bddd90a6686c50": [
+    "O token salvo acima é usado no lugar deste login do ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    ". Remova-o para usar o ",
+    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    "."
+  ],
+  "44fc49ef9a76b056": "Não foi possível iniciar o login no GitHub",
+  "2aeee8581b2cf7cd": "Esta conversa não tem um terminal de projeto que você possa usar.",
+  "da40bbee1190709b": "Entrar no GitHub CLI"
 }

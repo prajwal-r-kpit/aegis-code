@@ -175,7 +175,7 @@ export function parseGitHubAuth(
     return providerAuth({
       status: "unknown",
       detail:
-        "GitHub CLI is too old to report sign-in status. Update `gh` to 2.81.0 or newer (for example `brew upgrade gh`) and rescan.",
+        "GitHub CLI is too old to report sign-in status. Update `gh` to 2.81.0 or newer and rescan.",
     });
   }
 

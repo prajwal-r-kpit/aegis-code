@@ -1,6 +1,6 @@
 import type { EnvironmentId, SourceControlProviderAuth } from "@t3tools/contracts";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { T, useGT, Var } from "gt-react";
 
 import { useEnvironmentSettings } from "../../hooks/useSettings";
@@ -43,16 +43,19 @@ export function SourceControlAccountSettings({
   definition,
   credentials,
   auth,
+  setupGuide,
   onSaved,
 }: {
   readonly environmentId: EnvironmentId;
   readonly definition: SourceControlDefinition;
   readonly credentials: SourceControlHostCredentials;
   readonly auth: SourceControlProviderAuth;
+  /** Shown instead of the one-line sign-in hint when no CLI login is found. */
+  readonly setupGuide?: ReactNode;
   readonly onSaved: () => void;
 }) {
   const gt = useGT();
-  const { hosts } = useEnvironmentSettings(environmentId, (settings) =>
+  const { hosts, tokens } = useEnvironmentSettings(environmentId, (settings) =>
     readHostCredentialSettings(settings, definition.kind),
   );
   const { label } = definition;
@@ -84,6 +87,7 @@ export function SourceControlAccountSettings({
   };
 
   if (groups.length === 0) {
+    if (setupGuide !== undefined) return setupGuide;
     return (
       <p className="text-xs text-muted-foreground">
         <T>
@@ -129,6 +133,9 @@ export function SourceControlAccountSettings({
         const stalePin =
           choice?.account !== undefined && !group.selectable.includes(choice.account);
         const pinned = choice?.account !== undefined && !stalePin ? choice.account : ACTIVE_ACCOUNT;
+        // A token read from a secret provider counts as saved, like a literal one.
+        const token = tokens[group.host];
+        const tokenOverrides = typeof token === "string" ? token.length > 0 : token !== undefined;
         return (
           <div key={group.host} className="grid gap-2">
             <div className="flex items-center justify-between gap-3">
@@ -264,6 +271,14 @@ export function SourceControlAccountSettings({
                 )}
               </p>
             ))}
+            {tokenOverrides && !group.environmentVariable ? (
+              <p className="text-xs text-warning">
+                <T>
+                  The token saved above is used instead of this <Var>{cliName}</Var> login. Remove
+                  it to use <Var>{cliName}</Var>.
+                </T>
+              </p>
+            ) : null}
             {group.environmentVariable ? (
               <p className="text-xs text-warning">
                 <T>

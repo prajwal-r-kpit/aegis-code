@@ -12990,5 +12990,41 @@
   "92e129bf413a1220": "återkallad",
   "7bc79b9a864dfad7": "Återställer ditt Beacon-konto och aktiverar modeller...",
   "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models"
+  "70b883f557ecedac": "Activate Beacon models",
+  "d0b86d60e395c469": "Konfigurera GitHub CLI",
+  "374016a37d3d8212": "Kör de här kommandona i en terminal på servervärden.",
+  "b80bc27905c8c218": [
+    "Installera eller uppdatera ",
+    { "t": "code", "i": 1, "c": "gh" },
+    " till",
+    " ",
+    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    " eller senare."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian och Ubuntu levererar en äldre ",
+    { "t": "code", "i": 1, "c": "gh" },
+    ", så de här kommandona lägger till GitHubs paketförråd. På andra distributioner följer du",
+    " ",
+    { "t": "ExternalLink", "i": 2, "c": "installationsguiden för Linux" },
+    "."
+  ],
+  "8a8b20bbd590f2d8": [
+    "Följ ",
+    { "t": "ExternalLink", "i": 1, "c": "installationsguiden" },
+    " för ditt system."
+  ],
+  "f4e5d03f2cefd51f": "Logga in. Välj GitHub.com och logga sedan in med en webbläsare.",
+  "35bb69582210306e": "Skanna igen för att hämta den nya inloggningen.",
+  "eadfc57f78c59bdf": "Skanna igen",
+  "e5bddd90a6686c50": [
+    "Den token som sparats ovan används i stället för den här ",
+    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    "-inloggningen. Ta bort den för att använda ",
+    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    "."
+  ],
+  "44fc49ef9a76b056": "Det gick inte att starta GitHub-inloggningen",
+  "2aeee8581b2cf7cd": "Den här tråden har ingen projektterminal som du kan använda.",
+  "da40bbee1190709b": "Logga in i GitHub CLI"
 }

@@ -38,6 +38,7 @@ import { m, type MessageResolver } from "../../i18n/messages";
 import { GitIcon, JujutsuIcon, type Icon } from "../Icons";
 import { IssueTrackerSettings } from "./IssueTrackerSettings";
 import { SourceControlHostSettings } from "./SourceControlHostSettings";
+import { GitHubCliSetupGuide } from "./GitHubCliSetupGuide";
 import { SourceControlAccountSettings } from "./SourceControlAccountSettings";
 import { SourceControlAppSignInSettings } from "./SourceControlAppSignInSettings";
 import { SourceControlTokenSettings } from "./SourceControlTokenSettings";
@@ -507,6 +508,14 @@ export function SourceControlSettingsPanel() {
     if (!definition?.settings || environmentId === null) return undefined;
     const { credentials } = definition;
     if (credentials) {
+      const setupGuide =
+        item.kind === "github" && item.auth.status !== "authenticated" ? (
+          <GitHubCliSetupGuide
+            os={environment?.serverConfig?.environment.platform.os ?? "unknown"}
+            rescanning={discovery.isPending}
+            onRescan={handleScan}
+          />
+        ) : undefined;
       return (
         <SettingsSearchTarget id={sourceControlHostSettingsSearchId(item.kind)}>
           <div className="grid gap-6">
@@ -541,9 +550,12 @@ export function SourceControlSettingsPanel() {
                 definition={definition}
                 credentials={credentials}
                 auth={item.auth}
+                setupGuide={setupGuide}
                 onSaved={handleScan}
               />
-            ) : null}
+            ) : (
+              setupGuide
+            )}
           </div>
         </SettingsSearchTarget>
       );
