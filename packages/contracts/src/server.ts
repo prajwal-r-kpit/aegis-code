@@ -135,6 +135,13 @@ export const ServerProviderSkill = Schema.Struct({
 });
 export type ServerProviderSkill = typeof ServerProviderSkill.Type;
 
+export const ServerProviderMcpServer = Schema.Struct({
+  name: TrimmedNonEmptyString.check(Schema.isMaxLength(512)),
+  transport: Schema.Literals(["stdio", "sse", "http", "unknown"]),
+  enabled: Schema.Boolean,
+});
+export type ServerProviderMcpServer = typeof ServerProviderMcpServer.Type;
+
 export const ServerProviderWorkspaceSnapshot = Schema.Struct({
   cwd: TrimmedNonEmptyString,
   checkedAt: IsoDateTime,
@@ -287,6 +294,10 @@ export const ServerProvider = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed([])),
   ),
   skills: Schema.Array(ServerProviderSkill).pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  mcpServers: Schema.optionalKey(
+    Schema.Array(ServerProviderMcpServer).check(Schema.isMaxLength(128)),
+  ),
+  mcpServersWarning: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(512))),
   workspaceSnapshots: Schema.optionalKey(Schema.Array(ServerProviderWorkspaceSnapshot)),
   /**
    * Set when the server rescanned a workspace after a session start and its skills or commands

@@ -82,8 +82,75 @@ export function SettingsProviderAccountsRouteScreen() {
             </SettingsSection>
           ))
         )}
+        {selectedTargets.map((environment) => (
+          <ProviderMcpServers
+            key={`mcp:${environment.environmentId}`}
+            environment={environment}
+            providers={managedProviders(environment, providersByEnvironment)}
+          />
+        ))}
       </ScreenScrollView>
     </SettingsScreen>
+  );
+}
+
+function ProviderMcpServers({
+  environment,
+  providers,
+}: {
+  readonly environment: SettingsTarget;
+  readonly providers: ReadonlyArray<ServerProvider>;
+}) {
+  const gt = useGT();
+  const inventories = providers.filter(
+    (provider) => provider.mcpServers !== undefined || provider.mcpServersWarning !== undefined,
+  );
+  return (
+    <SettingsSection title={gt("MCP servers")}>
+      <View className="gap-3 p-4">
+        <Text className="text-xs text-foreground-muted">{environment.label}</Text>
+        <Text className="text-sm text-foreground-muted">
+          <T>Configured MCP servers from Aegis CLI. Connections are not checked.</T>
+        </Text>
+        {inventories.length === 0 ? (
+          <Text className="text-sm text-foreground-muted">
+            <T>MCP configuration is not available. Set up Beacon and refresh providers.</T>
+          </Text>
+        ) : null}
+        {inventories.map((provider) => (
+          <View key={provider.instanceId} className="gap-2">
+            <Text className="font-t3-bold text-foreground">
+              {provider.displayName ?? provider.driver}
+            </Text>
+            {provider.mcpServersWarning ? (
+              <Text accessibilityRole="alert" className="text-sm text-foreground-muted">
+                {provider.mcpServersWarning}
+              </Text>
+            ) : provider.mcpServers?.length === 0 ? (
+              <Text className="text-sm text-foreground-muted">
+                <T>No MCP servers configured.</T>
+              </Text>
+            ) : null}
+            {provider.mcpServers?.map((server) => (
+              <View
+                key={server.name}
+                className="flex-row flex-wrap items-center justify-between gap-2"
+              >
+                <View className="min-w-0 shrink gap-0.5">
+                  <Text className="text-foreground">{server.name}</Text>
+                  <Text className="text-xs text-foreground-muted">
+                    {server.transport === "unknown" ? gt("Unknown transport") : server.transport}
+                  </Text>
+                </View>
+                <Text className="text-xs text-foreground-muted">
+                  {server.enabled ? gt("Enabled") : gt("Disabled")}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+    </SettingsSection>
   );
 }
 

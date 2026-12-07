@@ -12988,23 +12988,43 @@
   "374016a37d3d8212": "Execute estes comandos em um terminal no host do servidor.",
   "b80bc27905c8c218": [
     "Instale ou atualize o ",
-    { "t": "code", "i": 1, "c": "gh" },
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
     " para a versão",
     " ",
-    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
     " ou mais recente."
   ],
   "6a89bacb4d94ceb4": [
     "Debian e Ubuntu incluem um ",
-    { "t": "code", "i": 1, "c": "gh" },
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
     " mais antigo, então estes comandos adicionam o repositório de pacotes do GitHub. Em outras distribuições, siga o",
     " ",
-    { "t": "ExternalLink", "i": 2, "c": "guia de instalação para Linux" },
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "guia de instalação para Linux"
+    },
     "."
   ],
   "8a8b20bbd590f2d8": [
     "Siga o ",
-    { "t": "ExternalLink", "i": 1, "c": "guia de instalação" },
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "guia de instalação"
+    },
     " do seu sistema."
   ],
   "f4e5d03f2cefd51f": "Entre. Escolha GitHub.com e depois faça login com um navegador.",
@@ -13012,12 +13032,26 @@
   "eadfc57f78c59bdf": "Verificar novamente",
   "e5bddd90a6686c50": [
     "O token salvo acima é usado no lugar deste login do ",
-    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
     ". Remova-o para usar o ",
-    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
     "."
   ],
   "44fc49ef9a76b056": "Não foi possível iniciar o login no GitHub",
   "2aeee8581b2cf7cd": "Esta conversa não tem um terminal de projeto que você possa usar.",
-  "da40bbee1190709b": "Entrar no GitHub CLI"
+  "da40bbee1190709b": "Entrar no GitHub CLI",
+  "724baefb1716842b": "MCP servers",
+  "d80a2da81908e9f9": "Unknown transport",
+  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
+  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
+  "b23637a6f3b224c3": "No MCP servers configured.",
+  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration"
 }

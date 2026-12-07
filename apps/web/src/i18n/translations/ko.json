@@ -12920,23 +12920,43 @@
   "d0b86d60e395c469": "GitHub CLI 설정",
   "374016a37d3d8212": "서버 호스트의 터미널에서 다음 명령을 실행하세요.",
   "b80bc27905c8c218": [
-    { "t": "code", "i": 1, "c": "gh" },
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
     "을(를) 설치하거나",
     " ",
-    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
     " 이상으로 업데이트하세요."
   ],
   "6a89bacb4d94ceb4": [
     "Debian과 Ubuntu에는 오래된 ",
-    { "t": "code", "i": 1, "c": "gh" },
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
     "이(가) 포함되어 있으므로 이 명령으로 GitHub 패키지 저장소를 추가합니다. 다른 배포판에서는",
     " ",
-    { "t": "ExternalLink", "i": 2, "c": "Linux 설치 가이드" },
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "Linux 설치 가이드"
+    },
     "를 따르세요."
   ],
   "8a8b20bbd590f2d8": [
     "사용 중인 시스템의 ",
-    { "t": "ExternalLink", "i": 1, "c": "설치 가이드" },
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "설치 가이드"
+    },
     "를 따르세요."
   ],
   "f4e5d03f2cefd51f": "로그인하세요. GitHub.com을 선택한 다음 웹 브라우저로 로그인하세요.",
@@ -12944,12 +12964,26 @@
   "eadfc57f78c59bdf": "다시 스캔",
   "e5bddd90a6686c50": [
     "이 ",
-    { "i": 1, "k": "_gt_value_1", "v": "v" },
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
     " 로그인 대신 위에 저장된 토큰이 사용됩니다. ",
-    { "i": 2, "k": "_gt_value_2", "v": "v" },
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
     "을(를) 사용하려면 토큰을 제거하세요."
   ],
   "44fc49ef9a76b056": "GitHub 로그인을 시작할 수 없습니다",
   "2aeee8581b2cf7cd": "이 스레드에는 사용할 수 있는 프로젝트 터미널이 없습니다.",
-  "da40bbee1190709b": "GitHub CLI에 로그인"
+  "da40bbee1190709b": "GitHub CLI에 로그인",
+  "724baefb1716842b": "MCP servers",
+  "d80a2da81908e9f9": "Unknown transport",
+  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
+  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
+  "b23637a6f3b224c3": "No MCP servers configured.",
+  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration"
 }

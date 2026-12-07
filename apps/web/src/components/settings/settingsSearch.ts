@@ -1094,6 +1094,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "provider-mcp-servers",
+    title: msg("MCP servers"),
+    to: "/settings/providers",
+    searchTerms: [msg("MCP Aegis Beacon servers tools transport enabled disabled configuration")],
+    providerSettingsOnly: true,
+  },
+  {
     id: "beacon",
     title: msg("Beacon"),
     to: "/settings/providers",
