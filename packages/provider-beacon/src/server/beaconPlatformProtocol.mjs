@@ -5,7 +5,7 @@ import { parse as parseYaml } from "yaml";
 export const AUTH = "https://gpt.kpit.com/beacon-cli-auth/api";
 export const API = "https://kgpt-plugin.ai-apps.kpit.com/api/v1";
 const MAX_BODY = 4 * 1024 * 1024;
-const VERSION = "1.9.11";
+const VERSION = "1.9.14";
 export class BeaconError extends Error {
   constructor(message, status) {
     super(message);

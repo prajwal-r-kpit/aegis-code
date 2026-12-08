@@ -91,11 +91,7 @@ export async function generateText(input, request, store, { fetchImpl = fetch, s
       `${model.apiBase}/chat/completions`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${model.key}`,
-          "X-Beacon-CLI-Version": "1.9.11",
-        },
+        headers: client.headers(model.key),
         body: JSON.stringify({
           model: model.id,
           messages: [{ role: "user", content: request.prompt }],
