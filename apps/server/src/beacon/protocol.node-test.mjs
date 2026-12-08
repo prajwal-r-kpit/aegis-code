@@ -19,8 +19,10 @@ NodeTest.test(
     };
     const client = new BeaconClient({
       store: { load: async () => credentials, save: async () => {}, remove: async () => {} },
-      fetchImpl: async (url) => {
+      fetchImpl: async (url, options) => {
         NodeAssert.equal(new URL(url).pathname, "/api/v1/user-clusters");
+        if (options.headers["X-Beacon-CLI-Version"] !== "1.9.14")
+          return new Response(null, { status: 426 });
         return new Response(
           JSON.stringify({
             username: "authenticated-user",
