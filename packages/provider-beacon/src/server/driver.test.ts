@@ -4,6 +4,8 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as Deferred from "effect/Deferred";
+import * as FileSystem from "effect/FileSystem";
+import { ProviderHost } from "@t3tools/provider-core/server/ProviderHost";
 import { ProviderInstanceId } from "@t3tools/contracts";
 import { BeaconSettings } from "../settings.ts";
 import { BeaconDriver } from "./driver.ts";
@@ -74,7 +76,10 @@ const fixture = Effect.fn("test.Beacon.skillsDriver")(function* () {
       serverPassword: "synthetic",
       customModels: ["test"],
     }),
-  });
+  }).pipe(
+    Effect.provideService(ProviderHost, {} as never),
+    Effect.provideService(FileSystem.FileSystem, {} as never),
+  );
   return {
     driver,
     requests,

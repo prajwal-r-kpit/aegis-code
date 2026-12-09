@@ -16,6 +16,7 @@ import {
   validateCatalog,
   projectCatalog,
   runtimePassword,
+  type BeaconAdapterV2DriverEnv,
 } from "./adapter.ts";
 import { decode, Health, makeAegisProtocol, negotiateCapabilities } from "./protocol.ts";
 import { readSkills } from "./skills.ts";
@@ -23,7 +24,7 @@ import { readConfiguredMcpInventory } from "./runtime.ts";
 
 const decodeSyncBeaconSettings = Schema.decodeSync(BeaconSettings);
 
-export const BeaconDriver: ProviderDriver<BeaconSettings> = {
+export const BeaconDriver: ProviderDriver<BeaconSettings, BeaconDriverEnv> = {
   driverKind: BEACON_PROVIDER,
   metadata: { displayName: "Beacon", supportsMultipleInstances: true, hasDefaultInstance: false },
   configSchema: BeaconSettings,
@@ -215,4 +216,4 @@ export const BeaconDriver: ProviderDriver<BeaconSettings> = {
     };
   }),
 };
-export type BeaconDriverEnv = never;
+export type BeaconDriverEnv = BeaconAdapterV2DriverEnv;
