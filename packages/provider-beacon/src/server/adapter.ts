@@ -26,6 +26,7 @@ import { ProviderHost } from "@t3tools/provider-core/server/ProviderHost";
 // @effect-diagnostics-next-line nodeBuiltinImport:off -- task ids must not reveal native identifiers.
 import * as NodeCrypto from "node:crypto";
 import * as Adapter from "@t3tools/provider-core/server/ProviderAdapter";
+import { providerMessageTextWithAttachmentPaths } from "@t3tools/provider-core/server/attachmentPrompt";
 import * as Ids from "@t3tools/provider-core/server/IdAllocator";
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
 import {
@@ -1466,7 +1467,8 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<
                   request.existingProviderThread.appThreadId !== input.threadId))
             )
               throw new AegisTransportError("protocol");
-            if (thread) return thread;
+            if (thread && !request.forceNewNativeThread) return thread;
+            if (active) throw new AegisTransportError("busy");
             const existing =
               request.forceNewNativeThread || owned
                 ? undefined
@@ -1656,7 +1658,9 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<
               }
               return { native: id, variant: normalizedVariant };
             });
-            const images = turnInput.message.attachments;
+            const images = turnInput.message.attachments.filter(
+              (attachment) => attachment.type === "image",
+            );
             const selected = catalog.models.find(
               (model) => model.id === turnInput.modelSelection.model,
             );
@@ -1666,9 +1670,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<
                 : images.length > 0 && !selected?.supportsAttachments
                   ? "attachment_model"
                   : images.some(
-                        (image) =>
-                          image.type !== "image" ||
-                          !isProviderSendTurnSupportedImageMimeType(image.mimeType),
+                        (image) => !isProviderSendTurnSupportedImageMimeType(image.mimeType),
                       )
                     ? "attachment_format"
                     : images.some(
@@ -1684,7 +1686,7 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<
                 detail: "Beacon rejected the image attachment before prompt submission.",
               });
             const attachments: Array<{ name: string; mimeType: string; data: string }> = [];
-            for (const attachment of turnInput.message.attachments) {
+            for (const attachment of images) {
               const path = host.resolveAttachmentPath(attachment);
               if (path === null)
                 return yield* new Adapter.ProviderAdapterProtocolError({
@@ -1742,13 +1744,18 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<
                   return selectedSkillNames(turnInput.message.text, skills?.skills ?? []);
                 }, "beacon_prompt")
               : [];
+            const text = yield* providerMessageTextWithAttachmentPaths({
+              text: turnInput.message.text,
+              attachments: turnInput.message.attachments,
+              resolveAttachmentPath: host.resolveAttachmentPath,
+              resolveExtractedTextPath: host.resolveExtractedTextPath,
+            });
             const prompt = {
               text: capabilities.context.acceptsDeveloperContext
-                ? turnInput.message.text
-                : [
-                    ...(turnInput.appContext ?? []).map((context) => context.text),
-                    turnInput.message.text,
-                  ].join("\n\n"),
+                ? text
+                : [...(turnInput.appContext ?? []).map((context) => context.text), text].join(
+                    "\n\n",
+                  ),
               ...(capabilities.context.acceptsDeveloperContext
                 ? {
                     developer: (turnInput.appContext ?? [])
