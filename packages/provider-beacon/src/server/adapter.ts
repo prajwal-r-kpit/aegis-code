@@ -235,6 +235,8 @@ export function nativeForkBoundary(
   return boundary.id;
 }
 const now = () => DateTime.makeUnsafe(new Date());
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_PROMPT_BYTES = 31 * 1024 * 1024;
 const terminalFailures = {
   execution:
     "Beacon's Aegis runtime could not complete this run. Retry the turn; if it keeps failing, refresh Beacon setup or contact your administrator.",
@@ -269,6 +271,9 @@ const operation = <A>(
       return new Adapter.ProviderAdapterProtocolError({
         driver: BEACON_PROVIDER,
         ...(error instanceof RuntimeStartError ? { startupStage: error.reason } : {}),
+        ...(reason === "beacon_prompt" && safe.status === 413
+          ? { promptRejection: "prompt_size" as const }
+          : {}),
         detail:
           error instanceof RuntimeStartError
             ? `Beacon project runtime startup failed at ${error.reason}; cleanup completed: ${error.cleanupCompleted}.`
@@ -1650,16 +1655,6 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 if (normalizedVariant && !selected?.variants.includes(normalizedVariant))
                   throw new AegisTransportError("invalid_model");
                 const guards = {
-                  attachments:
-                    turnInput.message.attachments.length > 5 ||
-                    turnInput.message.attachments.some(
-                      (attachment) =>
-                        attachment.type !== "image" ||
-                        !selected?.supportsAttachments ||
-                        !isProviderSendTurnSupportedImageMimeType(attachment.mimeType) ||
-                        attachment.sizeBytes <= 0 ||
-                        attachment.sizeBytes > 5 * 1024 * 1024,
-                    ),
                   resume: Boolean(turnInput.resume),
                   threadMismatch: turnInput.threadId !== input.threadId,
                   instanceMismatch: turnInput.modelSelection.instanceId !== instanceId,
@@ -1676,16 +1671,49 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 }
                 return { native: id, variant: normalizedVariant };
               });
+              const images = turnInput.message.attachments;
+              const selected = catalog.models.find(
+                (model) => model.id === turnInput.modelSelection.model,
+              );
+              const promptRejection =
+                images.length > 5
+                  ? "attachment_count"
+                  : images.length > 0 && !selected?.supportsAttachments
+                    ? "attachment_model"
+                    : images.some(
+                          (image) =>
+                            image.type !== "image" ||
+                            !isProviderSendTurnSupportedImageMimeType(image.mimeType),
+                        )
+                      ? "attachment_format"
+                      : images.some(
+                            (image) => image.sizeBytes <= 0 || image.sizeBytes > MAX_IMAGE_BYTES,
+                          )
+                        ? "attachment_size"
+                        : undefined;
+              if (promptRejection)
+                return yield* new Adapter.ProviderAdapterProtocolError({
+                  driver: BEACON_PROVIDER,
+                  reason: "beacon_prompt",
+                  promptRejection,
+                  detail: "Beacon rejected the image attachment before prompt submission.",
+                });
               const attachments: Array<{ name: string; mimeType: string; data: string }> = [];
               for (const attachment of turnInput.message.attachments) {
                 if (Option.isNone(host) || Option.isNone(fileSystem))
-                  return yield* operation(async () => {
-                    throw new AegisTransportError("protocol");
+                  return yield* new Adapter.ProviderAdapterProtocolError({
+                    driver: BEACON_PROVIDER,
+                    reason: "beacon_prompt",
+                    promptRejection: "attachment_unavailable",
+                    detail: "Beacon attachment services are unavailable.",
                   });
                 const path = host.value.resolveAttachmentPath(attachment);
                 if (path === null)
-                  return yield* operation(async () => {
-                    throw new AegisTransportError("protocol");
+                  return yield* new Adapter.ProviderAdapterProtocolError({
+                    driver: BEACON_PROVIDER,
+                    reason: "beacon_prompt",
+                    promptRejection: "attachment_unavailable",
+                    detail: "Beacon could not resolve the uploaded image.",
                   });
                 const stat = yield* fileSystem.value.stat(path).pipe(
                   Effect.mapError(
@@ -1693,13 +1721,18 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                       new Adapter.ProviderAdapterProtocolError({
                         driver: BEACON_PROVIDER,
                         reason: "beacon_prompt",
+                        promptRejection: "attachment_unavailable",
                         detail: "Beacon could not validate the image attachment.",
                       }),
                   ),
                 );
-                if (stat.type !== "File" || stat.size <= 0n || stat.size > BigInt(5 * 1024 * 1024))
-                  return yield* operation(async () => {
-                    throw new AegisTransportError("protocol");
+                if (stat.type !== "File" || stat.size <= 0n || stat.size > BigInt(MAX_IMAGE_BYTES))
+                  return yield* new Adapter.ProviderAdapterProtocolError({
+                    driver: BEACON_PROVIDER,
+                    reason: "beacon_prompt",
+                    promptRejection:
+                      stat.type !== "File" ? "attachment_unavailable" : "attachment_size",
+                    detail: "Beacon rejected the uploaded image metadata.",
                   });
                 const bytes = yield* fileSystem.value.readFile(path).pipe(
                   Effect.mapError(
@@ -1707,13 +1740,17 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                       new Adapter.ProviderAdapterProtocolError({
                         driver: BEACON_PROVIDER,
                         reason: "beacon_prompt",
+                        promptRejection: "attachment_unavailable",
                         detail: "Beacon could not read the image attachment.",
                       }),
                   ),
                 );
-                if (bytes.length === 0 || bytes.length > 5 * 1024 * 1024)
-                  return yield* operation(async () => {
-                    throw new AegisTransportError("protocol");
+                if (bytes.length === 0 || bytes.length > MAX_IMAGE_BYTES)
+                  return yield* new Adapter.ProviderAdapterProtocolError({
+                    driver: BEACON_PROVIDER,
+                    reason: "beacon_prompt",
+                    promptRejection: "attachment_size",
+                    detail: "Beacon rejected the uploaded image byte length.",
                   });
                 attachments.push({
                   name: attachment.name,
@@ -1746,10 +1783,17 @@ export const BeaconAdapterV2Driver: ProviderAdapterDriver<BeaconSettings> = {
                 ...(selectedSkills.length ? { skills: selectedSkills } : {}),
                 ...(attachments.length ? { attachments } : {}),
               };
-              yield* operation(async () => {
-                if (Buffer.byteLength(JSON.stringify(prompt)) > 31 * 1024 * 1024)
-                  throw new AegisTransportError("protocol");
-              }, "beacon_prompt");
+              const promptBytes = yield* operation(
+                async () => Buffer.byteLength(JSON.stringify(prompt)),
+                "beacon_prompt",
+              );
+              if (promptBytes > MAX_PROMPT_BYTES)
+                return yield* new Adapter.ProviderAdapterProtocolError({
+                  driver: BEACON_PROVIDER,
+                  reason: "beacon_prompt",
+                  promptRejection: "prompt_size",
+                  detail: "Beacon rejected the serialized prompt byte length.",
+                });
               const turn: OrchestrationV2ProviderTurn = {
                 id: Ids.derive.providerTurn({
                   driver: BEACON_PROVIDER,

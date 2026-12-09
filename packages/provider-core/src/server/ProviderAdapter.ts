@@ -533,6 +533,16 @@ export class ProviderAdapterProtocolError extends Schema.TaggedError<ProviderAda
     driver: ProviderDriverKind,
     detail: Schema.String,
     reason: Schema.optional(ProviderAdapterFailureReason),
+    promptRejection: Schema.optional(
+      Schema.Literals([
+        "attachment_count",
+        "attachment_model",
+        "attachment_format",
+        "attachment_size",
+        "attachment_unavailable",
+        "prompt_size",
+      ]),
+    ),
     startupStage: Schema.optional(
       Schema.Literals(["managed-home", "spawn", "exit", "timeout", "output", "aborted"]),
     ),
