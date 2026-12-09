@@ -66,7 +66,7 @@ const nativeCapabilities = {
   permissionModes: ["ask", "auto", "yolo"] as ("ask" | "auto" | "yolo")[],
 };
 const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
-  options: { handshakeVersion?: string; native?: boolean } = {},
+  options: { handshakeVersion?: string; native?: boolean; supportsAttachments?: boolean } = {},
 ) {
   const encoder = new TextEncoder();
   let controller: ReadableStreamDefaultController<Uint8Array>;
@@ -158,7 +158,10 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
       });
     if (path.endsWith("/todos")) return Response.json({ sessionID: "native", todos: [] });
     if (path === "/models")
-      return Response.json({ models: [model], current: { id: model.id, variant: "" } });
+      return Response.json({
+        models: [{ ...model, supportsAttachments: options.supportsAttachments ?? true }],
+        current: { id: model.id, variant: "" },
+      });
     if (path === "/skills")
       return skillsStatus === 200
         ? Response.json({ skills: nativeSkills, warnings: [] })
@@ -894,19 +897,26 @@ describe("Beacon boundary", () => {
           mimeType: "image/png",
           sizeBytes: 3,
         };
-        for (const attachments of [
-          [{ ...image, id: "unresolved" as never }],
-          [{ ...image, type: "file" as const, mimeType: "text/plain" }],
-          [{ ...image, mimeType: "image/svg+xml" }],
-          [{ ...image, mimeType: "image/png; charset=utf-8" }],
-          [{ ...image, sizeBytes: 0 }],
-          [{ ...image, sizeBytes: 5 * 1024 * 1024 + 1 }],
-          Array.from({ length: 6 }, () => image),
-        ]) {
+        for (const [attachments, promptRejection] of [
+          [[{ ...image, id: "unresolved" as never }], "attachment_unavailable"],
+          [[{ ...image, type: "file" as const, mimeType: "text/plain" }], "attachment_format"],
+          [[{ ...image, mimeType: "image/svg+xml" }], "attachment_format"],
+          [[{ ...image, mimeType: "image/png; charset=utf-8" }], "attachment_format"],
+          [[{ ...image, sizeBytes: 0 }], "attachment_size"],
+          [[{ ...image, sizeBytes: 5 * 1024 * 1024 + 1 }], "attachment_size"],
+          [[{ ...image, sizeBytes: 6 * 1024 * 1024 }], "attachment_size"],
+          [Array.from({ length: 6 }, () => image), "attachment_count"],
+        ] as const) {
           const result = yield* h.runtime
             .startTurn({ ...h.input, message: { ...h.input.message, attachments } })
             .pipe(Effect.result);
           expect(result._tag).toBe("Failure");
+          if (result._tag === "Failure") {
+            expect(result.failure).toMatchObject({ reason: "beacon_prompt", promptRejection });
+            expect(knownProviderFailureMessage(result.failure)?.includes("authenticated")).toBe(
+              false,
+            );
+          }
         }
         const invalid = yield* h.runtime
           .startTurn({
@@ -971,6 +981,25 @@ describe("Beacon boundary", () => {
         expect(prompts.slice(1)).toEqual(
           Array.from({ length: 3 }, () => ({ text: "Test", model: model.id, variant: "" })),
         );
+        yield* Effect.scoped(
+          Effect.gen(function* () {
+            const textOnly = yield* backgroundHarness({ supportsAttachments: false });
+            const rejected = yield* textOnly.runtime
+              .startTurn({
+                ...textOnly.input,
+                message: { ...textOnly.input.message, attachments: [image] },
+              })
+              .pipe(Effect.result);
+            expect(rejected._tag).toBe("Failure");
+            if (rejected._tag === "Failure")
+              expect(rejected.failure).toMatchObject({
+                reason: "beacon_prompt",
+                promptRejection: "attachment_model",
+              });
+            expect(textOnly.paths.some((path) => path.endsWith("/prompt"))).toBe(false);
+            yield* textOnly.runtime.startTurn(textOnly.input);
+          }),
+        );
       }),
     ),
   );
@@ -985,20 +1014,22 @@ describe("Beacon boundary", () => {
           mimeType: "image/png",
           sizeBytes: 3,
         };
-        for (const [bytes, size, type, readFails] of [
-          [new Uint8Array(), 0n, "File", false],
-          [new Uint8Array([1]), 1n, "Directory", false],
-          [new Uint8Array([1]), BigInt(5 * 1024 * 1024 + 1), "File", false],
-          [new Uint8Array(5 * 1024 * 1024 + 1), 3n, "File", false],
-          [new Uint8Array([1]), 1n, "File", true],
+        for (const [bytes, size, type, readFails, promptRejection] of [
+          [new Uint8Array(), 0n, "File", false, "attachment_size"],
+          [new Uint8Array([1]), 1n, "Directory", false, "attachment_unavailable"],
+          [new Uint8Array([1]), BigInt(5 * 1024 * 1024 + 1), "File", false, "attachment_size"],
+          [new Uint8Array(5 * 1024 * 1024 + 1), 3n, "File", false, "attachment_size"],
+          [new Uint8Array([1]), 1n, "File", true, "attachment_unavailable"],
         ] as const) {
           h.setImage(bytes, size, type, readFails);
           const result = yield* h.runtime
             .startTurn({ ...h.input, message: { ...h.input.message, attachments: [image] } })
             .pipe(Effect.result);
           expect(result._tag).toBe("Failure");
-          if (result._tag === "Failure")
+          if (result._tag === "Failure") {
+            expect(result.failure).toMatchObject({ reason: "beacon_prompt", promptRejection });
             expect(String(result.failure).includes("private-read-path")).toBe(false);
+          }
         }
         h.setImage(new Uint8Array(5 * 1024 * 1024));
         const expanded = yield* h.runtime
@@ -1008,6 +1039,11 @@ describe("Beacon boundary", () => {
           })
           .pipe(Effect.result);
         expect(expanded._tag).toBe("Failure");
+        if (expanded._tag === "Failure")
+          expect(expanded.failure).toMatchObject({
+            reason: "beacon_prompt",
+            promptRejection: "prompt_size",
+          });
         const limit = 31 * 1024 * 1024;
         const overhead = Buffer.byteLength(
           JSON.stringify({ text: "", model: model.id, variant: "high" }),
@@ -1038,6 +1074,19 @@ describe("Beacon boundary", () => {
           ...h.input,
           message: { ...h.input.message, attachments: [image] },
         });
+        yield* h.barrier(
+          (event) => event.type === "turn.terminal",
+          () => h.push("session.status", { sessionID: "native", status: "idle" }),
+        );
+        h.setPromptStatus(413);
+        const runtimeRejected = yield* h.runtime
+          .startTurn({ ...h.input, message: { ...h.input.message, attachments: [image] } })
+          .pipe(Effect.result);
+        expect(runtimeRejected._tag).toBe("Failure");
+        if (runtimeRejected._tag === "Failure")
+          expect(runtimeRejected.failure).toMatchObject({
+            cause: { reason: "beacon_prompt", promptRejection: "prompt_size" },
+          });
       }),
     ),
   );
@@ -2177,6 +2226,42 @@ describe("Beacon boundary", () => {
         }),
       ).toBe(message);
     }
+    for (const [promptRejection, message] of [
+      [
+        "attachment_count",
+        "Beacon accepts at most 5 images per prompt. Send fewer images and retry.",
+      ],
+      [
+        "attachment_model",
+        "The selected model does not advertise image input in the Aegis model catalog. Select an image-capable model or ask your administrator to check its image_input capability.",
+      ],
+      [
+        "attachment_format",
+        "Beacon accepts only PNG, JPEG, GIF, or WebP images. Convert the image and retry.",
+      ],
+      [
+        "attachment_size",
+        "Beacon accepts non-empty images up to 5 MiB each. Resize the image and retry.",
+      ],
+      [
+        "attachment_unavailable",
+        "Beacon could not access the uploaded image. Attach it again and retry.",
+      ],
+      [
+        "prompt_size",
+        "The image and text prompt exceeds the Aegis runtime request limit. Send fewer or smaller images and retry.",
+      ],
+      ["private diagnostic secret", "Beacon's Aegis runtime failed to accept the prompt."],
+    ])
+      expect(
+        knownProviderFailureMessage({
+          _tag: "ProviderAdapterProtocolError",
+          driver: "beacon",
+          reason: "beacon_prompt",
+          promptRejection,
+          detail: "private diagnostic secret",
+        }),
+      ).toBe(message);
   });
   it("parses split CRLF SSE frames as complete replacement events", async () => {
     const encoder = new TextEncoder();

@@ -118,6 +118,18 @@ const BEACON_STARTUP_FAILURES: Record<string, string> = {
   aborted: "runtime startup was cancelled",
 };
 
+const BEACON_PROMPT_REJECTIONS: Record<string, string> = {
+  attachment_count: "Beacon accepts at most 5 images per prompt. Send fewer images and retry",
+  attachment_model:
+    "The selected model does not advertise image input in the Aegis model catalog. Select an image-capable model or ask your administrator to check its image_input capability",
+  attachment_format:
+    "Beacon accepts only PNG, JPEG, GIF, or WebP images. Convert the image and retry",
+  attachment_size: "Beacon accepts non-empty images up to 5 MiB each. Resize the image and retry",
+  attachment_unavailable: "Beacon could not access the uploaded image. Attach it again and retry",
+  prompt_size:
+    "The image and text prompt exceeds the Aegis runtime request limit. Send fewer or smaller images and retry",
+};
+
 /**
  * Walks a cause chain for curated text without reading arbitrary provider
  * defect text. `known` is the message of a domain error T3 raised itself;
@@ -223,6 +235,16 @@ function curatedCauseMessages(cause: unknown): {
             typedReason.startsWith("beacon_") &&
             Object.hasOwn(PROVIDER_FAILURE_REASONS, typedReason)
           ) {
+            const promptRejection = (cause as Record<string, unknown>).promptRejection;
+            if (
+              typedReason === "beacon_prompt" &&
+              typeof promptRejection === "string" &&
+              Object.hasOwn(BEACON_PROMPT_REJECTIONS, promptRejection)
+            )
+              return {
+                known: `${BEACON_PROMPT_REJECTIONS[promptRejection]}.`,
+                category: categoryMessage(),
+              };
             const stage = (cause as Record<string, unknown>).startupStage;
             const startup =
               typedReason === "beacon_runtime" &&
