@@ -7,6 +7,7 @@ import * as Fiber from "effect/Fiber";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
 import { ProviderHost } from "@t3tools/provider-core/server/ProviderHost";
 import {
   ModelSelection,
@@ -44,6 +45,15 @@ const model = {
   variants: ["low", "high"],
   supportsAttachments: true,
 };
+const attachmentServices = Layer.merge(
+  Layer.succeed(ProviderHost, {
+    resolveAttachmentPath: () => null,
+  } as never),
+  Layer.succeed(FileSystem.FileSystem, {
+    stat: () => Effect.die("Unexpected attachment stat"),
+    readFile: () => Effect.die("Unexpected attachment read"),
+  } as never),
+);
 const nativeCapabilities = {
   schemaVersion: 1 as const,
   protocol: "aegis-native" as const,
@@ -200,25 +210,23 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
     environment: {} as never,
     enabled: true,
     config: { ...settings, serverUrl: "http://localhost/", serverPassword: "synthetic" },
+  }).pipe(
+    Effect.provideService(ProviderHost, {
+      resolveAttachmentPath: (attachment: { id: string }) =>
+        attachment.id === "image" ? "/test-attachments/image" : null,
+    } as never),
+    Effect.provideService(FileSystem.FileSystem, {
+      stat: () => Effect.succeed({ type: imageType, size: imageSize }),
+      readFile: () =>
+        imageReadFails ? Effect.fail("private-read-path") : Effect.succeed(imageBytes),
+    } as never),
+  );
+  const runtime = yield* driver.openSession({
+    threadId: ThreadId.make("app"),
+    providerSessionId: ProviderSessionId.make("session"),
+    modelSelection: selection,
+    runtimePolicy: policy,
   });
-  const runtime = yield* driver
-    .openSession({
-      threadId: ThreadId.make("app"),
-      providerSessionId: ProviderSessionId.make("session"),
-      modelSelection: selection,
-      runtimePolicy: policy,
-    })
-    .pipe(
-      Effect.provideService(ProviderHost, {
-        resolveAttachmentPath: (attachment: { id: string }) =>
-          attachment.id === "image" ? "/test-attachments/image" : null,
-      } as never),
-      Effect.provideService(FileSystem.FileSystem, {
-        stat: () => Effect.succeed({ type: imageType, size: imageSize }),
-        readFile: () =>
-          imageReadFails ? Effect.fail("private-read-path") : Effect.succeed(imageBytes),
-      } as never),
-    );
   const thread = yield* runtime.ensureThread({
     threadId: ThreadId.make("app"),
     modelSelection: selection,
@@ -1770,7 +1778,7 @@ describe("Beacon boundary", () => {
                 serverPassword: "secret",
                 ...(managed ? { runtimeHome: "/managed", binaryPath: "/bin/aegis" } : {}),
               },
-            });
+            }).pipe(Effect.provide(attachmentServices));
             const runtime = yield* driver.openSession({
               threadId: ThreadId.make("app"),
               providerSessionId: ProviderSessionId.make("session"),
@@ -2084,7 +2092,7 @@ describe("Beacon boundary", () => {
                 serverUrl: "http://localhost/",
                 serverPassword: "synthetic-password",
               },
-            });
+            }).pipe(Effect.provide(attachmentServices));
             const runtime = yield* driver.openSession({
               threadId: ThreadId.make("app"),
               providerSessionId: ProviderSessionId.make("session"),
@@ -2327,7 +2335,7 @@ describe("Beacon boundary", () => {
             environment: {} as never,
             enabled: true,
             config: { ...settings, serverUrl: "http://localhost/", serverPassword: "synthetic" },
-          }),
+          }).pipe(Effect.provide(attachmentServices)),
         );
         const result = yield* Effect.scoped(
           driver

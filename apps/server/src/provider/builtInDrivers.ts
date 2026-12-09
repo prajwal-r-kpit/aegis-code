@@ -16,11 +16,15 @@ import type {
   ProviderUsageReaderEnv,
 } from "@t3tools/provider-core/server/driver";
 import { KiroDriver, type KiroDriverEnv } from "@t3tools/provider-kiro/server";
-import { BeaconDriver } from "../../../../packages/provider-beacon/src/server.ts";
+import {
+  BeaconDriver,
+  type BeaconDriverEnv,
+} from "../../../../packages/provider-beacon/src/server.ts";
 
 export type BuiltInDriversEnv =
   | AcpRegistryDriverEnv
   | AntigravityDriverEnv
+  | BeaconDriverEnv
   | ClaudeDriverEnv
   | CodexDriverEnv
   | CursorDriverEnv

@@ -39,6 +39,7 @@ const LatestVersions =
   await import("../../../../packages/provider-core/src/server/ProviderLatestVersions.ts");
 const HostProcess = await import("@t3tools/shared/HostProcess");
 const { BeaconDriver } = await import("../../../../packages/provider-beacon/src/server/driver.ts");
+const { ProviderHost } = await import("@t3tools/provider-core/server/ProviderHost");
 const BeaconService = await import("./BeaconService.ts");
 const BeaconPlatform = await import("./BeaconPlatform.ts");
 const ServerSecretStore = await import("../auth/ServerSecretStore.ts");
@@ -90,7 +91,10 @@ NodeTest.test(
             const { registry, mutator } = yield* InstanceRegistry.makeProviderInstanceRegistry({
               drivers: [BeaconDriver],
               configMap: {},
-            });
+            }).pipe(
+              Effect.provideService(ProviderHost, {}),
+              Effect.provide(FileSystem.layerNoop()),
+            );
             const manifest = { updatedAt: "1", compatibility: [] };
             const settingsContext = yield* Layer.build(
               ServerSettings.ServerSettingsService.layerTest(),
