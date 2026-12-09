@@ -25,6 +25,7 @@
   "986b0873f913a840": "La política de {organization} no permite tareas de webhook.",
   "eebc538e25b09fe2": "La política de {organization} no permite importar cookies del navegador.",
   "7642a133db05f164": "La política de {organization} no permite abrir los servidores locales de esta máquina en otros dispositivos.",
+  "e0856d6a402ad821": "La política de {organization} no permite comandos de diseño de worktrees de proyectos.",
   "39f6771b49f9b3b6": "Usar valor predeterminado",
   "45bb0e90e1c42046": "Cuando vuelvas",
   "d8fa0a55446bbb0d": "Antes de que caduque la caché (beta)",
@@ -71,6 +72,7 @@
   "cd03eb1b84271c02": "Agente",
   "bfe1a60f3f9c60fb": "Turno {turn} · {what}",
   "dfdaa6255a416140": "Resumen de {turns, plural, one {{turns} turno reciente} other {{turns} turnos recientes}}, {textTurns, plural, =0 {sin texto de mensajes} one {con el texto de los mensajes del último turno} other {con el texto de los mensajes de los últimos {textTurns} turnos}}{truncated, select, yes {, acortado para ajustarse} other {}}",
+  "260c6b45f52d2f27": "Añade el texto de tus mensajes y de las respuestas del agente en {textTurns, plural, one {el último turno} other {los últimos {textTurns} turnos}}.",
   "afac52a5cc2dc801": "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
   "79d776428f4d0650": "No se pudo cargar el archivo. Vuelve a conectarte e inténtalo de nuevo.",
   "3ea34cbb1ca5ba9b": "Vista previa cancelada.",
@@ -404,6 +406,7 @@
   "834ca879c14c167b": "Trabajando",
   "582d6df7dfab86fb": "En pausa",
   "ea6583ce92507ee3": "Durmiendo",
+  "7150557773b3818b": "En cola",
   "7ea8cb8af281ce93": "Esperando",
   "1347868f2523140e": "Terminada",
   "57d76c4614054271": "Detenida",
@@ -415,6 +418,7 @@
   "d3890f4eb1508781": "Ejecuta sus propios pasos",
   "3e7ced10c9482af0": "{step} está trabajando",
   "237e1bcb1cf1bdec": "Durmiendo en {step}",
+  "efbeb3993ee2c3f5": "En cola para {pool}",
   "3f7b17ac5a20c8d2": "Ejecuta {run}",
   "0306f5f324b8aaa5": "{count} ejecuciones en curso",
   "e8fd779b84a202a2": "Esperando",
@@ -1342,9 +1346,9 @@
   "a9b663922945a4fa": "Esta conexión no puede abrir un editor en este entorno.",
   "868596d482a1a2bd": "Abrir",
   "f58caaa68c09fbeb": "Abrir con",
+  "75b6d7c3bc9c72da": "No se pudo abrir en {editor}",
   "415d9fed5542d278": "No se pudo abrir el archivo",
   "1d1bbe5b700afe63": "No se puede mostrar el archivo",
-  "75b6d7c3bc9c72da": "No se pudo abrir en {editor}",
   "31dc19d033af2774": "No se puede abrir el enlace.",
   "029d8d0201aed231": "No se puede abrir Ajustes del Sistema.",
   "9af3083226778d3c": "Open VSX devolvió detalles del tema con formato incorrecto.",
@@ -1524,6 +1528,8 @@
   "4eb599c7f36c99ba": "Ese archivo de tema no es un JSON válido.",
   "29a5ff50ce55c4f9": "Tema de VS Code",
   "10348092dfed8b11": "Ese tema de VS Code no tiene el color \"editor.background\", así que no hay nada a partir de lo que crear una paleta.",
+  "206811f6f441bfc7": "Este proyecto prepara los worktrees con su propio comando, que nadie ha aprobado tal como está escrito ahora. Esta conexión no puede aprobarlo: apruébalo desde un cliente que pueda usar el terminal.",
+  "b8087c9a70c26da9": "No se pudo aprobar el comando de diseño de worktrees.",
   "6dff8d487001c6cf": "Adaptable",
   "f5f61c338cc5aeb5": "Barra de dispositivos del navegador",
   "3b4eb5b5ec5e60cb": "Dispositivo predefinido del navegador",
@@ -1978,13 +1984,16 @@
   "7af7f00b85cc2930": "Confirmar acción",
   "8b418a02b73f49b8": "Esta acción requiere tu confirmación.",
   "e74139c17fab1fa1": "Confirmar",
+  "4a18481bea4b4ad5": "Nuevo dispositivo conectado a {environmentLabel}",
+  "4144ab6aa487528a": "{device} se conectó a través de {product}. ¿No fuiste tú? Revísalo.",
+  "a10cfdb27152c757": "{count, plural, one {{count} dispositivo se conectó} other {{count} dispositivos se conectaron}} a través de {product}. ¿No fuiste tú? Revísalos.",
+  "4672f332c89dbcd9": "Revisar",
   "775a3e99e2638341": "Un dispositivo quiere conectarse a {environmentLabel}",
   "a8befcb9f1c61f60": "{device}. Apruébalo solo si muestra el código {code}.",
   "ac48cc297029db41": "Aprobar",
   "c12ca3fea745def0": "No se pudo aprobar el dispositivo",
   "af63f05ed2f5eeb3": "Denegar",
   "b735bab216b27041": "No se pudo denegar el dispositivo",
-  "4672f332c89dbcd9": "Revisar",
   "913fc23f62321556": "Elige una fecha y hora válidas en el futuro.",
   "9485a52216cfc0d5": "Introduce una duración positiva.",
   "9bc551235d78e133": "Tipo de programación",
@@ -2698,6 +2707,24 @@
   "a707abf0a4a73ffa": "Cerrar terminal ({shortcut})",
   "9206ecf328948f90": "Cerrar terminal",
   "9b1326a11cfe3308": "Aún no hay sesiones de terminal en este hilo.",
+  "49eda70cfd56e621": "Se ejecuta cuando empieza un hilo en un worktree y cuando se restaura su carpeta",
+  "188ccaa1199f5611": "Se ejecuta cuando se elimina el worktree de un hilo",
+  "7e8476e7306acabe": "¿Permitir que este proyecto ejecute sus comandos de worktree?",
+  "8e11914556fd8b13": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " prepara los hilos en worktrees con sus propios comandos de ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "t3.json"
+    },
+    ". Se ejecutan en la máquina de este entorno con tus permisos, fuera de cualquier sandbox de agente. Se te volverá a preguntar cada vez que cambie su texto."
+  ],
+  "46807acd02a4ff72": "Aprobar y continuar",
   "2ac142f34e5dabc2": "Repositorios en el nuevo worktree: {selection}",
   "c514773a8031f00b": "Filtrar repositorios",
   "e32b730f6d27753f": "Elige los repositorios en los que trabaja este hilo",
@@ -2737,9 +2764,9 @@
   "db7b3a938c45e56c": "Actualización {version} lista para descargar",
   "9a951140b69ba740": "Descargando actualización ({percent} %)",
   "7fdece033260e9fb": "Descargando actualización",
+  "52e1d4a487c0cf4b": "Falló la instalación de {version}. Haz clic para reintentarlo.",
   "09ef51903e99e876": "Actualización descargada. Haz clic para reiniciar e instalar.",
   "d62631cab06d2b80": "Actualización {version} descargada. Haz clic para reiniciar e instalar.",
-  "52e1d4a487c0cf4b": "Falló la instalación de {version}. Haz clic para reintentarlo.",
   "78a04e0e625c0990": "Falló la actualización",
   "c24de5eb69373a55": "Esta compilación {build} ignora las versiones {track}. Revisa el canal de actualizaciones en Ajustes para terminar el cambio.",
   "b02ae45a6109c93b": "Actualizado",
@@ -3326,9 +3353,6 @@
   "b90e87f4b7125237": "Detalles",
   "16dc67f5429d8bae": "Trabajo en segundo plano",
   "2188eee8f81b0f51": "Abrir subagente",
-  "ec9e0be8ec693302": "Contraer todas las carpetas",
-  "b791dd86f7991cc0": "Expandir todas las carpetas",
-  "55b936e3014e16c8": "Abrir diff",
   "28bb7ce40dfd349a": "La salida de la terminal no se puede añadir a la respuesta de una pregunta.",
   "801cb8edea94b8f6": "Responde o descarta primero la pregunta y luego añádelo al chat.",
   "aa5507f20d94d5a9": "Actualiza este servidor para enviar archivos con las respuestas a preguntas",
@@ -3642,10 +3666,10 @@
   "4e0710d19dfc2e7e": "¿Enviar este informe al equipo de T3?",
   "87d0ae0723ba75d1": "Esto es todo lo que sale de tu máquina. No se envía nada hasta que pulses Enviar.",
   "bf19826f81484328": "Incluir la conversación",
-  "260c6b45f52d2f27": "Añade el texto de tus mensajes y de las respuestas del agente en {textTurns, plural, one {el último turno} other {los últimos {textTurns} turnos}}.",
   "ddb7e6f8ce99e657": "Solo quien pueda ejecutar agentes en esta máquina puede enviarlo o rechazarlo.",
   "03c1eb603c112f47": "No enviar",
   "653405e4ed498d9f": "Enviar",
+  "76cf478e5674fd12": "{count, plural, one {{count} coincidencia} other {{count} coincidencias}}",
   "262955d6eb632f9b": "La API del portapapeles no está disponible al copiar el enlace de invitado.",
   "f1a4f2b04cdbb4ef": "No se pudo copiar el enlace de invitado al portapapeles.",
   "cf3490a604e44d31": "No se pudo crear un enlace de invitado.",
@@ -3793,15 +3817,6 @@
     }
   ],
   "dff97202cbdaec5b": "Mostrar app",
-  "705cf2b2ee4e0e42": [
-    "La app ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " salió de su página y se detuvo"
-  ],
   "796b81c4875c4feb": [
     "La app ",
     {
@@ -3816,6 +3831,15 @@
       "v": "v"
     },
     " más reciente en este entorno. Actualiza el servidor para usarla."
+  ],
+  "705cf2b2ee4e0e42": [
+    "La app ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " salió de su página y se detuvo"
   ],
   "5ef18e4d39b398bf": [
     "No se puede cargar la app ",
@@ -4564,6 +4588,7 @@
       "c": "”"
     }
   ],
+  "91aadfc843c600de": "Verificar cuenta de Google",
   "a2aaca7ff8310186": "Abrir chat",
   "a3048aaa541b7744": "Actividad",
   "4a3cbccb2beedeb0": "imagen",
@@ -4641,7 +4666,6 @@
   "7f0f9b1ee42892db": "La salida ya no está disponible.",
   "e470bb79fa74a6ae": "Imagen de salida de la herramienta",
   "e8c80b6d40c0944c": "Resultado de búsqueda",
-  "76cf478e5674fd12": "{count, plural, one {{count} coincidencia} other {{count} coincidencias}}",
   "8d1906900b5c95c7": [
     "salida ",
     {
@@ -4650,6 +4674,7 @@
       "v": "v"
     }
   ],
+  "55b936e3014e16c8": "Abrir diff",
   "83c29850641c8935": "En cola",
   "8402f099f88fd0e0": "En ejecución",
   "c5f5b73e92221a6a": "Esperando",
@@ -4985,7 +5010,7 @@
   "471b8dd6129d565c": "No se pudo desconectar el servidor",
   "db8370d71c2cff77": "No se pudo desconectar.",
   "afcdd2cfeee51b11": "Servidor {environment}",
-  "4e6afe39ed8f8dd5": "servidor",
+  "0bec2432c528e3f0": "server",
   "e63659de3a4f93ce": "Oculta los hilos de este servidor. Vuelve a activarlo en Entornos.",
   "8ad813abcdd1a8fa": "{environment} está esperando para aprobar este dispositivo",
   "04c7052ba330de71": "{environment} se está reconectando",
@@ -5531,6 +5556,8 @@
   "1601d7e39a52c48f": "Reintentar la carga del diff",
   "b7b137472adb6989": "Vista previa parcial del diff",
   "f0d79aa56f06663f": "Este archivo es demasiado grande para mostrarlo completo. Los recuentos incluyen todos los cambios.",
+  "ec9e0be8ec693302": "Contraer todas las carpetas",
+  "b791dd86f7991cc0": "Expandir todas las carpetas",
   "7fdde2b893ba1b9d": "Eliminado",
   "e58ce271d835b447": "Añadido",
   "07b9970b662ab70d": "Mostrar el código fuente de Mermaid",
@@ -6188,23 +6215,14 @@
   "b923ddc935ea2555": "No se pudo terminar la configuración",
   "152184c4aefef5d1": "No se pudieron guardar tus ajustes. Vuelve a intentarlo.",
   "23ec0110d2170502": "Te damos la bienvenida",
+  "f1e1d95984036158": "Beacon",
+  "a553be36e93303cd": "Ready",
+  "77a4538bb273bf6a": "Set up {provider} to start.",
+  "c193540d6298ce6a": "Configurar",
   "fd8f75f97a5c0e6d": "Importando…",
   "cd609620fafff02b": "{count, plural, one {Importar {count} proyecto y empezar} other {Importar {count} proyectos y empezar}}",
   "99decfb4ea686b61": "Importar hilos y empezar",
   "88ddebac4d96eb62": "Empezar",
-  "9877b52c6722fe99": "No se pudo activar {agent}",
-  "15903f7ea6a43f95": "{action}: {agent}",
-  "82e9b02a3e95e425": "Activar: {agent}",
-  "72fc7ba5bac9e666": "Actualizar",
-  "a91e7d543039be52": "Configurar: {agent}",
-  "4681c4c9541539a4": "Iniciar sesión",
-  "8d712e3b01096e79": "Detalles",
-  "c193540d6298ce6a": "Configurar",
-  "2ca89fd7bbd7ea94": "Esta conexión no puede controlar terminales.",
-  "fb41d01d5dadcac0": "Esta conexión no puede gestionar agentes.",
-  "2632f324dc2d9c48": "Agentes",
-  "598d1d38b945c279": "Añadir más agentes",
-  "615a8310fb4afa0b": "Configurar un agente",
   "878c6bcda7eb5adc": "No se pudieron comprobar los proyectos. {error}",
   "e6bcf138d25188d7": "{count, plural, one {Importar {count} proyecto y sus hilos} other {Importar {count} proyectos y sus hilos}}",
   "d72f296745294c3a": "Importar proyectos y sus hilos",
@@ -6217,11 +6235,6 @@
   "431bee88ecc944e4": "Comprobar T3 Connect",
   "c747696796f64468": "T3 Connect está activado, pero la app no puede acceder a este equipo.",
   "96557a906f6167b9": "Sesión iniciada. Comparte este equipo para que la app pueda acceder a él.",
-  "a8c7bd8349214c14": "No se pudo guardar la configuración de Codex",
-  "4c180d45134b7da4": "Revisa el comando y pulsa Enter para ejecutarlo.",
-  "728b7fa1184ea9c8": "No se pudo abrir la terminal de configuración.",
-  "8769d29d8434e535": "Preparando el comando...",
-  "f3889aa139ecefa7": "Instalar {agent}",
   "b79e42281b0acc9e": "{count, plural, one {Se importó {count} hilo.} other {Se importaron {count} hilos.}}",
   "686dd0744640be73": "{count, plural, one {No se pudo importar {count} hilo.} other {No se pudieron importar {count} hilos.}}",
   "ce247a620407cec4": "{count, plural, one {Se importó {count} hilo. Parte del historial de hilos no se pudo importar.} other {Se importaron {count} hilos. Parte del historial de hilos no se pudo importar.}}",
@@ -6243,8 +6256,7 @@
     },
     "."
   ],
-  "216ab7514aea1d61": "Empezar sin agente",
-  "501ce2d99da8bfd1": "Configura un agente para empezar.",
+  "872848e3c227ed61": "Set up Beacon, Claude, or Kiro to start.",
   "52a4f1ff296d8363": [
     "Aegis Code recopila datos de uso anónimos para mejorar la app. Para desactivarlo, consulta la",
     " ",
@@ -6265,93 +6277,15 @@
     },
     "."
   ],
-  "f77d000c0710f066": "Activar",
-  "4ed27bf946e504db": "Configurar",
-  "7a26eaacff0607f7": [
-    "Comprobando ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "…"
-  ],
-  "41c978af6006ea19": "Más agentes en el ACP Registry",
-  "2e2db5059c528f47": "Explorar",
-  "479c0cfec556167f": [
-    "Buscando proyectos en tu historial de ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "…"
-  ],
-  "45194b35dc6d858a": [
-    "De tu historial de ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
+  "e5642a4cd87f80f1": "Looking for projects in your history…",
+  "f1d6ecd0e1e39aa2": "From your history",
   "aa072e86f6b20290": "Usan Aegis Code en tu teléfono",
   "37c66042ce1906da": "Escanéalo con tu teléfono para obtener la app.",
   "1b4364ef89b07f35": "No se pudo comprobar T3 Connect.",
   "7b10d40dd15938e5": "Tu teléfono puede acceder a este equipo. Inicia sesión en la app con la misma cuenta.",
   "8330812e7b81f020": "T3 Connect está activado en este equipo. Inicia sesión en la app con la misma cuenta.",
   "b625d6ba3be34a56": "Inicia sesión en T3 Connect aquí y luego en la app con la misma cuenta.",
-  "2eb756ce7da7d95d": "Listo",
-  "fc05a3512bf05489": "Comprobando…",
-  "cade8b9f59f4b690": [
-    "Ejecuta",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    " ",
-    "en esta terminal."
-  ],
   "9d9b9624c7bd95df": "Otras carpetas",
-  "1eb8f3d4695033fb": [
-    "Añadido a ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". Abre una terminal nueva para usar",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    "."
-  ],
-  "ad72bb102aa39c31": [
-    "Usa ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    " desde cualquier terminal. Añade una línea a",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "."
-  ],
-  "f5d986fad54b4670": "Añadir al PATH",
   "7f5a37821edc1814": "Permitido",
   "86a2917f997a6e61": "Permitir",
   "40baaf84b74b6875": "No se pudieron comprobar los permisos. Lo volveremos a intentar automáticamente.",
@@ -6408,6 +6342,7 @@
   "2f12af145a5b64f4": "Vuelve a emparejar este cliente con acceso a la vista previa para controlar las vistas previas del navegador.",
   "ab063600168940a1": "Quitar {url} del historial",
   "189cb97125af21c1": "Ocultar detalles",
+  "8d712e3b01096e79": "Detalles",
   "8321ff20c739dafb": "Este archivo no se puede mostrar aquí",
   "a43f940915211a99": [
     {
@@ -6652,8 +6587,6 @@
   "1b381201aba745c2": "No se informó de ninguna comprobación",
   "a6d75a4380173c60": "Abrir comprobaciones: {summary}",
   "be3d1766bad18693": "Comprobaciones: {summary}",
-  "425e4a3d6c5c2867": "{count, plural, one {{count} con errores} other {{count} con errores}}",
-  "fd63b391898889f9": "{count, plural, one {{count} pendiente de acción} other {{count} pendientes de acción}}",
   "cb116c139cdace98": "No se informó de ninguna comprobación",
   "60b56e201607c7ec": "Los detalles de las comprobaciones están desactualizados. Actualiza la pull request para ponerlos al día.",
   "e74cd4e960cbb5e5": "Las líneas sin cambios no están disponibles en un archivo con líneas cortadas.",
@@ -6668,8 +6601,8 @@
   "e545fcdb83e2c36a": "Añadir a la revisión",
   "2250f241daadd71b": "Añadir al agente",
   "be9b06fae29cc07a": "Todos los commits",
-  "5ef391d5403d7bdd": "{count, plural, one {Mostrar más (queda {count})} other {Mostrar más (quedan {count})}}",
   "ccd5fc4db08374d7": "{count, plural, one {{count} archivo de prueba oculto} other {{count} archivos de prueba ocultos}}",
+  "5ef391d5403d7bdd": "{count, plural, one {Mostrar más (queda {count})} other {Mostrar más (quedan {count})}}",
   "c12871955b159db4": "visto en {app}",
   "98b353c208fd7977": "vistos",
   "d65b870952bbe4f0": "Estas marcas se guardan aquí, no en el host",
@@ -7035,19 +6968,27 @@
     }
   ],
   "ce703d4ba40dc9b4": "Fusionando la pila...",
+  "8a883c4fbc127b68": "Activando la fusión automática de la pila...",
   "ac7feb9c583b02a0": "Haciendo rebase de la pila...",
   "cb0f63bbb0b68d94": "No se pudo fusionar la pila",
+  "5fb2a26ae31e8983": "No se pudo activar la fusión automática de la pila",
   "c8a943fa15a56b2b": "No se pudo hacer rebase de la pila",
   "ec22caeb8b949ed1": "El host rechazó el rebase. Un rebase se detiene en el primer commit que no se aplica limpiamente.",
   "ead3e2bac1a8d231": "Solicitud de fusión de la pila completada",
+  "986d0dcbf4dd0098": "Fusión automática de la pila activada",
   "d7079b5ac269c65e": "Rebase de la pila hecho",
   "5631b32be0ce48d3": "{host} fusionó la pila o la añadió a su cola de fusión.",
+  "f3ed1f63c8a3eef2": "{host} fusionará la pila hasta #{number} cuando se cumplan sus requisitos.",
+  "bd536a0a1754f6cb": "No se pudo cancelar la fusión automática de la pila",
+  "bb90ac3b2f3a72d5": "El host rechazó cancelar la fusión automática. Actualiza e inténtalo de nuevo.",
   "2d3b55018a54287e": "Comprobando la pila con el host…",
   "eea55205e46d2e3d": "Pila {number}, capa {position} de {size}",
   "b6f729119107a145": "{count, plural, one {Fusionar la pila hasta '#'{number} en {base} ({count} {term, select, mr {merge request} cr {solicitud de cambios} other {pull request}})} other {Fusionar la pila hasta '#'{number} en {base} ({count} {term, select, mr {merge requests} cr {solicitudes de cambios} other {pull requests}})}}",
   "d4bfcdc6bb7676a3": "{count, plural, one {¿Fusionar {count} {term, select, mr {merge request} cr {solicitud de cambios} other {pull request}}?} other {¿Fusionar {count} {term, select, mr {merge requests} cr {solicitudes de cambios} other {pull requests}}?}}",
+  "9c28753c777c37b7": "{count, plural, one {¿Fusionar automáticamente {count} {term, select, mr {merge request} cr {solicitud de cambios} other {pull request}}?} other {¿Fusionar automáticamente {count} {term, select, mr {merge requests} cr {solicitudes de cambios} other {pull requests}}?}}",
   "b9f2a24a3757f6c9": "{count, plural, one {¿Hacer rebase de {count} {term, select, mr {merge request} cr {solicitud de cambios} other {pull request}}?} other {¿Hacer rebase de {count} {term, select, mr {merge requests} cr {solicitudes de cambios} other {pull requests}}?}}",
   "d1bcf19eb2753fff": "Fusiona #{number} y sus capas sin fusionar de debajo en {base} mediante {method}. {host} comprueba sus reglas antes de fusionarlas o ponerlas en cola, y hace rebase del resto de la pila después de fusionar.",
+  "a86b49982e18784d": "Fusiona #{number} y sus capas sin fusionar de debajo en {base} mediante {method} cuando todas cumplan los requisitos de {host}. Puede ocurrir de inmediato.",
   "31d2f22f5a282719": "Hace rebase de las ramas remotas de abajo arriba sobre {base}. Esto reescribe el historial de las ramas y puede reiniciar las comprobaciones. Si una capa falla, las actualizaciones anteriores se mantienen.",
   "a0adf78733c368ae": "Fusionar pila",
   "140dc384c58b74f3": "Hacer rebase de la pila",
@@ -7082,8 +7023,19 @@
     },
     ")"
   ],
+  "b1afda5c964deee4": [
+    "Fusión automática de la pila (",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ")"
+  ],
+  "33d18dda74f6d7b3": "Cancelar la fusión automática de la pila",
   "30440f98e929440a": "Hacer rebase de la pila",
   "13718a03e3144142": "Todas las capas que se fusionan deben estar abiertas y listas para revisión.",
+  "012c67c7f1a99e33": "Fusión automática de la pila",
   "4aafe1baf113088a": "Fusionar pila",
   "0292da19054f2a04": "Cargando la pila…",
   "583869e6df57abeb": "Esta pull request ya no está en una pila.",
@@ -7311,6 +7263,9 @@
   "9b0647af63a7d8c1": "Aprobó cambios anteriores",
   "abe99679224fea5e": "Solicitó cambios en una versión anterior",
   "6b31ad910278ff72": "Revisión de cambios anteriores descartada",
+  "425e4a3d6c5c2867": "{count, plural, one {{count} con errores} other {{count} con errores}}",
+  "fd63b391898889f9": "{count, plural, one {{count} pendiente de acción} other {{count} pendientes de acción}}",
+  "948185631ef288e6": "{count, plural, one {{count} en ejecución} other {{count} en ejecución}}",
   "aaf22207b2f18c45": "{workflows, plural, one {{workflows} flujo de trabajo} other {{workflows} flujos de trabajo}} y {checks, plural, one {{checks} comprobación} other {{checks} comprobaciones}} esperando una acción",
   "c51411813ebafcc1": "{count, plural, one {{count} flujo de trabajo esperando aprobación} other {{count} flujos de trabajo esperando aprobación}}",
   "4946778c8e18a1db": "{count, plural, one {{count} comprobación esperando una acción} other {{count} comprobaciones esperando una acción}}",
@@ -7548,6 +7503,7 @@
   "e4e5b75bba51396c": "Token de portador (opcional)",
   "e62cedcbcdbafc75": "Clave de gestión",
   "f1b3d0634ec035cb": "Etiqueta (opcional)",
+  "b35256ca61016104": "Añadir origen",
   "52814dd6f7d0a15c": "Añadir hub",
   "27b770d3402abfa2": "Avanzado",
   "584595dfcadab699": "Ilustración",
@@ -7557,6 +7513,7 @@
   "d5dc7576fd468be7": "Cómodo",
   "3141408bf3874e64": "Ancho",
   "831badd18b64547e": "Completo",
+  "6287212fed0deec6": "Igual que el chat",
   "a96255594ebf2ce3": "Palabra",
   "1ee44eb65708a8aa": "Barras",
   "7670f789e0d8672a": "Solo los temas integrados muestran ilustración, así que este tema muestra la etiqueta de versión.",
@@ -7574,12 +7531,11 @@
   "03338c6aec8edacd": "Define cuánto pueden crecer los mensajes y el cuadro de mensaje en pantallas grandes.",
   "92785adb251da88c": "Restablecer el ancho del chat al valor predeterminado",
   "4d457bcce0c0e272": "Ancho del chat",
-  "7d7f65967cc821e3": "Ancho de la vista previa HTML",
+  "81f3a196537bbee0": "Cómodo (predeterminado)",
   "70ce0af7f78d5957": "Permite que las vistas previas HTML de un chat sean más anchas que sus mensajes, que siguen centrados.",
   "f2b119bf02ae2558": "Restablecer el ancho de la vista previa HTML al valor predeterminado",
-  "6287212fed0deec6": "Igual que el chat",
+  "7d7f65967cc821e3": "Ancho de la vista previa HTML",
   "dc8e85ea0364649c": "Igual que el chat (predeterminado)",
-  "81f3a196537bbee0": "Cómodo (predeterminado)",
   "e79e5388f669495f": "Muestra el esfuerzo de razonamiento en el cuadro de mensaje por su nombre, como Alto, o con barras.",
   "7f0365c7e4e8bcbf": "Restablecer la visualización del esfuerzo al valor predeterminado",
   "14bf40f765172a50": "Visualización del esfuerzo",
@@ -7722,6 +7678,85 @@
   "3943d8479dc44551": "Consulta el estado de energía del host cuando no hay ningún cliente activo en primer plano.",
   "d13f97c11d2f322b": "Restablecer todo",
   "cc310b2ec0179edf": "Configurar la actividad en segundo plano",
+  "e33b0703bd5de41f": "Beacon returned an invalid sign-in address. Refresh status and try again.",
+  "b5ef54dedce92290": "Could not open the browser. Try reopening sign-in.",
+  "d424f350a8961712": "The Beacon operation could not be completed. Refresh status and try again.",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "d8b0185e0f3b555a": "Beacon account",
+  "bae057d77f20d083": "Sign in with your organization in the browser on this device. Credentials stay on the selected environment. Remote environments require the browser to reach that environment's loopback callback.",
+  "d08dc5cd615ea7c1": "Beacon is unavailable. Refresh status and try again.",
+  "6b99caf751e0712e": "Beacon activation failed: previous runtime cleanup could not be completed.",
+  "3d9b3b18697821ce": "Beacon activation failed: the Aegis executable could not be resolved.",
+  "5f59ddfc81c58cc1": "Beacon activation failed: the authenticated Aegis runtime could not be started or verified.",
+  "48526dc7d8a13cb4": "Beacon activation failed: private runtime configuration could not be provisioned.",
+  "ca33cb3edfb06246": "Beacon activation failed: Aegis did not report authenticated server readiness.",
+  "b9890d18d602828c": "Beacon activation failed: private runtime isolation could not be prepared.",
+  "0b97be23fbd7871d": "Beacon activation failed: the Aegis process could not be started.",
+  "2910c7d229de4a5c": "Beacon activation failed: Aegis exited before server readiness was confirmed.",
+  "5733a2b6e067b52c": "Beacon activation failed: Aegis timed out before reporting server readiness.",
+  "a3e2456afb25342d": "Beacon activation failed: startup output exceeded the safe limit.",
+  "7af94e6c1b0cd6f6": "Beacon activation failed: runtime startup was cancelled.",
+  "b9618639aefbb776": "Beacon activation failed: the authenticated runtime health check failed.",
+  "349a42218c32adb8": "Beacon activation failed: the authenticated runtime model catalog could not be loaded or validated.",
+  "ef570efd90ece346": "Beacon activation failed: the runtime model catalog does not match the entitled cluster catalog.",
+  "ecccb2d771284641": "Beacon activation failed: managed provider settings could not be saved or validated.",
+  "19b3a76f8a8fccbc": "Beacon activation failed: the provider could not be registered.",
+  "7ea019d8a8062fae": "Beacon activation failed: the provider did not publish a ready model catalog.",
+  "e17702fb1ee2a430": "Beacon sign-in could not be completed.",
+  "0fa78a40012caa83": "Beacon discovery failed: account or cluster entitlement could not be verified.",
+  "ddc974c06a09b99a": "Beacon discovery failed: cluster configuration could not be loaded.",
+  "dc66e7f37d15c092": "Beacon discovery failed: model allowlist could not be verified.",
+  "f80caba1f681a4b7": "Beacon models request rejected authentication (HTTP 401).",
+  "e2e17cfc3e82596f": "Beacon models request denied access (HTTP 403).",
+  "7eb59868a0bbce8f": "Beacon models endpoint was not found (HTTP 404).",
+  "8fa787fca473c68f": "Beacon models request failed with an HTTP error.",
+  "331d79b6bed2524e": "Beacon models request failed: network, TLS, redirect, timeout, or invalid JSON response.",
+  "f309576bfc6ec1dd": "Beacon models response has an unsupported allowlist format.",
+  "50d208a3866a4584": "Beacon models response contains an empty allowlist.",
+  "207cbdc11a63cfe5": "Beacon models allowlist contains unsupported model identifiers.",
+  "37c9f3a1dedb5506": "Beacon discovery failed: runtime configuration is invalid or unsupported.",
+  "c8f1bf2a48046dc1": "Beacon runtime configuration is missing or empty.",
+  "b8c1f1c8ecfd9b3e": "Beacon runtime configuration exceeds the supported size limit.",
+  "d00b12c9cf3c9d1c": "Beacon runtime YAML is invalid or exceeds safe alias limits.",
+  "9cd4a444fafc2e45": "Beacon runtime configuration must contain a nonempty models array.",
+  "9531ffe52d039bee": "Beacon runtime configuration exceeds the supported model count.",
+  "4d043b6d60c96f78": "Beacon runtime model fields have unsupported types.",
+  "17b9fe61d941709c": "Beacon discovery failed: gateway origin or URL was rejected.",
+  "3e25365dfce0c3ea": "Beacon discovery failed: no unambiguous entitled coding models were found.",
+  "9c70df2f58bbed66": "Beacon discovery failed: model discovery could not be completed.",
+  "ebe7f7eb3cb3a8b5": "Cluster",
+  "ed431c89b3a49250": "Beacon cluster",
+  "8b993e6de57f2f76": "Select a cluster",
+  "d0c368d373dcfc31": "Connect to this environment",
+  "a697d09d9d25dd04": "Listo",
+  "dc4b0638a6883dcb": "Still connecting",
+  "c11563e693e99883": "Sign in to Beacon",
+  "a02e0e723d1fe48e": "Checking Beacon...",
+  "70b883f557ecedac": "Activate Beacon models",
+  "0b2bd2d207318488": "Refresh status",
+  "4f550400a1623530": "Provider management permission is required to use Beacon.",
+  "7bc79b9a864dfad7": "Restaurando tu cuenta de Beacon y activando modelos...",
+  "92a223dc2a1ab7b2": "If the native Beacon integration is unavailable, ask your administrator to install a server build with Beacon support on this environment. No terminal setup is needed here.",
+  "995df1d90868bc89": "Not signed in to Beacon.",
+  "5bd8b985a79a3af1": "Beacon sign-in is in progress in another session. Only that session can reopen or cancel it. Refresh status to check the result.",
+  "0d5c921e79fc006c": "Sign-in expired. Cancel and sign in again, or refresh status to check the result.",
+  "4b761df5f17ed41e": "Complete sign-in in your browser. This page checks for the callback automatically until sign-in expires.",
+  "aa2210dfffc00b87": "Reopen sign-in",
+  "ba58f96850068f18": "Cancel sign-in",
+  "cd496126bb3cd6ea": [
+    "Signed in as ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "42e8655960825587": "Beacon is enabled and ready to use in chat.",
+  "f88592d8c981df90": "Sign out of Beacon",
+  "2f1513fdf8e74662": "No tool-use models are available in this cluster.",
+  "4811262c294ce7d5": "Refresh models",
+  "5b0674f9b9283f5a": "Beacon account",
   "e116ed85458b6613": "Prefijo fijo",
   "575ae567e3b6ca3d": "Prefijo semántico",
   "6675de66f9b3f71d": "Instrucciones personalizadas",
@@ -7878,15 +7913,15 @@
   "e1fcc4b74faaae02": "Quitar atajo…",
   "efa55bbb1d3aa45e": "Revisar cambios",
   "3e02b74615e20d82": "Configuración manual",
-  "6626f3678a94812c": [
-    "Desactiva la captura en Aegis Code para detenerla. Quita el atajo de ",
+  "424fee6da71a5818": [
+    "Turn capture off in Aegis Code to stop it. Remove the shortcut from",
+    " ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " ",
-    "para liberar las teclas."
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "Ya he añadido el atajo",
   "bcdea6ebe1a65e63": "Cuenta de ChatGPT que conectar",
@@ -7921,6 +7956,7 @@
   "5fff98fa978bd008": "Instalado en {path}, que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`.",
   "dc06294dd4078b00": "Quitar",
   "b707d919dbf0222a": "Instalar",
+  "f5d986fad54b4670": "Añadir al PATH",
   "9a284b5893dc04a2": "Modelo de OpenRouter",
   "c8361c16c47d5fb5": "Buscar modelos de transcripción",
   "d72eccdd92d4f989": "No se pudo guardar este cambio. Comprueba tu conexión y vuelve a intentarlo.",
@@ -8063,7 +8099,6 @@
     },
     "."
   ],
-  "a697d09d9d25dd04": "Listo",
   "71adc93e24141120": "Comprobando...",
   "adb02e7b08c65a4a": "Continuar con ChatGPT",
   "ad6392ce4488c5dc": "Usar la CLI existente",
@@ -8343,6 +8378,7 @@
   "fb6aec30fa6cb71c": "Archivo de identidad",
   "314f73e9224b0f02": "Opcional. Se resuelve por separado en cada entorno.",
   "3c19380bfa6b6f38": "Probar conexión",
+  "fc05a3512bf05489": "Comprobando…",
   "0b94a344e96fcd76": "Ya disponible localmente",
   "6f07262f55e55748": "Conectado",
   "d0ff3301635f91ab": "Mostrar error",
@@ -8379,7 +8415,6 @@
   "e6886a7f77b73a8e": "{platform} no disponible",
   "b0b7610d9860d18d": "No configurado en esta máquina.",
   "f5b66c481aa3e4df": "Editar",
-  "b35256ca61016104": "Añadir origen",
   "3b20ef0670ae4b0b": "Máquina por SSH",
   "121ccffacb6b8c6d": "Simuladores de Expo",
   "130b55a1410a8030": "Pool de Simlock (alfa)",
@@ -8405,7 +8440,7 @@
   "ead636d5ac1ea127": "No se pudo enviar {signal}.",
   "ce61f2be38d43077": "No se pudo enviar {signal}",
   "497c6dcfe55b312e": "El proceso ya terminó",
-  "43f5924e467db619": "El proceso no es hijo del servidor de T3. Puede que ya haya terminado.",
+  "831ea52e17878172": "The process is not a child of the Aegis Code server. It might already have exited.",
   "34129a7937593351": "Conecta un entorno para ver el diagnóstico.",
   "d36455bbdd68ca55": "Comprobando el acceso al diagnóstico…",
   "8285f89d29299305": "Procesos activos",
@@ -8647,6 +8682,52 @@
   "e8622c39abe68f9d": "predeterminada",
   "5383ef2d2c09cdf7": "Buscar fuentes…",
   "ea08337bcadd35b4": "No se encontraron fuentes.",
+  "d0b86d60e395c469": "Configurar GitHub CLI",
+  "374016a37d3d8212": "Ejecuta estos comandos en una terminal del host del servidor.",
+  "2acdceca787f721f": [
+    "Install or update ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " to ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " ",
+    "or newer."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian y Ubuntu incluyen un ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " más antiguo, así que estos comandos añaden el repositorio de paquetes de GitHub. En otras distribuciones, sigue la",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "guía de instalación para Linux"
+    },
+    "."
+  ],
+  "8a8b20bbd590f2d8": [
+    "Sigue la ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "guía de instalación"
+    },
+    " para tu sistema."
+  ],
+  "f4e5d03f2cefd51f": "Inicia sesión. Elige GitHub.com y luego inicia sesión con un navegador web.",
+  "35bb69582210306e": "Vuelve a escanear para detectar el nuevo inicio de sesión.",
+  "eadfc57f78c59bdf": "Volver a escanear",
   "d6ad43bc4b700a88": "No hay datos del perfil del navegador que borrar.",
   "ad8efd437b301a37": "Sistema",
   "42e23caa6ef99cad": "Claro",
@@ -8773,9 +8854,13 @@
   "ed83b25c71c98a20": "Elige uno o más {scope}s de {tracker} para cada proyecto. Sus issues aparecen junto a las del repositorio, y los agentes crean issues nuevas en el primero, salvo que se les pida otro.",
   "19c2d5e81ff8f89a": "{scope} de {tracker} para {project}",
   "68e061510b765772": "Sin vincular",
+  "99d51127f573296b": "Otra cuenta",
+  "8ec2c57414669b79": "Conecta un segundo espacio de trabajo o usuario de {tracker}.",
+  "99963c0142e17f00": "Para la nueva cuenta de {tracker}.",
   "a2d95d39d3398bda": "Credencial rechazada",
   "9eae463720500113": "Guardado en el servidor.",
   "b6e27ab2537ef874": "Crear uno",
+  "6d8e4ebc889bace9": "Añadir cuenta",
   "13ef526271b0f5d4": "Borrar todas las condiciones",
   "d1938a629f039515": "Quitar condición",
   "84a605b241ce65b7": "Quitar grupo y sus condiciones",
@@ -8921,6 +9006,10 @@
   "f0e853acd2006d53": "Entornos vinculados",
   "ef10c2dff987f3ea": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio T3 de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
   "2dadb2359422121c": "Flujos de trabajo",
+  "933dabf0700708af": "Cuántas ejecuciones omitidas conserva cada flujo de trabajo en su historial. Las ejecuciones omitidas más antiguas se eliminan; las que hicieron algo se conservan siempre.",
+  "f172d7e5deb24f75": "Restablecer las ejecuciones omitidas conservadas al valor predeterminado",
+  "ba94015389f327bc": "Ejecuciones omitidas conservadas",
+  "d52b3d6bf9f2a013": "Mixto",
   "13e86eb5d8287a71": "Muestra un mensaje siguiente previsto en el cuadro de mensaje vacío tras un turno de Claude o Codex. Tab lo usa. Cada uno es una solicitud extra en caché de tu plan. Requiere Codex 0.165+. Los hilos de Claude se actualizan al reiniciar.",
   "d4b2a2ec812aafb0": "Sugerir el siguiente prompt",
   "298c7150a7621c80": "Hosts de dispositivos Simlock",
@@ -8928,7 +9017,6 @@
   "f9904f78d3003f58": "Checkout rápido de worktrees",
   "9c2f647882522302": "Las máquinas seleccionadas usan distintos modos de comentarios de agentes.",
   "31bbf7bf8c0a5279": "Comentarios de agentes",
-  "d52b3d6bf9f2a013": "Mixto",
   "ec7623deed751c05": [
     "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Requiere T3 Connect: inicia sesión y vincula esta máquina en",
     " ",
@@ -9064,10 +9152,6 @@
   "0be6b2546df12f66": "Detener",
   "7dbd7e8943e8931f": "Abriendo micrófono…",
   "efa31f38b611e912": "No se pudo reproducir esta grabación. Vuelve a grabar.",
-  "0cebac0a2a6bdc99": "iPhone y iPad",
-  "d797c9687a256a50": "Conéctate a tu servidor desde el teléfono o la tableta.",
-  "c21858dee1b62639": "Enlace de {store}",
-  "cdcdc54a444a3636": "Escanéalo con la cámara del teléfono.",
   "b8b59c61a8422a9c": [
     "No recomendamos gestionar varias cuentas de ",
     {
@@ -9265,6 +9349,28 @@
   "d2ad2df4c015f417": "La regla de agrupación decide cómo se une cada checkout a los grupos de proyectos de la barra lateral. Cambiarla puede mover un checkout a otro proyecto.",
   "0bdf6ae2117b6c23": "¿No encuentras un ajuste? Mantén este proyecto seleccionado arriba y ve a cualquier otra página de ajustes.",
   "3310e10f1efdc9bd": "Elegir icono",
+  "a9cb97fca6a6576b": "Comando de creación",
+  "90f45a354884ccdd": "Comando de eliminación",
+  "0cdc8cdbed3e5eae": "Diseño de worktrees",
+  "c17b25519e2b194e": "No se pudieron cargar los comandos de diseño de worktrees",
+  "78e308ada516928b": "No se pudo aprobar el comando",
+  "a0c772d32a233da6": "No se pudo revocar la aprobación",
+  "5ccd5614c65f8d1f": "Revocar la aprobación del comando {kind}",
+  "80c3794a5fa12f3a": "Aprobar el comando {kind}",
+  "f206891e124c77b0": [
+    "El ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3.json"
+    },
+    " de este proyecto prepara los hilos en worktrees con sus propios comandos. Se ejecutan en la máquina de este entorno con tus permisos y solo tal como se aprobaron aquí: un comando cuyo texto cambia necesita aprobación de nuevo."
+  ],
+  "8e73b883d41d4102": "Desactivado",
+  "f6a91589456cca50": "Aprobado",
+  "c92657bb7f2293ff": "Necesita aprobación",
+  "f1e5c1be1ac92361": "Aprobar",
+  "fcb5f3c4d4753326": "Esta conexión no puede aprobar comandos. Usa un cliente que pueda usar el terminal.",
   "65ccf4f8e049003e": "Elige un proyecto para gestionar su nombre, icono, checkouts y acciones.",
   "067beea7d8f6e2c9": "Mostrar todos los entornos",
   "1bf6da50131340d4": "Tono del color de acento",
@@ -9302,6 +9408,7 @@
   "99bb27b91bab1824": "Cambiar de cuenta",
   "bab85ed5989ef4df": "Reintentar inicio de sesión",
   "8c4f4ec4de08ed72": "Conectar",
+  "4681c4c9541539a4": "Iniciar sesión",
   "032f6dd7ca55ec6f": "¿Cerrar sesión en {provider} en {environment}? Se detienen los hilos en curso que comparten este inicio de sesión. Se conserva el historial de los hilos.",
   "58239cd7288bdc37": "La terminal de inicio de sesión del proveedor ya no está disponible.",
   "99fff7aa0034e316": "No se pudo enviar la entrada a la terminal de inicio de sesión del proveedor.",
@@ -9404,6 +9511,13 @@
     ", que no está disponible en esta compilación. Se conserva su configuración."
   ],
   "b534d4cd528ede39": "Las preferencias de modelos y los modelos personalizados se guardan en el entorno seleccionado y se comparten entre los dispositivos conectados.",
+  "724baefb1716842b": "MCP servers",
+  "d80a2da81908e9f9": "Unknown transport",
+  "f62db7ca5ce71d28": "Activado",
+  "0b236f40b2a852aa": "Desactivado",
+  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
+  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
+  "b23637a6f3b224c3": "No MCP servers configured.",
   "caaef21e8722857d": "Modo rápido",
   "a860db2b1bb3aa31": "Sin razonamiento",
   "3b67fce5df949e14": "Introduce el slug de un modelo.",
@@ -9634,8 +9748,6 @@
   "e07fa9933c316dab": "Batería",
   "cd03f1a6d9d79875": "Alimentación externa",
   "7918a964c1578170": "Modo de bajo consumo",
-  "f62db7ca5ce71d28": "Activado",
-  "0b236f40b2a852aa": "Desactivado",
   "6318d52001c1021f": "Inactivo",
   "a8b0545544a81b2d": "Activo",
   "51a1d52c0e4eb89a": "Sesión",
@@ -10084,23 +10196,7 @@
   "cf0f7fc3df26fa75": "Estado y mensajes",
   "3bf40445a706e4c9": "Todo",
   "840497a2b41e60a3": "Nunca",
-  "91f76d566351a1ed": "No se pudo confirmar la actualización",
-  "51afa46ca07c002e": "Falló la confirmación de la actualización.",
-  "9cedd1912bb1ce88": "No se pudo instalar la actualización",
-  "8c24e88e226fce57": "Falló la instalación.",
-  "132b21b672824737": "No se pudo buscar actualizaciones",
-  "d1c62f207937d80b": "Falló la búsqueda de actualizaciones.",
-  "5004547dc22a40db": "Descargar",
-  "7d04c4f0bdb67741": "Actualizado",
-  "943047215ad556d5": "Buscar actualizaciones",
-  "a474bef3f2ff5815": "Actualización disponible.",
   "8bf01d9bb1aee8ad": "Versión actual de la aplicación.",
-  "04252d1e180b2731": "{policy} Las compilaciones Nightly no están disponibles; cambia a Stable para seguir recibiendo actualizaciones.",
-  "7636fc45b55353dd": "{policy} Las compilaciones Nightly no están disponibles.",
-  "c14b0386a7b5ea1e": "{count, plural, one {{count} máquina aún ejecuta {track}.} other {{count} máquinas aún ejecutan {track}.}}",
-  "d549b07e6da417d6": "Cambia esta app y todas las máquinas conectadas cuya base de datos admita la versión de destino.",
-  "a7963e0a4a243657": "Canal de actualizaciones",
-  "0dbc9c6e12b33a8f": "Cambia el canal de versiones de la app alojada.",
   "fe5ee6266a8106e0": "Tema",
   "3540317917c8f48b": "Seguir al sistema",
   "64c8eaaee17ddc77": "Mezcla de temas",
@@ -10256,10 +10352,6 @@
   "6ab786aa02ec6eef": "Cómo tratamos tus datos, incluidos los datos de uso anónimos que recopilan Aegis Code.",
   "e741b1ab9396053a": "Cómo tratamos tus datos. {telemetryOff}",
   "4d38b1b6af9dab80": "Avisos de las dependencias, recursos y herramientas opcionales que usan Aegis Code.",
-  "e39a57514be028e9": "Revisar",
-  "7c0512387c3a42ea": "Estable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "Última",
   "cbf6a6bbc17e75e1": "Muestra un aviso cuando otro hilo termina, falla o necesita una respuesta o aprobación mientras la app está en primer plano.",
   "83ca942c7163904f": "Combina los repositorios coincidentes de distintos entornos.",
   "609da998ca13521e": "Orden de los proyectos en el selector de la barra lateral y en la paleta de comandos.",
@@ -10812,6 +10904,21 @@
       ]
     }
   ],
+  "e5bddd90a6686c50": [
+    "Se usa el token guardado arriba en lugar de este inicio de sesión de ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ". Quítalo para usar ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "."
+  ],
   "216ea20c7b110871": [
     {
       "i": 1,
@@ -11135,7 +11242,6 @@
   "b0d0aebadc521ed1": "Elimina las capturas del navegador guardadas tras este número de días. Los enlaces a capturas antiguas dejarán de abrirse.",
   "fe4208562792c313": "Eliminar registros rotados antiguos",
   "8debac9c8e9cff47": "Elimina los archivos de registro rotados inactivos tras este número de días. Se conservan los registros actuales.",
-  "8e73b883d41d4102": "Desactivado",
   "80d58a3fd4e4212a": "Proyecto",
   "de770505be25f1ff": "Carpeta",
   "ada7b9a4d96959d2": "Hilo",
@@ -11515,23 +11621,6 @@
   "404f92786aa9a22f": "Bloques de código, diffs, vistas previas de archivos y la terminal.",
   "5897f301f96f8abe": "Tipografía",
   "eb72dbf46620a039": "Familia de {title}",
-  "9f3126cbc5f8231f": "No se encontró la última versión de {label} en el registro npm de este entorno.",
-  "ddc1bd4973399c8d": "Comprobando versiones…",
-  "9ddd2f9f1c9367bc": "No se pudo cambiar a {label}",
-  "3d71fc8318449b6c": "Esta app no descargó nada, ni {version} ni una más reciente.",
-  "e352bf3e07df7627": "Esta app descargó {downloaded}, no {version} ni una más reciente.",
-  "323a2afc72792c03": "¿Cambiar a {label}?",
-  "1c266579b2e53889": "Las actualizaciones de esta app están desactivadas aquí, así que reinstálala tú para cambiar.",
-  "f74e6c5029f56885": "Si Aegis Code no se vuelve a abrir tras reiniciarse, ábrelo de nuevo.",
-  "13ac42dfcb138399": "Cambiar a {label}",
-  "8260b80501b07b13": [
-    "Cambiar a ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
   "39f64d971ba424b5": "No hay fuentes de uso configuradas.",
   "dbd877abdc2c7c81": "Fuente de cuotas HTTP",
   "4cf6a373a7535324": "{name} · Deshabilitado",
@@ -11814,6 +11903,7 @@
   "4ec62c39ca3192bf": "Versiones e issues",
   "f2bf529f85e05494": "Compartir y acceso",
   "7cf24feddad00a5e": "Preferencias",
+  "2632f324dc2d9c48": "Agentes",
   "58058320796d28f6": "Código",
   "1a07e4d043f5df4e": "Conexiones",
   "d8cd577c915539bd": "Cuentas y token de {label}",
@@ -11866,9 +11956,6 @@
   "6826fa9579c22035": "beta compartir invitado invitar enlace compañero ver t3 connect túnel",
   "f10c06cba0cdf7fe": "beta vincular otra máquina vps agentes pares trabajar allí delegar",
   "bc0b409d89ce086e": "beta flujo de trabajo workflow ejecuciones duraderas automatización pasos programación webhook carpeta",
-  "933dabf0700708af": "Cuántas ejecuciones omitidas conserva cada flujo de trabajo en su historial. Las ejecuciones omitidas más antiguas se eliminan; las que hicieron algo se conservan siempre.",
-  "f172d7e5deb24f75": "Restablecer las ejecuciones omitidas conservadas al valor predeterminado",
-  "ba94015389f327bc": "Ejecuciones omitidas conservadas",
   "4b2669dcdb7d3776": "workflow flujo historial retención eliminar antiguas ejecuciones omitidas webhook history retention skipped runs",
   "4a21cf825a2045b0": "beta tab autocompletar predecir siguiente mensaje claude codex texto fantasma",
   "fea2dc36585c4a20": "Hosts de dispositivos Simlock (alfa)",
@@ -11929,12 +12016,9 @@
   "de504407a9dfe3bd": "confirmación app de escritorio salir directo mantener doble clic pulsar dos veces",
   "a8a6da6439b8333e": "títulos de hilos generados control de versiones contenido proveedor predeterminado",
   "0c5fc3b5e41e1956": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
-  "a83570bcb45d8fa1": "acerca de buscar actualizaciones descargar instalar actualizar versión",
-  "d65bdf6748801734": "canal de versiones estable latest nightly preliminar",
+  "32e9d959ff2dbead": "about version",
   "0767c794edea8f03": "Comando t3",
   "46dd4dc08c1e552f": "cli terminal shell ruta instalar línea de comandos",
-  "86479042bae0e2db": "App móvil",
-  "dc2a999ca67ccf31": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "Página de bienvenida",
   "df9fa3a9cb004b9b": "bienvenida configuración primer inicio primeros pasos agentes importar proyectos",
   "3188bc3b3c4508bc": "Política de privacidad",
@@ -11951,6 +12035,8 @@
   "dd95128501e22145": "Destello de captura",
   "9f5280c955132ee1": "Animaciones de captura",
   "f8d32e19131fd5b3": "agentes cli codex claude cursor grok fx kiro opencode antigravity google iniciar sesión cerrar sesión instalar suscripción instancias autenticación clave de api modelos configuración binario ruta directorio de configuración codex_home shadow home endpoint argumentos variables de entorno nombre visible color de acento personalizado favorito oculto compactación automática sesiones nativas importar reanudar",
+  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration",
+  "dc2f380c7cb2ca2a": "Beacon SSO organization sign in sign out account clusters models OpenCode",
   "ad371af21e5b4b01": "Proveedores de uso",
   "9d9d31a4f3d5ff69": "fuentes de uso CLIProxyAPI proxy de CLI hub cuota suscripción límites gestión clave añadir quitar",
   "d65fa0946585b245": "Generadores de texto",
@@ -12044,9 +12130,12 @@
   "8d7631ea8e21d4f8": "Pulsa el atajo…",
   "d39dd343104c5458": "Cambiar atajo",
   "9c73aa0c2e2b4e7d": "Elegir atajo",
+  "44fc49ef9a76b056": "No se pudo iniciar el inicio de sesión de GitHub",
+  "2aeee8581b2cf7cd": "Este hilo no tiene una terminal de proyecto que puedas usar.",
   "300a948f90c4d75c": "Atrás",
   "2a50e229df85d553": "Adelante",
   "a5a304252d65abb8": "Inicio de Aegis Code",
+  "da40bbee1190709b": "Iniciar sesión en GitHub CLI",
   "8e9626aa27cb188a": "Issues",
   "9d2fc1003e82feb1": "Uso",
   "20283eb1dd6119f9": "{count, plural, one {{count} adjunto} other {{count} adjuntos}}",
@@ -12130,7 +12219,12 @@
   "013b586a2034d312": "Reiniciar para actualizar",
   "a1b70697eafe0049": "No se pudo descargar la actualización",
   "a53d086586e11297": "No se pudo iniciar la descarga de la actualización",
+  "9cedd1912bb1ce88": "No se pudo instalar la actualización",
   "2971acb8cc26d54a": "Buscando actualizaciones…",
+  "91f76d566351a1ed": "No se pudo confirmar la actualización",
+  "51afa46ca07c002e": "Falló la confirmación de la actualización.",
+  "132b21b672824737": "No se pudo buscar actualizaciones",
+  "d1c62f207937d80b": "Falló la búsqueda de actualizaciones.",
   "a500f32fad5e7ebb": "No se pudo actualizar todo",
   "bdb3f19ad674d592": "{tooltip}: {detail}",
   "0890f74435af5a97": "Notas de la versión de la actualización",
@@ -12159,14 +12253,12 @@
   "c1a9fe8e24876f1d": "{count, plural, one {Se interrumpirá {count} hilo en ejecución.} other {Se interrumpirán {count} hilos en ejecución.}}",
   "ecdf5f108ecc71d0": "{count, plural, one {{count} puede reanudarse después del reinicio.} other {{count} pueden reanudarse después del reinicio.}}",
   "0576c87870fb6389": "Actualizar",
-  "948185631ef288e6": "{count, plural, one {{count} en ejecución} other {{count} en ejecución}}",
   "3d9a2f6b9c114039": "Proveedores",
   "f4baf8deafbb227d": "Omitido",
   "f938bb483eb3d189": "se reinicia el último",
+  "5edb00d33430bc5f": "actualizan Aegis Code en ese equipo",
   "9bca02be2b4d612a": "sin conexión",
   "2dcc418b6a13b83c": "requiere una actualización manual",
-  "5edb00d33430bc5f": "actualizan Aegis Code en ese equipo",
-  "3c3348c36a2695af": "cambia el canal de actualizaciones en ese equipo",
   "fa8faa732a2688ef": "en el canal {channel}",
   "e65649675cb4cbaa": "desactivado",
   "a1e7c08d9ef315c7": "aún cargando",
@@ -12183,6 +12275,7 @@
   "3ac986d604a2ad62": "Esta app no puede cambiar: su servidor no está conectado, así que no se puede comprobar su base de datos.",
   "3bbb6e9ade0cf7e1": "ejecuta `{command}` allí",
   "e7194946af611278": "ejecuta una compilación preliminar",
+  "3c3348c36a2695af": "cambia el canal de actualizaciones en ese equipo",
   "f5eac23351c99297": "cambia la app de Mac en ese Mac",
   "d7444fbde9a80f04": "<1 min",
   "09c1af20e9323765": "Reiniciar en {seconds} s",
@@ -12513,6 +12606,8 @@
   "b8dcbc93a2ca1861": "Esta ejecución ya no lo incluye.",
   "115c69de3202f664": "Abrir",
   "644eafa9048b62df": "{count, plural, =1 {1.er intento} =2 {2.º intento} =3 {3.er intento} other {{count}.º intento}}",
+  "0398ca6c1d24b92d": "en cola, el siguiente",
+  "0af6d5ffd5166214": "{count, plural, one {en cola, {count} delante} other {en cola, {count} delante}}",
   "e39f89c909df4db0": "No se pudo reanudar la ejecución",
   "865f034346b82f47": "¿Cancelar {title}? Sus agentes se detienen y la ejecución no se podrá reanudar.",
   "6bc75632fd9c9136": "No se pudo cancelar la ejecución",
@@ -12539,11 +12634,17 @@
   "dd7a1e58c2553933": "despierta en {duration}",
   "95cc952724dd7310": "a punto de despertar",
   "3cc34921c0128593": "en curso",
-  "e777db2880f53a46": "nadie respondió",
   "dc90739d391a5e67": "Dijiste {choice}",
+  "4e96712d839ccbff": "{who} dijo {choice}",
+  "e777db2880f53a46": "nadie respondió",
+  "201490988858b511": "retirada por {by}",
   "389f2563b5b763fd": "Pasos rápidos",
+  "99451a5d2d40440f": "Retirada por {by}.",
+  "3ee30a50b70fffab": "Retirada por {by}: {reason}",
+  "92e129bf413a1220": "retirada",
   "a41c8d758121ad81": "en espera",
   "9db248b770096984": "esperó",
+  "49be26a27dcb30e5": "en cola",
   "c76124517af28686": "en ejecución desde hace {duration}",
   "89102905bf09b0e8": "Ver en directo",
   "bdf338cdff4118f0": "Transcripción",
@@ -12577,6 +12678,49 @@
   "8bffb377e2a6a7de": "su versión ya no está registrada",
   "f92d9132f7b85d1a": "Cargando pasos…",
   "6ebc59f64c761a49": "Nada todavía.",
+  "19097cfb8f5a79cf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " dijo",
+    " ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    },
+    "."
+  ],
+  "e7bbf693910057bf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " dijo",
+    " ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    },
+    ": ",
+    {
+      "i": 4,
+      "k": "_gt_value_4",
+      "v": "v"
+    }
+  ],
   "a759dccd157d7dae": [
     "Dijiste",
     " ",
@@ -12610,6 +12754,15 @@
       "v": "v"
     }
   ],
+  "3759768c5d342c22": [
+    "respondida",
+    " ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
   "c98009be9a273b31": "Abrir ejecución",
   "c8eb9be36d4d51ad": [
     "Hilo en ",
@@ -12635,6 +12788,14 @@
   ],
   "02dfe6c63fd0b8a1": "Añadir un motivo",
   "19abd94828a3bdbc": "Preguntar antes al agente",
+  "e114d37b32ab0dc7": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " necesita un motivo."
+  ],
   "a18721fa8f328361": "Te necesitan",
   "bbf24e7920c1e86b": "En ejecución",
   "8d6e18d2ad832db6": "Todas",
@@ -12649,13 +12810,23 @@
   "b6409289e0c9a4dd": "Flujo de trabajo",
   "035cb02ca1ae4952": "Los {count} flujos de trabajo",
   "8eeb9cb07d7c59e1": "Tipo de pregunta",
-  "e4d1316c85ed7066": "No hay preguntas de este tipo esperándote.",
   "e2131cbec8accfe3": "Todos los tipos",
   "46d614fa7b4bf1e5": "Ejecuciones de flujos de trabajo",
   "1c635faa2fb45b8b": "Aún no se ha ejecutado.",
+  "e4d1316c85ed7066": "No hay preguntas de este tipo esperándote.",
   "156ff7b625287a1e": "Ocultar omitidos",
   "69b985b97ab45e6b": "Mostrar {count} omitidos",
   "2400254d362de84d": "Cargando ejecuciones de flujos de trabajo…",
+  "cae5c3205c01d062": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "Un archivo de flujo de trabajo tiene un problema."
+    },
+    " ",
+    "Sigue en ejecución la última versión que sí cargó."
+  ],
+  "ed8ce6ebc73dc12d": "Abrir el archivo",
   "145e1f7503ba3b2c": [
     "Este entorno no tiene ninguna ejecución con ese enlace.",
     " ",
@@ -12681,16 +12852,6 @@
       "c": "Leer la guía"
     }
   ],
-  "cae5c3205c01d062": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": "Un archivo de flujo de trabajo tiene un problema."
-    },
-    " ",
-    "Sigue en ejecución la última versión que sí cargó."
-  ],
-  "ed8ce6ebc73dc12d": "Abrir el archivo",
   "5d8d278ff828102d": "Todos los flujos de trabajo",
   "3b0f1659172107e4": "Todos los tipos",
   "39459da07479f482": "Agente",
@@ -12698,7 +12859,7 @@
   "c512071143a5ba32": "Este hilo ya no existe.",
   "ed169d23683fb6ac": "Cargando el hilo…",
   "290e0ab40b87dc17": "Ruta de navegación de flujos de trabajo",
-  "683dd9831e54edc0": "Entorno",
+  "c73f7f9f1ac970f4": "Environment",
   "34ad53646f06ed80": "Los flujos de trabajo están desactivados",
   "8f6589c9e0ac5d4e": "Ningún entorno conectado",
   "744127f8dfad7d22": "Conecta un entorno para ver sus ejecuciones de flujos de trabajo.",
@@ -12836,217 +12997,5 @@
   "27d76249d09eb69f": "Guía de revisión lista",
   "faa3bb26abb39c93": "Falló la guía de revisión",
   "b7df38b7d8792d78": "Abrir guía",
-  "9e91e9a77b664e4e": "No se pudo iniciar una guía de revisión",
-  "99d51127f573296b": "Otra cuenta",
-  "8ec2c57414669b79": "Conecta un segundo espacio de trabajo o usuario de {tracker}.",
-  "99963c0142e17f00": "Para la nueva cuenta de {tracker}.",
-  "6d8e4ebc889bace9": "Añadir cuenta",
-  "8a883c4fbc127b68": "Activando la fusión automática de la pila...",
-  "5fb2a26ae31e8983": "No se pudo activar la fusión automática de la pila",
-  "986d0dcbf4dd0098": "Fusión automática de la pila activada",
-  "f3ed1f63c8a3eef2": "{host} fusionará la pila hasta #{number} cuando se cumplan sus requisitos.",
-  "bd536a0a1754f6cb": "No se pudo cancelar la fusión automática de la pila",
-  "bb90ac3b2f3a72d5": "El host rechazó cancelar la fusión automática. Actualiza e inténtalo de nuevo.",
-  "9c28753c777c37b7": "{count, plural, one {¿Fusionar automáticamente {count} {term, select, mr {merge request} cr {solicitud de cambios} other {pull request}}?} other {¿Fusionar automáticamente {count} {term, select, mr {merge requests} cr {solicitudes de cambios} other {pull requests}}?}}",
-  "a86b49982e18784d": "Fusiona #{number} y sus capas sin fusionar de debajo en {base} mediante {method} cuando todas cumplan los requisitos de {host}. Puede ocurrir de inmediato.",
-  "b1afda5c964deee4": [
-    "Fusión automática de la pila (",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ")"
-  ],
-  "33d18dda74f6d7b3": "Cancelar la fusión automática de la pila",
-  "012c67c7f1a99e33": "Fusión automática de la pila",
-  "4a18481bea4b4ad5": "Nuevo dispositivo conectado a {environmentLabel}",
-  "4144ab6aa487528a": "{device} se conectó a través de {product}. ¿No fuiste tú? Revísalo.",
-  "a10cfdb27152c757": "{count, plural, one {{count} dispositivo se conectó} other {{count} dispositivos se conectaron}} a través de {product}. ¿No fuiste tú? Revísalos.",
-  "e0856d6a402ad821": "La política de {organization} no permite comandos de diseño de worktrees de proyectos.",
-  "206811f6f441bfc7": "Este proyecto prepara los worktrees con su propio comando, que nadie ha aprobado tal como está escrito ahora. Esta conexión no puede aprobarlo: apruébalo desde un cliente que pueda usar el terminal.",
-  "b8087c9a70c26da9": "No se pudo aprobar el comando de diseño de worktrees.",
-  "49eda70cfd56e621": "Se ejecuta cuando empieza un hilo en un worktree y cuando se restaura su carpeta",
-  "188ccaa1199f5611": "Se ejecuta cuando se elimina el worktree de un hilo",
-  "7e8476e7306acabe": "¿Permitir que este proyecto ejecute sus comandos de worktree?",
-  "8e11914556fd8b13": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " prepara los hilos en worktrees con sus propios comandos de ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3.json"
-    },
-    ". Se ejecutan en la máquina de este entorno con tus permisos, fuera de cualquier sandbox de agente. Se te volverá a preguntar cada vez que cambie su texto."
-  ],
-  "46807acd02a4ff72": "Aprobar y continuar",
-  "a9cb97fca6a6576b": "Comando de creación",
-  "90f45a354884ccdd": "Comando de eliminación",
-  "78e308ada516928b": "No se pudo aprobar el comando",
-  "a0c772d32a233da6": "No se pudo revocar la aprobación",
-  "0cdc8cdbed3e5eae": "Diseño de worktrees",
-  "c17b25519e2b194e": "No se pudieron cargar los comandos de diseño de worktrees",
-  "5ccd5614c65f8d1f": "Revocar la aprobación del comando {kind}",
-  "80c3794a5fa12f3a": "Aprobar el comando {kind}",
-  "f206891e124c77b0": [
-    "El ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3.json"
-    },
-    " de este proyecto prepara los hilos en worktrees con sus propios comandos. Se ejecutan en la máquina de este entorno con tus permisos y solo tal como se aprobaron aquí: un comando cuyo texto cambia necesita aprobación de nuevo."
-  ],
-  "f6a91589456cca50": "Aprobado",
-  "c92657bb7f2293ff": "Necesita aprobación",
-  "f1e5c1be1ac92361": "Aprobar",
-  "fcb5f3c4d4753326": "Esta conexión no puede aprobar comandos. Usa un cliente que pueda usar el terminal.",
-  "7150557773b3818b": "En cola",
-  "efbeb3993ee2c3f5": "En cola para {pool}",
-  "0398ca6c1d24b92d": "en cola, el siguiente",
-  "0af6d5ffd5166214": "{count, plural, one {en cola, {count} delante} other {en cola, {count} delante}}",
-  "49be26a27dcb30e5": "en cola",
-  "4e96712d839ccbff": "{who} dijo {choice}",
-  "19097cfb8f5a79cf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " dijo",
-    " ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    },
-    "."
-  ],
-  "e7bbf693910057bf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " dijo",
-    " ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    },
-    ": ",
-    {
-      "i": 4,
-      "k": "_gt_value_4",
-      "v": "v"
-    }
-  ],
-  "3759768c5d342c22": [
-    "respondida",
-    " ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "e114d37b32ab0dc7": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " necesita un motivo."
-  ],
-  "91aadfc843c600de": "Verificar cuenta de Google",
-  "201490988858b511": "retirada por {by}",
-  "99451a5d2d40440f": "Retirada por {by}.",
-  "3ee30a50b70fffab": "Retirada por {by}: {reason}",
-  "92e129bf413a1220": "retirada",
-  "7bc79b9a864dfad7": "Restaurando tu cuenta de Beacon y activando modelos...",
-  "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models",
-  "d0b86d60e395c469": "Configurar GitHub CLI",
-  "374016a37d3d8212": "Ejecuta estos comandos en una terminal del host del servidor.",
-  "b80bc27905c8c218": [
-    "Instala o actualiza ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    " a la versión",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " o posterior."
-  ],
-  "6a89bacb4d94ceb4": [
-    "Debian y Ubuntu incluyen un ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    " más antiguo, así que estos comandos añaden el repositorio de paquetes de GitHub. En otras distribuciones, sigue la",
-    " ",
-    {
-      "t": "ExternalLink",
-      "i": 2,
-      "c": "guía de instalación para Linux"
-    },
-    "."
-  ],
-  "8a8b20bbd590f2d8": [
-    "Sigue la ",
-    {
-      "t": "ExternalLink",
-      "i": 1,
-      "c": "guía de instalación"
-    },
-    " para tu sistema."
-  ],
-  "f4e5d03f2cefd51f": "Inicia sesión. Elige GitHub.com y luego inicia sesión con un navegador web.",
-  "35bb69582210306e": "Vuelve a escanear para detectar el nuevo inicio de sesión.",
-  "eadfc57f78c59bdf": "Volver a escanear",
-  "e5bddd90a6686c50": [
-    "Se usa el token guardado arriba en lugar de este inicio de sesión de ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". Quítalo para usar ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "."
-  ],
-  "44fc49ef9a76b056": "No se pudo iniciar el inicio de sesión de GitHub",
-  "2aeee8581b2cf7cd": "Este hilo no tiene una terminal de proyecto que puedas usar.",
-  "da40bbee1190709b": "Iniciar sesión en GitHub CLI",
-  "724baefb1716842b": "MCP servers",
-  "d80a2da81908e9f9": "Unknown transport",
-  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
-  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
-  "b23637a6f3b224c3": "No MCP servers configured.",
-  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration"
+  "9e91e9a77b664e4e": "No se pudo iniciar una guía de revisión"
 }

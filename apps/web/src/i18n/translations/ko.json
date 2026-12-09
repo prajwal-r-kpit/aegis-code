@@ -25,6 +25,7 @@
   "986b0873f913a840": "{organization}의 정책상 웹후크 작업을 사용할 수 없습니다.",
   "eebc538e25b09fe2": "{organization}의 정책상 브라우저 쿠키를 가져올 수 없습니다.",
   "7642a133db05f164": "{organization}의 정책은 이 컴퓨터의 로컬 서버를 다른 기기에서 여는 것을 허용하지 않습니다.",
+  "e0856d6a402ad821": "{organization}의 정책상 프로젝트의 워크트리 레이아웃 명령을 사용할 수 없습니다.",
   "39f6771b49f9b3b6": "기본값 사용",
   "45bb0e90e1c42046": "돌아왔을 때",
   "d8fa0a55446bbb0d": "캐시가 만료되기 전(베타)",
@@ -71,6 +72,7 @@
   "cd03eb1b84271c02": "에이전트",
   "bfe1a60f3f9c60fb": "턴 {turn} · {what}",
   "dfdaa6255a416140": "{turns, plural, one {최근 {turns}개 턴} other {최근 {turns}개 턴}}의 개요, {textTurns, plural, =0 {메시지 본문 없음} one {마지막 턴의 메시지 본문} other {최근 {textTurns}개 턴의 메시지 본문}}{truncated, select, yes {, 길이에 맞게 줄임} other {}}",
+  "260c6b45f52d2f27": "최근 {textTurns}개 턴에서 내 메시지와 에이전트 답변의 본문을 추가합니다.",
   "afac52a5cc2dc801": "답변을 보내지 못했습니다. 다시 시도하세요.",
   "79d776428f4d0650": "파일을 불러올 수 없습니다. 다시 연결한 뒤 시도하세요.",
   "3ea34cbb1ca5ba9b": "미리 보기가 취소되었습니다.",
@@ -404,6 +406,7 @@
   "834ca879c14c167b": "작업 중",
   "582d6df7dfab86fb": "일시 중지됨",
   "ea6583ce92507ee3": "슬립 중",
+  "7150557773b3818b": "대기 중",
   "7ea8cb8af281ce93": "대기 중",
   "1347868f2523140e": "완료",
   "57d76c4614054271": "중지됨",
@@ -415,6 +418,7 @@
   "d3890f4eb1508781": "자체 단계 실행 중",
   "3e7ced10c9482af0": "{step} 작업 중",
   "237e1bcb1cf1bdec": "{step}에서 슬립 중",
+  "efbeb3993ee2c3f5": "{pool} 대기 중",
   "3f7b17ac5a20c8d2": "{run} 실행",
   "0306f5f324b8aaa5": "실행 {count}개 진행 중",
   "e8fd779b84a202a2": "대기 중",
@@ -1342,9 +1346,9 @@
   "a9b663922945a4fa": "이 연결로는 이 환경에서 편집기를 열 수 없습니다.",
   "868596d482a1a2bd": "열기",
   "f58caaa68c09fbeb": "연결 프로그램",
+  "75b6d7c3bc9c72da": "{editor}에서 열 수 없습니다",
   "415d9fed5542d278": "파일을 열 수 없습니다",
   "1d1bbe5b700afe63": "파일 위치를 표시할 수 없습니다",
-  "75b6d7c3bc9c72da": "{editor}에서 열 수 없습니다",
   "31dc19d033af2774": "링크를 열 수 없습니다.",
   "029d8d0201aed231": "시스템 설정을 열 수 없습니다.",
   "9af3083226778d3c": "Open VSX에서 잘못된 형식의 테마 정보를 반환했습니다.",
@@ -1524,6 +1528,8 @@
   "4eb599c7f36c99ba": "해당 테마 파일은 유효한 JSON이 아닙니다.",
   "29a5ff50ce55c4f9": "VS Code 테마",
   "10348092dfed8b11": "해당 VS Code 테마에는 \"editor.background\" 색이 없어 팔레트를 만들 수 없습니다.",
+  "206811f6f441bfc7": "이 프로젝트는 자체 명령으로 워크트리를 준비하지만, 지금 작성된 내용은 아직 아무도 승인하지 않았습니다. 이 연결에서는 승인할 수 없습니다. 터미널을 사용할 수 있는 클라이언트에서 승인하세요.",
+  "b8087c9a70c26da9": "워크트리 레이아웃 명령을 승인하지 못했습니다.",
   "6dff8d487001c6cf": "반응형",
   "f5f61c338cc5aeb5": "브라우저 기기 도구 모음",
   "3b4eb5b5ec5e60cb": "브라우저 기기 프리셋",
@@ -1978,13 +1984,16 @@
   "7af7f00b85cc2930": "작업 확인",
   "8b418a02b73f49b8": "이 작업에는 확인이 필요합니다.",
   "e74139c17fab1fa1": "확인",
+  "4a18481bea4b4ad5": "{environmentLabel}에 새 기기가 로그인했습니다",
+  "4144ab6aa487528a": "{device}이(가) {product}를 통해 연결되었습니다. 본인이 아니라면 확인하세요.",
+  "a10cfdb27152c757": "{count, plural, other {기기 {count}대}}가 {product}를 통해 연결되었습니다. 본인이 아니라면 확인하세요.",
+  "4672f332c89dbcd9": "검토",
   "775a3e99e2638341": "기기가 {environmentLabel}에 연결하려고 합니다",
   "a8befcb9f1c61f60": "{device}. 코드 {code}이(가) 표시되는 경우에만 승인하세요.",
   "ac48cc297029db41": "승인",
   "c12ca3fea745def0": "기기를 승인할 수 없습니다",
   "af63f05ed2f5eeb3": "거부",
   "b735bab216b27041": "기기를 거부할 수 없습니다",
-  "4672f332c89dbcd9": "검토",
   "913fc23f62321556": "미래의 유효한 날짜와 시간을 선택하세요.",
   "9485a52216cfc0d5": "양수 기간을 입력하세요.",
   "9bc551235d78e133": "예약 유형",
@@ -2697,6 +2706,24 @@
   "a707abf0a4a73ffa": "터미널 닫기({shortcut})",
   "9206ecf328948f90": "터미널 닫기",
   "9b1326a11cfe3308": "이 스레드에는 아직 터미널 세션이 없습니다.",
+  "49eda70cfd56e621": "워크트리 스레드가 시작될 때와 해당 폴더가 복원될 때 실행됩니다",
+  "188ccaa1199f5611": "스레드의 워크트리가 제거될 때 실행됩니다",
+  "7e8476e7306acabe": "이 프로젝트가 워크트리 명령을 실행하도록 허용할까요?",
+  "8e11914556fd8b13": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "은(는) ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "t3.json"
+    },
+    "의 자체 명령으로 워크트리 스레드를 준비합니다. 명령은 이 환경의 컴퓨터에서 내 권한으로, 에이전트 샌드박스 밖에서 실행됩니다. 명령 내용이 바뀔 때마다 다시 묻습니다."
+  ],
+  "46807acd02a4ff72": "승인하고 계속",
   "2ac142f34e5dabc2": "새 워크트리의 저장소: {selection}",
   "c514773a8031f00b": "저장소 필터링",
   "e32b730f6d27753f": "이 스레드가 작업할 저장소를 선택하세요",
@@ -2736,9 +2763,9 @@
   "db7b3a938c45e56c": "업데이트 {version} 다운로드 가능",
   "9a951140b69ba740": "업데이트 다운로드 중({percent}%)",
   "7fdece033260e9fb": "업데이트 다운로드 중",
+  "52e1d4a487c0cf4b": "{version} 설치에 실패했습니다. 클릭하여 다시 시도하세요.",
   "09ef51903e99e876": "업데이트가 다운로드되었습니다. 클릭하여 다시 시작하고 설치하세요.",
   "d62631cab06d2b80": "업데이트 {version}이(가) 다운로드되었습니다. 클릭하여 다시 시작하고 설치하세요.",
-  "52e1d4a487c0cf4b": "{version} 설치에 실패했습니다. 클릭하여 다시 시도하세요.",
   "78a04e0e625c0990": "업데이트 실패",
   "c24de5eb69373a55": "이 {build} 빌드는 {track} 릴리스를 무시합니다. 전환을 완료하려면 설정에서 업데이트 트랙을 확인하세요.",
   "b02ae45a6109c93b": "최신 상태",
@@ -3325,9 +3352,6 @@
   "b90e87f4b7125237": "세부 정보",
   "16dc67f5429d8bae": "백그라운드 작업",
   "2188eee8f81b0f51": "서브에이전트 열기",
-  "ec9e0be8ec693302": "모든 폴더 접기",
-  "b791dd86f7991cc0": "모든 폴더 펼치기",
-  "55b936e3014e16c8": "변경 사항 열기",
   "28bb7ce40dfd349a": "질문 답변에는 터미널 출력을 추가할 수 없습니다.",
   "801cb8edea94b8f6": "먼저 질문에 답하거나 닫은 후 채팅에 추가하세요.",
   "aa5507f20d94d5a9": "질문 답변과 함께 파일을 보내려면 이 서버를 업데이트하세요",
@@ -3638,10 +3662,10 @@
   "4e0710d19dfc2e7e": "이 보고서를 T3 팀에 보낼까요?",
   "87d0ae0723ba75d1": "이 내용만 이 컴퓨터에서 전송됩니다. 보내기를 누르기 전에는 아무것도 전송되지 않습니다.",
   "bf19826f81484328": "대화 포함",
-  "260c6b45f52d2f27": "최근 {textTurns}개 턴에서 내 메시지와 에이전트 답변의 본문을 추가합니다.",
   "ddb7e6f8ce99e657": "이 컴퓨터에서 에이전트를 실행할 수 있는 사람만 보고서를 보내거나 거절할 수 있습니다.",
   "03c1eb603c112f47": "보내지 않기",
   "653405e4ed498d9f": "보내기",
+  "76cf478e5674fd12": "{count, plural, other {{count}개 일치}}",
   "262955d6eb632f9b": "게스트 링크를 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "f1a4f2b04cdbb4ef": "게스트 링크를 클립보드에 복사하지 못했습니다.",
   "cf3490a604e44d31": "게스트 링크를 만들 수 없습니다.",
@@ -3788,14 +3812,6 @@
     " 앱이 닫혔습니다"
   ],
   "dff97202cbdaec5b": "앱 표시",
-  "705cf2b2ee4e0e42": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 앱이 페이지를 벗어나 중지되었습니다"
-  ],
   "796b81c4875c4feb": [
     {
       "i": 1,
@@ -3809,6 +3825,14 @@
       "v": "v"
     },
     " 서버가 필요합니다. 사용하려면 서버를 업데이트하세요."
+  ],
+  "705cf2b2ee4e0e42": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 앱이 페이지를 벗어나 중지되었습니다"
   ],
   "5ef18e4d39b398bf": [
     {
@@ -4551,6 +4575,7 @@
       "c": "” 읽는 중"
     }
   ],
+  "91aadfc843c600de": "Google 계정 확인",
   "a2aaca7ff8310186": "채팅 열기",
   "a3048aaa541b7744": "활동",
   "4a3cbccb2beedeb0": "이미지",
@@ -4628,7 +4653,6 @@
   "7f0f9b1ee42892db": "출력을 더 이상 사용할 수 없습니다.",
   "e470bb79fa74a6ae": "도구 출력 이미지",
   "e8c80b6d40c0944c": "검색 결과",
-  "76cf478e5674fd12": "{count, plural, other {{count}개 일치}}",
   "8d1906900b5c95c7": [
     "종료 코드 ",
     {
@@ -4637,6 +4661,7 @@
       "v": "v"
     }
   ],
+  "55b936e3014e16c8": "변경 사항 열기",
   "83c29850641c8935": "대기열에 있음",
   "8402f099f88fd0e0": "실행 중",
   "c5f5b73e92221a6a": "대기 중",
@@ -4971,7 +4996,7 @@
   "471b8dd6129d565c": "서버 연결을 끊을 수 없습니다",
   "db8370d71c2cff77": "연결을 끊지 못했습니다.",
   "afcdd2cfeee51b11": "{environment} 서버",
-  "4e6afe39ed8f8dd5": "서버",
+  "0bec2432c528e3f0": "server",
   "e63659de3a4f93ce": "이 서버의 스레드를 숨깁니다. 환경에서 다시 켤 수 있습니다.",
   "8ad813abcdd1a8fa": "{environment}에서 이 기기의 승인을 기다리는 중입니다",
   "04c7052ba330de71": "{environment}에 다시 연결하는 중입니다",
@@ -5511,6 +5536,8 @@
   "1601d7e39a52c48f": "변경 사항 다시 불러오기",
   "b7b137472adb6989": "변경 사항 일부 미리 보기",
   "f0d79aa56f06663f": "이 파일은 너무 커서 전체를 표시할 수 없습니다. 개수에는 모든 변경 사항이 포함됩니다.",
+  "ec9e0be8ec693302": "모든 폴더 접기",
+  "b791dd86f7991cc0": "모든 폴더 펼치기",
   "7fdde2b893ba1b9d": "삭제됨",
   "e58ce271d835b447": "추가됨",
   "07b9970b662ab70d": "Mermaid 소스 표시",
@@ -6167,23 +6194,14 @@
   "b923ddc935ea2555": "설정을 완료할 수 없습니다",
   "152184c4aefef5d1": "설정을 저장할 수 없습니다. 다시 시도하세요.",
   "23ec0110d2170502": "환영합니다",
+  "f1e1d95984036158": "Beacon",
+  "a553be36e93303cd": "Ready",
+  "77a4538bb273bf6a": "Set up {provider} to start.",
+  "c193540d6298ce6a": "설정",
   "fd8f75f97a5c0e6d": "가져오는 중…",
   "cd609620fafff02b": "{count, plural, other {프로젝트 {count}개 가져오고 시작}}",
   "99decfb4ea686b61": "스레드 가져오고 시작",
   "88ddebac4d96eb62": "시작",
-  "9877b52c6722fe99": "{agent}을(를) 켤 수 없습니다",
-  "15903f7ea6a43f95": "{action}: {agent}",
-  "82e9b02a3e95e425": "켜기: {agent}",
-  "72fc7ba5bac9e666": "업데이트",
-  "a91e7d543039be52": "설정: {agent}",
-  "4681c4c9541539a4": "로그인",
-  "8d712e3b01096e79": "세부 정보",
-  "c193540d6298ce6a": "설정",
-  "2ca89fd7bbd7ea94": "이 연결로는 터미널을 제어할 수 없습니다.",
-  "fb41d01d5dadcac0": "이 연결로는 에이전트를 관리할 수 없습니다.",
-  "2632f324dc2d9c48": "에이전트",
-  "598d1d38b945c279": "에이전트 더 추가",
-  "615a8310fb4afa0b": "에이전트 설정",
   "878c6bcda7eb5adc": "프로젝트를 확인할 수 없습니다. {error}",
   "e6bcf138d25188d7": "{count, plural, other {프로젝트 {count}개와 해당 스레드 가져오기}}",
   "d72f296745294c3a": "프로젝트와 해당 스레드 가져오기",
@@ -6196,11 +6214,6 @@
   "431bee88ecc944e4": "T3 Connect 확인",
   "c747696796f64468": "T3 Connect가 켜져 있지만 앱이 이 컴퓨터에 연결할 수 없습니다.",
   "96557a906f6167b9": "로그인했습니다. 앱이 연결할 수 있도록 이 컴퓨터를 공유하세요.",
-  "a8c7bd8349214c14": "Codex 설정을 저장할 수 없습니다",
-  "4c180d45134b7da4": "명령을 검토한 후 Enter를 눌러 실행하세요.",
-  "728b7fa1184ea9c8": "설정 터미널을 열 수 없습니다.",
-  "8769d29d8434e535": "명령 준비 중...",
-  "f3889aa139ecefa7": "{agent} 설치",
   "b79e42281b0acc9e": "{count, plural, other {스레드 {count}개를 가져왔습니다.}}",
   "686dd0744640be73": "{count, plural, other {스레드 {count}개를 가져올 수 없습니다.}}",
   "ce247a620407cec4": "{count, plural, other {스레드 {count}개를 가져왔습니다. 일부 스레드 기록은 가져올 수 없었습니다.}}",
@@ -6220,8 +6233,7 @@
     },
     " 설정 중."
   ],
-  "216ab7514aea1d61": "에이전트 없이 시작",
-  "501ce2d99da8bfd1": "시작하려면 에이전트를 하나 설정하세요.",
+  "872848e3c227ed61": "Set up Beacon, Claude, or Kiro to start.",
   "52a4f1ff296d8363": [
     "Aegis Code는 앱 개선을 위해 익명 사용 데이터를 수집합니다. 거부하려면",
     " ",
@@ -6240,89 +6252,15 @@
     },
     "을 확인하세요."
   ],
-  "f77d000c0710f066": "켜기",
-  "4ed27bf946e504db": "설정",
-  "7a26eaacff0607f7": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 확인 중…"
-  ],
-  "41c978af6006ea19": "ACP Registry의 에이전트 더 보기",
-  "2e2db5059c528f47": "둘러보기",
-  "479c0cfec556167f": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 기록에서 프로젝트를 찾는 중…"
-  ],
-  "45194b35dc6d858a": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 기록에서"
-  ],
+  "e5642a4cd87f80f1": "Looking for projects in your history…",
+  "f1d6ecd0e1e39aa2": "From your history",
   "aa072e86f6b20290": "휴대폰에서 Aegis Code 사용",
   "37c66042ce1906da": "휴대폰으로 스캔하여 앱을 받으세요.",
   "1b4364ef89b07f35": "T3 Connect를 확인할 수 없습니다.",
   "7b10d40dd15938e5": "휴대폰에서 이 컴퓨터에 연결할 수 있습니다. 같은 계정으로 앱에 로그인하세요.",
   "8330812e7b81f020": "이 컴퓨터에서 T3 Connect가 켜져 있습니다. 같은 계정으로 앱에 로그인하세요.",
   "b625d6ba3be34a56": "여기서 T3 Connect에 로그인한 다음 앱에서도 같은 계정으로 로그인하세요.",
-  "2eb756ce7da7d95d": "준비됨",
-  "fc05a3512bf05489": "확인 중…",
-  "cade8b9f59f4b690": [
-    "이 터미널에서",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    "을(를) 실행하세요."
-  ],
   "9d9b9624c7bd95df": "기타 폴더",
-  "1eb8f3d4695033fb": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "에 추가했습니다.",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    "을(를) 사용하려면 새 터미널을 여세요."
-  ],
-  "ad72bb102aa39c31": [
-    "어느 터미널에서나 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    "을(를) 사용합니다.",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "에 한 줄을 추가합니다."
-  ],
-  "f5d986fad54b4670": "PATH에 추가",
   "7f5a37821edc1814": "허용됨",
   "86a2917f997a6e61": "허용",
   "40baaf84b74b6875": "권한을 확인할 수 없습니다. 자동으로 다시 시도합니다.",
@@ -6379,6 +6317,7 @@
   "2f12af145a5b64f4": "브라우저 미리 보기를 제어하려면 미리 보기 액세스 권한으로 이 클라이언트를 다시 페어링하세요.",
   "ab063600168940a1": "기록에서 {url} 제거",
   "189cb97125af21c1": "세부 정보 숨기기",
+  "8d712e3b01096e79": "세부 정보",
   "8321ff20c739dafb": "이 파일은 여기에 표시할 수 없습니다",
   "a43f940915211a99": [
     {
@@ -6623,8 +6562,6 @@
   "1b381201aba745c2": "보고된 검사 없음",
   "a6d75a4380173c60": "검사 열기: {summary}",
   "be3d1766bad18693": "검사: {summary}",
-  "425e4a3d6c5c2867": "{count, plural, other {{count}개 실패}}",
-  "fd63b391898889f9": "{count, plural, other {{count}개 조치 대기 중}}",
   "cb116c139cdace98": "보고된 검사 없음",
   "60b56e201607c7ec": "검사 세부 정보가 오래되었습니다. 업데이트하려면 풀 리퀘스트를 새로 고치세요.",
   "e74cd4e960cbb5e5": "잘린 줄이 있는 파일에서는 변경되지 않은 줄을 사용할 수 없습니다.",
@@ -6639,8 +6576,8 @@
   "e545fcdb83e2c36a": "검토에 추가",
   "2250f241daadd71b": "에이전트에 추가",
   "be9b06fae29cc07a": "모든 커밋",
-  "5ef391d5403d7bdd": "{count, plural, other {더 보기({count}개 남음)}}",
   "ccd5fc4db08374d7": "{count, plural, other {테스트 파일 {count}개 숨겨짐}}",
+  "5ef391d5403d7bdd": "{count, plural, other {더 보기({count}개 남음)}}",
   "c12871955b159db4": "{app}에서 확인함",
   "98b353c208fd7977": "확인함",
   "d65b870952bbe4f0": "이 체크 표시는 호스트가 아닌 여기에 보관됩니다",
@@ -7007,19 +6944,27 @@
     }
   ],
   "ce703d4ba40dc9b4": "스택 병합 중...",
+  "8a883c4fbc127b68": "스택 자동 병합을 켜는 중...",
   "ac7feb9c583b02a0": "스택 리베이스 중...",
   "cb0f63bbb0b68d94": "스택을 병합할 수 없습니다",
+  "5fb2a26ae31e8983": "스택 자동 병합을 켤 수 없습니다",
   "c8a943fa15a56b2b": "스택을 리베이스할 수 없습니다",
   "ec22caeb8b949ed1": "호스트가 리베이스를 거부했습니다. 리베이스는 깔끔하게 적용되지 않는 첫 커밋에서 멈춥니다.",
   "ead3e2bac1a8d231": "스택 병합 요청 완료",
+  "986d0dcbf4dd0098": "스택 자동 병합을 켰습니다",
   "d7079b5ac269c65e": "스택 리베이스됨",
   "5631b32be0ce48d3": "{host}에서 스택을 병합했거나 병합 대기열에 추가했습니다.",
+  "f3ed1f63c8a3eef2": "요구 사항이 충족되면 {host}에서 #{number}까지 스택을 병합합니다.",
+  "bd536a0a1754f6cb": "스택 자동 병합을 취소할 수 없습니다",
+  "bb90ac3b2f3a72d5": "호스트가 자동 병합 취소를 거부했습니다. 새로 고친 후 다시 시도하세요.",
   "2d3b55018a54287e": "호스트에서 스택을 확인하는 중…",
   "eea55205e46d2e3d": "스택 {number}, {size}개 중 {position}번째 레이어",
   "b6f729119107a145": "{count, plural, other {'#'{number}까지 스택을 {base}에 병합({term, select, mr {병합 요청} cr {변경 요청} other {풀 리퀘스트}} {count}개)}}",
   "d4bfcdc6bb7676a3": "{count, plural, other {{term, select, mr {병합 요청} cr {변경 요청} other {풀 리퀘스트}} {count}개를 병합할까요?}}",
+  "9c28753c777c37b7": "{count, plural, other {{term, select, mr {병합 요청} cr {변경 요청} other {풀 리퀘스트}} {count}개를 자동 병합할까요?}}",
   "b9f2a24a3757f6c9": "{count, plural, other {{term, select, mr {병합 요청} cr {변경 요청} other {풀 리퀘스트}} {count}개를 리베이스할까요?}}",
   "d1bcf19eb2753fff": "#{number}와(과) 그 아래의 병합되지 않은 레이어를 {method}(으)로 {base}에 병합합니다. {host}이(가) 병합하거나 대기열에 넣기 전에 규칙을 확인하고, 병합 후 남은 스택을 리베이스합니다.",
+  "a86b49982e18784d": "#{number}와(과) 그 아래의 병합되지 않은 레이어가 모두 {host}의 요구 사항을 충족하면 {method}(으)로 {base}에 병합합니다. 바로 병합될 수도 있습니다.",
   "31d2f22f5a282719": "원격 브랜치를 아래에서 위로 {base}에 리베이스합니다. 브랜치 기록이 다시 작성되고 검사가 다시 시작될 수 있습니다. 레이어 하나가 실패해도 이전 업데이트는 유지됩니다.",
   "a0adf78733c368ae": "스택 병합",
   "140dc384c58b74f3": "스택 리베이스",
@@ -7053,8 +6998,19 @@
     },
     ")"
   ],
+  "b1afda5c964deee4": [
+    "스택 자동 병합(",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ")"
+  ],
+  "33d18dda74f6d7b3": "스택 자동 병합 취소",
   "30440f98e929440a": "스택 리베이스",
   "13718a03e3144142": "병합할 모든 레이어가 열려 있고 검토 준비가 완료되어야 합니다.",
+  "012c67c7f1a99e33": "스택 자동 병합",
   "4aafe1baf113088a": "스택 병합",
   "0292da19054f2a04": "스택 불러오는 중…",
   "583869e6df57abeb": "이 풀 리퀘스트는 더 이상 스택에 없습니다.",
@@ -7280,6 +7236,9 @@
   "9b0647af63a7d8c1": "이전 변경 사항 승인됨",
   "abe99679224fea5e": "이전 변경 사항에 수정 요청됨",
   "6b31ad910278ff72": "이전 변경 사항의 검토 무시됨",
+  "425e4a3d6c5c2867": "{count, plural, other {{count}개 실패}}",
+  "fd63b391898889f9": "{count, plural, other {{count}개 조치 대기 중}}",
+  "948185631ef288e6": "{count, plural, other {{count}개 실행 중}}",
   "aaf22207b2f18c45": "{workflows, plural, other {워크플로 {workflows}개}} 및 {checks, plural, other {검사 {checks}개}} 작업 대기 중",
   "c51411813ebafcc1": "{count, plural, other {워크플로 {count}개 승인 대기 중}}",
   "4946778c8e18a1db": "{count, plural, other {검사 {count}개 작업 대기 중}}",
@@ -7514,6 +7473,7 @@
   "e4e5b75bba51396c": "Bearer 토큰(선택 사항)",
   "e62cedcbcdbafc75": "관리 키",
   "f1b3d0634ec035cb": "레이블(선택 사항)",
+  "b35256ca61016104": "소스 추가",
   "52814dd6f7d0a15c": "허브 추가",
   "27b770d3402abfa2": "고급",
   "584595dfcadab699": "아트워크",
@@ -7523,6 +7483,7 @@
   "d5dc7576fd468be7": "보통",
   "3141408bf3874e64": "넓게",
   "831badd18b64547e": "전체",
+  "6287212fed0deec6": "채팅에 맞춤",
   "a96255594ebf2ce3": "단어",
   "1ee44eb65708a8aa": "막대",
   "7670f789e0d8672a": "기본 제공 테마에만 아트워크가 표시되므로 이 테마는 버전 배지를 표시합니다.",
@@ -7540,12 +7501,11 @@
   "03338c6aec8edacd": "큰 화면에서 메시지와 입력창이 넓어질 수 있는 폭을 설정합니다.",
   "92785adb251da88c": "채팅 너비 기본값으로 재설정",
   "4d457bcce0c0e272": "채팅 너비",
-  "7d7f65967cc821e3": "HTML 미리 보기 너비",
+  "81f3a196537bbee0": "보통(기본값)",
   "70ce0af7f78d5957": "채팅의 HTML 미리 보기가 메시지보다 넓어질 수 있게 합니다. 메시지는 가운데에 유지됩니다.",
   "f2b119bf02ae2558": "HTML 미리 보기 너비 기본값으로 재설정",
-  "6287212fed0deec6": "채팅에 맞춤",
+  "7d7f65967cc821e3": "HTML 미리 보기 너비",
   "dc8e85ea0364649c": "채팅에 맞춤(기본값)",
-  "81f3a196537bbee0": "보통(기본값)",
   "e79e5388f669495f": "입력창에서 추론 수준을 High 같은 이름 또는 막대로 표시합니다.",
   "7f0365c7e4e8bcbf": "추론 수준 표시 기본값으로 재설정",
   "14bf40f765172a50": "추론 수준 표시",
@@ -7688,6 +7648,85 @@
   "3943d8479dc44551": "포그라운드 클라이언트가 없을 때 호스트 전원 상태를 확인합니다.",
   "d13f97c11d2f322b": "모두 재설정",
   "cc310b2ec0179edf": "백그라운드 활동 구성",
+  "e33b0703bd5de41f": "Beacon returned an invalid sign-in address. Refresh status and try again.",
+  "b5ef54dedce92290": "Could not open the browser. Try reopening sign-in.",
+  "d424f350a8961712": "The Beacon operation could not be completed. Refresh status and try again.",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "d8b0185e0f3b555a": "Beacon account",
+  "bae057d77f20d083": "Sign in with your organization in the browser on this device. Credentials stay on the selected environment. Remote environments require the browser to reach that environment's loopback callback.",
+  "d08dc5cd615ea7c1": "Beacon is unavailable. Refresh status and try again.",
+  "6b99caf751e0712e": "Beacon activation failed: previous runtime cleanup could not be completed.",
+  "3d9b3b18697821ce": "Beacon activation failed: the Aegis executable could not be resolved.",
+  "5f59ddfc81c58cc1": "Beacon activation failed: the authenticated Aegis runtime could not be started or verified.",
+  "48526dc7d8a13cb4": "Beacon activation failed: private runtime configuration could not be provisioned.",
+  "ca33cb3edfb06246": "Beacon activation failed: Aegis did not report authenticated server readiness.",
+  "b9890d18d602828c": "Beacon activation failed: private runtime isolation could not be prepared.",
+  "0b97be23fbd7871d": "Beacon activation failed: the Aegis process could not be started.",
+  "2910c7d229de4a5c": "Beacon activation failed: Aegis exited before server readiness was confirmed.",
+  "5733a2b6e067b52c": "Beacon activation failed: Aegis timed out before reporting server readiness.",
+  "a3e2456afb25342d": "Beacon activation failed: startup output exceeded the safe limit.",
+  "7af94e6c1b0cd6f6": "Beacon activation failed: runtime startup was cancelled.",
+  "b9618639aefbb776": "Beacon activation failed: the authenticated runtime health check failed.",
+  "349a42218c32adb8": "Beacon activation failed: the authenticated runtime model catalog could not be loaded or validated.",
+  "ef570efd90ece346": "Beacon activation failed: the runtime model catalog does not match the entitled cluster catalog.",
+  "ecccb2d771284641": "Beacon activation failed: managed provider settings could not be saved or validated.",
+  "19b3a76f8a8fccbc": "Beacon activation failed: the provider could not be registered.",
+  "7ea019d8a8062fae": "Beacon activation failed: the provider did not publish a ready model catalog.",
+  "e17702fb1ee2a430": "Beacon sign-in could not be completed.",
+  "0fa78a40012caa83": "Beacon discovery failed: account or cluster entitlement could not be verified.",
+  "ddc974c06a09b99a": "Beacon discovery failed: cluster configuration could not be loaded.",
+  "dc66e7f37d15c092": "Beacon discovery failed: model allowlist could not be verified.",
+  "f80caba1f681a4b7": "Beacon models request rejected authentication (HTTP 401).",
+  "e2e17cfc3e82596f": "Beacon models request denied access (HTTP 403).",
+  "7eb59868a0bbce8f": "Beacon models endpoint was not found (HTTP 404).",
+  "8fa787fca473c68f": "Beacon models request failed with an HTTP error.",
+  "331d79b6bed2524e": "Beacon models request failed: network, TLS, redirect, timeout, or invalid JSON response.",
+  "f309576bfc6ec1dd": "Beacon models response has an unsupported allowlist format.",
+  "50d208a3866a4584": "Beacon models response contains an empty allowlist.",
+  "207cbdc11a63cfe5": "Beacon models allowlist contains unsupported model identifiers.",
+  "37c9f3a1dedb5506": "Beacon discovery failed: runtime configuration is invalid or unsupported.",
+  "c8f1bf2a48046dc1": "Beacon runtime configuration is missing or empty.",
+  "b8c1f1c8ecfd9b3e": "Beacon runtime configuration exceeds the supported size limit.",
+  "d00b12c9cf3c9d1c": "Beacon runtime YAML is invalid or exceeds safe alias limits.",
+  "9cd4a444fafc2e45": "Beacon runtime configuration must contain a nonempty models array.",
+  "9531ffe52d039bee": "Beacon runtime configuration exceeds the supported model count.",
+  "4d043b6d60c96f78": "Beacon runtime model fields have unsupported types.",
+  "17b9fe61d941709c": "Beacon discovery failed: gateway origin or URL was rejected.",
+  "3e25365dfce0c3ea": "Beacon discovery failed: no unambiguous entitled coding models were found.",
+  "9c70df2f58bbed66": "Beacon discovery failed: model discovery could not be completed.",
+  "ebe7f7eb3cb3a8b5": "Cluster",
+  "ed431c89b3a49250": "Beacon cluster",
+  "8b993e6de57f2f76": "Select a cluster",
+  "d0c368d373dcfc31": "Connect to this environment",
+  "a697d09d9d25dd04": "준비됨",
+  "dc4b0638a6883dcb": "Still connecting",
+  "c11563e693e99883": "Sign in to Beacon",
+  "a02e0e723d1fe48e": "Checking Beacon...",
+  "70b883f557ecedac": "Activate Beacon models",
+  "0b2bd2d207318488": "Refresh status",
+  "4f550400a1623530": "Provider management permission is required to use Beacon.",
+  "7bc79b9a864dfad7": "Beacon 계정을 복원하고 모델을 활성화하는 중...",
+  "92a223dc2a1ab7b2": "If the native Beacon integration is unavailable, ask your administrator to install a server build with Beacon support on this environment. No terminal setup is needed here.",
+  "995df1d90868bc89": "Not signed in to Beacon.",
+  "5bd8b985a79a3af1": "Beacon sign-in is in progress in another session. Only that session can reopen or cancel it. Refresh status to check the result.",
+  "0d5c921e79fc006c": "Sign-in expired. Cancel and sign in again, or refresh status to check the result.",
+  "4b761df5f17ed41e": "Complete sign-in in your browser. This page checks for the callback automatically until sign-in expires.",
+  "aa2210dfffc00b87": "Reopen sign-in",
+  "ba58f96850068f18": "Cancel sign-in",
+  "cd496126bb3cd6ea": [
+    "Signed in as ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "42e8655960825587": "Beacon is enabled and ready to use in chat.",
+  "f88592d8c981df90": "Sign out of Beacon",
+  "2f1513fdf8e74662": "No tool-use models are available in this cluster.",
+  "4811262c294ce7d5": "Refresh models",
+  "5b0674f9b9283f5a": "Beacon account",
   "e116ed85458b6613": "고정 접두사",
   "575ae567e3b6ca3d": "의미 기반 접두사",
   "6675de66f9b3f71d": "사용자 지정 지침",
@@ -7842,16 +7881,15 @@
   "e1fcc4b74faaae02": "단축키 제거…",
   "efa55bbb1d3aa45e": "변경 사항 검토",
   "3e02b74615e20d82": "수동 설정",
-  "6626f3678a94812c": [
-    "중지하려면 Aegis Code에서 캡처를 끄세요. 키를 해제하려면 ",
+  "424fee6da71a5818": [
+    "Turn capture off in Aegis Code to stop it. Remove the shortcut from",
+    " ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    "에서",
-    " ",
-    "단축키를 제거하세요."
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "단축키를 추가했습니다",
   "bcdea6ebe1a65e63": "연결할 ChatGPT 계정",
@@ -7887,6 +7925,7 @@
   "5fff98fa978bd008": "{path}에 설치되었지만 아직 PATH에 없습니다. `t3`를 실행하려면 해당 폴더를 PATH에 추가하세요.",
   "dc06294dd4078b00": "제거",
   "b707d919dbf0222a": "설치",
+  "f5d986fad54b4670": "PATH에 추가",
   "9a284b5893dc04a2": "OpenRouter 모델",
   "c8361c16c47d5fb5": "받아쓰기 모델 검색",
   "d72eccdd92d4f989": "이 변경 사항을 저장할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
@@ -8025,7 +8064,6 @@
     },
     "(으)로 로그인했습니다."
   ],
-  "a697d09d9d25dd04": "준비됨",
   "71adc93e24141120": "확인 중...",
   "adb02e7b08c65a4a": "ChatGPT로 계속",
   "ad6392ce4488c5dc": "기존 CLI 사용",
@@ -8303,6 +8341,7 @@
   "fb6aec30fa6cb71c": "ID 파일",
   "314f73e9224b0f02": "선택 사항입니다. 각 환경에서 따로 확인됩니다.",
   "3c19380bfa6b6f38": "연결 테스트",
+  "fc05a3512bf05489": "확인 중…",
   "0b94a344e96fcd76": "이미 로컬에서 사용 가능",
   "6f07262f55e55748": "연결됨",
   "d0ff3301635f91ab": "오류 표시",
@@ -8339,7 +8378,6 @@
   "e6886a7f77b73a8e": "{platform} 사용할 수 없음",
   "b0b7610d9860d18d": "이 머신에 설정되지 않았습니다.",
   "f5b66c481aa3e4df": "편집",
-  "b35256ca61016104": "소스 추가",
   "3b20ef0670ae4b0b": "SSH로 연결된 머신",
   "121ccffacb6b8c6d": "Expo Simulators",
   "130b55a1410a8030": "Simlock 풀(알파)",
@@ -8365,7 +8403,7 @@
   "ead636d5ac1ea127": "{signal}을(를) 보내지 못했습니다.",
   "ce61f2be38d43077": "{signal}을(를) 보낼 수 없습니다",
   "497c6dcfe55b312e": "프로세스가 이미 종료되었습니다",
-  "43f5924e467db619": "이 프로세스는 T3 Server의 자식 프로세스가 아닙니다. 이미 종료되었을 수 있습니다.",
+  "831ea52e17878172": "The process is not a child of the Aegis Code server. It might already have exited.",
   "34129a7937593351": "진단을 보려면 환경을 연결하세요.",
   "d36455bbdd68ca55": "진단 액세스 확인 중…",
   "8285f89d29299305": "실행 중인 프로세스",
@@ -8607,6 +8645,52 @@
   "e8622c39abe68f9d": "기본값",
   "5383ef2d2c09cdf7": "글꼴 검색…",
   "ea08337bcadd35b4": "글꼴이 없습니다.",
+  "d0b86d60e395c469": "GitHub CLI 설정",
+  "374016a37d3d8212": "서버 호스트의 터미널에서 다음 명령을 실행하세요.",
+  "2acdceca787f721f": [
+    "Install or update ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " to ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " ",
+    "or newer."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian과 Ubuntu에는 오래된 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    "이(가) 포함되어 있으므로 이 명령으로 GitHub 패키지 저장소를 추가합니다. 다른 배포판에서는",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "Linux 설치 가이드"
+    },
+    "를 따르세요."
+  ],
+  "8a8b20bbd590f2d8": [
+    "사용 중인 시스템의 ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "설치 가이드"
+    },
+    "를 따르세요."
+  ],
+  "f4e5d03f2cefd51f": "로그인하세요. GitHub.com을 선택한 다음 웹 브라우저로 로그인하세요.",
+  "35bb69582210306e": "다시 스캔하여 새 로그인을 반영하세요.",
+  "eadfc57f78c59bdf": "다시 스캔",
   "d6ad43bc4b700a88": "지울 브라우저 프로필 데이터가 없습니다.",
   "ad8efd437b301a37": "시스템",
   "42e23caa6ef99cad": "라이트",
@@ -8733,9 +8817,13 @@
   "ed83b25c71c98a20": "각 프로젝트에 {tracker} {scope}을(를) 하나 이상 선택하세요. 해당 이슈는 저장소 자체 이슈와 함께 표시되며, 에이전트는 다른 {scope}을(를) 지정받지 않으면 첫 번째 {scope}에 새 이슈를 만듭니다.",
   "19c2d5e81ff8f89a": "{project}의 {tracker} {scope}",
   "68e061510b765772": "바인딩되지 않음",
+  "99d51127f573296b": "다른 계정",
+  "8ec2c57414669b79": "두 번째 {tracker} 워크스페이스 또는 사용자를 연결합니다.",
+  "99963c0142e17f00": "새 {tracker} 계정용입니다.",
   "a2d95d39d3398bda": "자격 증명 거부됨",
   "9eae463720500113": "서버에 저장됩니다.",
   "b6e27ab2537ef874": "새로 만들기",
+  "6d8e4ebc889bace9": "계정 추가",
   "13ef526271b0f5d4": "모든 조건 지우기",
   "d1938a629f039515": "조건 제거",
   "84a605b241ce65b7": "그룹과 조건 제거",
@@ -8881,6 +8969,10 @@
   "f0e853acd2006d53": "연결된 환경",
   "ef10c2dff987f3ea": "이 서버 T3 홈의 workflows 폴더에 있는 파일로 여러 단계의 워크플로를 실행합니다. 명령 팔레트에서 엽니다. 꺼져 있는 동안에는 그 폴더의 어떤 것도 실행되지 않으며, 실행은 다시 켤 때까지 기다립니다.",
   "2dadb2359422121c": "워크플로",
+  "933dabf0700708af": "각 워크플로가 기록에 보관하는 건너뛴 실행 수입니다. 오래된 건너뛴 실행은 삭제되며, 무언가를 수행한 실행은 항상 보관됩니다.",
+  "f172d7e5deb24f75": "보관할 건너뛴 실행을 기본값으로 재설정",
+  "ba94015389f327bc": "보관할 건너뛴 실행",
+  "d52b3d6bf9f2a013": "혼합",
   "13e86eb5d8287a71": "Claude 또는 Codex 턴이 끝난 뒤 빈 입력창에 예상되는 다음 메시지를 표시합니다. Tab을 누르면 사용합니다. 제안마다 요금제에서 캐시된 요청이 하나 더 발생합니다. Codex 0.165 이상이 필요합니다. Claude 스레드는 다시 시작하면 업데이트됩니다.",
   "d4b2a2ec812aafb0": "다음 프롬프트 제안",
   "298c7150a7621c80": "Simlock 기기 호스트",
@@ -8888,7 +8980,6 @@
   "f9904f78d3003f58": "빠른 워크트리 체크아웃",
   "9c2f647882522302": "선택한 컴퓨터의 에이전트 피드백 모드가 서로 다릅니다.",
   "31bbf7bf8c0a5279": "에이전트 피드백",
-  "d52b3d6bf9f2a013": "혼합",
   "ec7623deed751c05": [
     "브라우저에서 실시간으로 지켜보고 승인한 메시지를 보낼 수 있는 게스트와 스레드를 공유합니다. T3 Connect가 필요합니다. 로그인한 뒤",
     " ",
@@ -9024,10 +9115,6 @@
   "0be6b2546df12f66": "중지",
   "7dbd7e8943e8931f": "마이크 여는 중…",
   "efa31f38b611e912": "이 녹음을 재생할 수 없습니다. 다시 녹음해 보세요.",
-  "0cebac0a2a6bdc99": "iPhone 및 iPad",
-  "d797c9687a256a50": "휴대폰이나 태블릿에서 서버에 연결하세요.",
-  "c21858dee1b62639": "{store} 링크",
-  "cdcdc54a444a3636": "휴대폰 카메라로 스캔하세요.",
   "b8b59c61a8422a9c": [
     "Aegis Code에서 여러 ",
     {
@@ -9225,6 +9312,28 @@
   "d2ad2df4c015f417": "그룹화 규칙은 각 체크아웃이 사이드바의 프로젝트 그룹에 합쳐지는 방식을 결정합니다. 변경하면 체크아웃이 다른 프로젝트로 이동할 수 있습니다.",
   "0bdf6ae2117b6c23": "설정을 찾을 수 없나요? 위에서 이 프로젝트를 선택한 채로 다른 설정 페이지로 이동하세요.",
   "3310e10f1efdc9bd": "아이콘 선택",
+  "a9cb97fca6a6576b": "생성 명령",
+  "90f45a354884ccdd": "제거 명령",
+  "0cdc8cdbed3e5eae": "워크트리 레이아웃",
+  "c17b25519e2b194e": "워크트리 레이아웃 명령을 불러올 수 없습니다",
+  "78e308ada516928b": "명령을 승인하지 못했습니다",
+  "a0c772d32a233da6": "승인을 취소하지 못했습니다",
+  "5ccd5614c65f8d1f": "{kind} 명령의 승인 취소",
+  "80c3794a5fa12f3a": "{kind} 명령 승인",
+  "f206891e124c77b0": [
+    "이 프로젝트의 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3.json"
+    },
+    "은 자체 명령으로 워크트리 스레드를 준비합니다. 명령은 이 환경의 컴퓨터에서 내 권한으로, 여기서 승인한 내용 그대로만 실행됩니다. 내용이 바뀐 명령은 다시 승인해야 합니다."
+  ],
+  "8e73b883d41d4102": "끔",
+  "f6a91589456cca50": "승인됨",
+  "c92657bb7f2293ff": "승인 필요",
+  "f1e5c1be1ac92361": "승인",
+  "fcb5f3c4d4753326": "이 연결에서는 명령을 승인할 수 없습니다. 터미널을 사용할 수 있는 클라이언트를 사용하세요.",
   "65ccf4f8e049003e": "이름, 아이콘, 체크아웃, 작업을 관리할 프로젝트를 선택하세요.",
   "067beea7d8f6e2c9": "모든 환경 표시",
   "1bf6da50131340d4": "강조 색상 색조",
@@ -9262,6 +9371,7 @@
   "99bb27b91bab1824": "계정 변경",
   "bab85ed5989ef4df": "로그인 다시 시도",
   "8c4f4ec4de08ed72": "연결",
+  "4681c4c9541539a4": "로그인",
   "032f6dd7ca55ec6f": "{environment}에서 {provider} 로그아웃할까요? 이 로그인을 공유하는 실행 중인 스레드가 중지됩니다. 스레드 기록은 유지됩니다.",
   "58239cd7288bdc37": "제공자 로그인 터미널을 더 이상 사용할 수 없습니다.",
   "99fff7aa0034e316": "제공자 로그인 터미널에 입력을 보낼 수 없습니다.",
@@ -9363,6 +9473,13 @@
     "을(를) 사용하지만 이 빌드에서는 사용할 수 없습니다. 구성은 보존됩니다."
   ],
   "b534d4cd528ede39": "모델 기본 설정과 사용자 지정 모델은 선택한 환경에 저장되며 연결된 기기 간에 공유됩니다.",
+  "724baefb1716842b": "MCP servers",
+  "d80a2da81908e9f9": "Unknown transport",
+  "f62db7ca5ce71d28": "사용",
+  "0b236f40b2a852aa": "사용 안 함",
+  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
+  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
+  "b23637a6f3b224c3": "No MCP servers configured.",
   "caaef21e8722857d": "빠른 모드",
   "a860db2b1bb3aa31": "추론 없음",
   "3b67fce5df949e14": "모델 슬러그를 입력하세요.",
@@ -9593,8 +9710,6 @@
   "e07fa9933c316dab": "배터리",
   "cd03f1a6d9d79875": "외부 전원",
   "7918a964c1578170": "저전력 모드",
-  "f62db7ca5ce71d28": "사용",
-  "0b236f40b2a852aa": "사용 안 함",
   "6318d52001c1021f": "유휴",
   "a8b0545544a81b2d": "활성",
   "51a1d52c0e4eb89a": "세션",
@@ -10040,23 +10155,7 @@
   "cf0f7fc3df26fa75": "상태 및 메시지",
   "3bf40445a706e4c9": "모두",
   "840497a2b41e60a3": "안 함",
-  "91f76d566351a1ed": "업데이트를 확인할 수 없습니다",
-  "51afa46ca07c002e": "업데이트 확인에 실패했습니다.",
-  "9cedd1912bb1ce88": "업데이트를 설치할 수 없습니다",
-  "8c24e88e226fce57": "설치에 실패했습니다.",
-  "132b21b672824737": "업데이트를 확인할 수 없습니다",
-  "d1c62f207937d80b": "업데이트 확인에 실패했습니다.",
-  "5004547dc22a40db": "다운로드",
-  "7d04c4f0bdb67741": "최신 상태",
-  "943047215ad556d5": "업데이트 확인",
-  "a474bef3f2ff5815": "업데이트가 있습니다.",
   "8bf01d9bb1aee8ad": "애플리케이션의 현재 버전입니다.",
-  "04252d1e180b2731": "{policy} Nightly 빌드를 사용할 수 없습니다. 계속 업데이트를 받으려면 Stable로 전환하세요.",
-  "7636fc45b55353dd": "{policy} Nightly 빌드를 사용할 수 없습니다.",
-  "c14b0386a7b5ea1e": "{count, plural, other {머신 {count}대가 아직 {track}을(를) 실행합니다.}}",
-  "d549b07e6da417d6": "이 앱과, 대상 릴리스가 데이터베이스를 지원하는 연결된 모든 머신을 전환합니다.",
-  "a7963e0a4a243657": "업데이트 트랙",
-  "0dbc9c6e12b33a8f": "호스팅된 앱의 릴리스 채널을 전환합니다.",
   "fe5ee6266a8106e0": "테마",
   "3540317917c8f48b": "시스템 설정 따르기",
   "64c8eaaee17ddc77": "테마 혼합",
@@ -10212,10 +10311,6 @@
   "6ab786aa02ec6eef": "Aegis Code가 수집하는 익명 사용 데이터를 포함해 데이터를 처리하는 방법입니다.",
   "e741b1ab9396053a": "데이터를 처리하는 방법입니다. {telemetryOff}",
   "4d38b1b6af9dab80": "Aegis Code에서 사용하는 종속성, 에셋, 선택적 도구에 대한 고지입니다.",
-  "e39a57514be028e9": "검토",
-  "7c0512387c3a42ea": "Stable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "최신",
   "cbf6a6bbc17e75e1": "이 앱이 활성 상태일 때 다른 스레드가 완료되거나 실패하거나, 입력 또는 승인이 필요하면 토스트 알림을 표시합니다.",
   "83ca942c7163904f": "여러 환경에 있는 같은 저장소를 하나로 묶어 표시합니다.",
   "609da998ca13521e": "사이드바 프로젝트 선택기와 명령 팔레트에 표시되는 프로젝트 순서입니다.",
@@ -10768,6 +10863,21 @@
       ]
     }
   ],
+  "e5bddd90a6686c50": [
+    "이 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 로그인 대신 위에 저장된 토큰이 사용됩니다. ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "을(를) 사용하려면 토큰을 제거하세요."
+  ],
   "216ea20c7b110871": [
     {
       "i": 1,
@@ -11090,7 +11200,6 @@
   "b0d0aebadc521ed1": "저장된 브라우저 캡처를 이 일수가 지나면 삭제합니다. 오래된 캡처 링크는 더 이상 열리지 않습니다.",
   "fe4208562792c313": "오래된 순환 로그 삭제",
   "8debac9c8e9cff47": "비활성 순환 로그 파일을 이 일수가 지나면 삭제합니다. 현재 로그는 유지됩니다.",
-  "8e73b883d41d4102": "끔",
   "80d58a3fd4e4212a": "프로젝트",
   "de770505be25f1ff": "폴더",
   "ada7b9a4d96959d2": "스레드",
@@ -11466,23 +11575,6 @@
   "404f92786aa9a22f": "코드 블록, 변경 사항, 파일 미리 보기, 터미널입니다.",
   "5897f301f96f8abe": "타이포그래피",
   "eb72dbf46620a039": "{title} 글꼴 패밀리",
-  "9f3126cbc5f8231f": "이 환경의 npm 레지스트리에서 최신 {label} 릴리스를 찾을 수 없습니다.",
-  "ddc1bd4973399c8d": "릴리스 확인 중…",
-  "9ddd2f9f1c9367bc": "{label}(으)로 전환할 수 없습니다",
-  "3d71fc8318449b6c": "이 앱은 {version} 이상을 다운로드하지 않았습니다. 다운로드된 항목이 없습니다.",
-  "e352bf3e07df7627": "이 앱은 {version} 이상이 아닌 {downloaded}을(를) 다운로드했습니다.",
-  "323a2afc72792c03": "{label}(으)로 전환할까요?",
-  "1c266579b2e53889": "여기에서는 이 앱의 업데이트가 꺼져 있으므로 전환하려면 직접 다시 설치하세요.",
-  "f74e6c5029f56885": "다시 시작한 후 Aegis Code가 다시 열리지 않으면 직접 여세요.",
-  "13ac42dfcb138399": "{label}(으)로 전환",
-  "8260b80501b07b13": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "(으)로 전환"
-  ],
   "39f64d971ba424b5": "구성된 사용량 소스가 없습니다.",
   "dbd877abdc2c7c81": "HTTP 할당량 소스",
   "4cf6a373a7535324": "{name} · 사용 안 함",
@@ -11765,6 +11857,7 @@
   "4ec62c39ca3192bf": "소스 제어 및 이슈",
   "f2bf529f85e05494": "공유 및 액세스",
   "7cf24feddad00a5e": "환경설정",
+  "2632f324dc2d9c48": "에이전트",
   "58058320796d28f6": "코드",
   "1a07e4d043f5df4e": "연결",
   "d8cd577c915539bd": "{label} 계정 및 토큰",
@@ -11817,9 +11910,6 @@
   "6826fa9579c22035": "베타 공유 게스트 초대 링크 팀원 지켜보기 T3 Connect 터널",
   "f10c06cba0cdf7fe": "베타 다른 머신 연결 vps 피어 에이전트 원격 작업 위임",
   "bc0b409d89ce086e": "베타 워크플로 workflow 지속 실행 자동화 단계 일정 webhook 폴더",
-  "933dabf0700708af": "각 워크플로가 기록에 보관하는 건너뛴 실행 수입니다. 오래된 건너뛴 실행은 삭제되며, 무언가를 수행한 실행은 항상 보관됩니다.",
-  "f172d7e5deb24f75": "보관할 건너뛴 실행을 기본값으로 재설정",
-  "ba94015389f327bc": "보관할 건너뛴 실행",
   "4b2669dcdb7d3776": "워크플로 기록 보관 삭제 오래된 건너뛴 실행 webhook workflow history retention skipped runs",
   "4a21cf825a2045b0": "베타 탭 자동 완성 다음 메시지 예측 Claude Codex 고스트 텍스트",
   "fea2dc36585c4a20": "Simlock 기기 호스트(알파)",
@@ -11880,12 +11970,9 @@
   "de504407a9dfe3bd": "확인 데스크톱 앱 종료 바로 길게 누르기 두 번 클릭 두 번 누르기",
   "a8a6da6439b8333e": "생성된 스레드 제목 소스 제어 콘텐츠 기본 제공자",
   "0c5fc3b5e41e1956": "생성된 스레드 제목 프롬프트 사용자 지정 스타일 이름 지정 이름 바꾸기 다시 생성",
-  "a83570bcb45d8fa1": "정보 업데이트 확인 다운로드 설치 업그레이드 릴리스",
-  "d65bdf6748801734": "릴리스 채널 안정 latest nightly 사전 릴리스",
+  "32e9d959ff2dbead": "about version",
   "0767c794edea8f03": "t3 명령",
   "46dd4dc08c1e552f": "CLI 터미널 셸 경로 설치 명령줄",
-  "86479042bae0e2db": "모바일 앱",
-  "dc2a999ca67ccf31": "휴대폰 태블릿 iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "시작 페이지",
   "df9fa3a9cb004b9b": "온보딩 설정 첫 실행 시작하기 에이전트 프로젝트 가져오기",
   "3188bc3b3c4508bc": "개인정보 처리방침",
@@ -11902,6 +11989,8 @@
   "dd95128501e22145": "캡처 깜박임",
   "9f5280c955132ee1": "캡처 애니메이션",
   "f8d32e19131fd5b3": "에이전트 CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google 로그인 로그아웃 설치 구독 인스턴스 인증 API 키 모델 구성 바이너리 경로 구성 디렉터리 codex_home 섀도 홈 엔드포인트 인수 환경 변수 표시 이름 강조 색상 사용자 지정 즐겨찾기 숨김 자동 압축 네이티브 세션 가져오기 재개",
+  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration",
+  "dc2f380c7cb2ca2a": "Beacon SSO organization sign in sign out account clusters models OpenCode",
   "ad371af21e5b4b01": "사용량 제공자",
   "9d9d31a4f3d5ff69": "사용량 소스 CLIProxyAPI CLI 프록시 허브 할당량 구독 한도 관리 키 추가 제거",
   "d65fa0946585b245": "텍스트 생성기",
@@ -11995,9 +12084,12 @@
   "8d7631ea8e21d4f8": "단축키 누르기…",
   "d39dd343104c5458": "단축키 변경",
   "9c73aa0c2e2b4e7d": "단축키 선택",
+  "44fc49ef9a76b056": "GitHub 로그인을 시작할 수 없습니다",
+  "2aeee8581b2cf7cd": "이 스레드에는 사용할 수 있는 프로젝트 터미널이 없습니다.",
   "300a948f90c4d75c": "뒤로",
   "2a50e229df85d553": "앞으로",
   "a5a304252d65abb8": "Aegis Code 홈",
+  "da40bbee1190709b": "GitHub CLI에 로그인",
   "8e9626aa27cb188a": "이슈",
   "9d2fc1003e82feb1": "사용량",
   "20283eb1dd6119f9": "{count, plural, other {첨부 파일 {count}개}}",
@@ -12081,7 +12173,12 @@
   "013b586a2034d312": "다시 시작하여 업데이트",
   "a1b70697eafe0049": "업데이트를 다운로드할 수 없습니다",
   "a53d086586e11297": "업데이트 다운로드를 시작할 수 없습니다",
+  "9cedd1912bb1ce88": "업데이트를 설치할 수 없습니다",
   "2971acb8cc26d54a": "업데이트 확인 중…",
+  "91f76d566351a1ed": "업데이트를 확인할 수 없습니다",
+  "51afa46ca07c002e": "업데이트 확인에 실패했습니다.",
+  "132b21b672824737": "업데이트를 확인할 수 없습니다",
+  "d1c62f207937d80b": "업데이트 확인에 실패했습니다.",
   "a500f32fad5e7ebb": "일부 항목을 업데이트할 수 없습니다",
   "bdb3f19ad674d592": "{tooltip}: {detail}",
   "0890f74435af5a97": "업데이트 릴리스 노트",
@@ -12110,14 +12207,12 @@
   "c1a9fe8e24876f1d": "{count, plural, other {실행 중인 스레드 {count}개가 중단됩니다.}}",
   "ecdf5f108ecc71d0": "{count, plural, other {{count}개는 다시 시작한 후 재개할 수 있습니다.}}",
   "0576c87870fb6389": "업데이트",
-  "948185631ef288e6": "{count, plural, other {{count}개 실행 중}}",
   "3d9a2f6b9c114039": "제공자",
   "f4baf8deafbb227d": "건너뜀",
   "f938bb483eb3d189": "마지막에 다시 시작",
+  "5edb00d33430bc5f": "해당 기기에서 Aegis Code를 업데이트하세요",
   "9bca02be2b4d612a": "연결되지 않음",
   "2dcc418b6a13b83c": "수동 업데이트 필요",
-  "5edb00d33430bc5f": "해당 기기에서 Aegis Code를 업데이트하세요",
-  "3c3348c36a2695af": "해당 기기에서 업데이트 트랙을 변경하세요",
   "fa8faa732a2688ef": "{channel} 채널",
   "e65649675cb4cbaa": "꺼짐",
   "a1e7c08d9ef315c7": "불러오는 중",
@@ -12134,6 +12229,7 @@
   "3ac986d604a2ad62": "이 앱은 전환할 수 없습니다. 서버가 연결되어 있지 않아 데이터베이스를 확인할 수 없습니다.",
   "3bbb6e9ade0cf7e1": "그곳에서 `{command}`를 실행하세요",
   "e7194946af611278": "미리 보기 빌드를 실행 중",
+  "3c3348c36a2695af": "해당 기기에서 업데이트 트랙을 변경하세요",
   "f5eac23351c99297": "해당 Mac에서 Mac 앱을 전환하세요",
   "d7444fbde9a80f04": "<1분",
   "09c1af20e9323765": "{seconds}초 후 다시 시작",
@@ -12460,6 +12556,8 @@
   "b8dcbc93a2ca1861": "이 실행에 더 이상 포함되지 않습니다.",
   "115c69de3202f664": "열기",
   "644eafa9048b62df": "{count, plural, =1 {1번째 시도} =2 {2번째 시도} =3 {3번째 시도} other {{count}번째 시도}}",
+  "0398ca6c1d24b92d": "대기 중, 다음 차례",
+  "0af6d5ffd5166214": "{count, plural, other {대기 중, 앞에 {count}개}}",
   "e39f89c909df4db0": "실행을 재개할 수 없습니다",
   "865f034346b82f47": "{title}을(를) 취소할까요? 에이전트가 중지되며 이 실행은 재개할 수 없습니다.",
   "6bc75632fd9c9136": "실행을 취소할 수 없습니다",
@@ -12486,11 +12584,17 @@
   "dd7a1e58c2553933": "{duration} 후 깨어남",
   "95cc952724dd7310": "곧 깨어남",
   "3cc34921c0128593": "실행 중",
-  "e777db2880f53a46": "응답 없음",
   "dc90739d391a5e67": "내 답변: {choice}",
+  "4e96712d839ccbff": "{who}의 답변: {choice}",
+  "e777db2880f53a46": "응답 없음",
+  "201490988858b511": "{by}에서 철회함",
   "389f2563b5b763fd": "빠른 단계",
+  "99451a5d2d40440f": "{by}에서 철회했습니다.",
+  "3ee30a50b70fffab": "{by}에서 철회했습니다: {reason}",
+  "92e129bf413a1220": "철회됨",
   "a41c8d758121ad81": "슬립",
   "9db248b770096984": "대기",
+  "49be26a27dcb30e5": "대기함",
   "c76124517af28686": "{duration}째 실행 중",
   "89102905bf09b0e8": "실시간 보기",
   "bdf338cdff4118f0": "대화 기록",
@@ -12524,6 +12628,46 @@
   "8bffb377e2a6a7de": "해당 버전이 더 이상 등록되어 있지 않음",
   "f92d9132f7b85d1a": "단계를 불러오는 중…",
   "6ebc59f64c761a49": "아직 아무것도 없습니다.",
+  "19097cfb8f5a79cf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "의 답변: ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    }
+  ],
+  "e7bbf693910057bf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "의 답변: ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    },
+    ": ",
+    {
+      "i": 4,
+      "k": "_gt_value_4",
+      "v": "v"
+    }
+  ],
   "a759dccd157d7dae": [
     "내 답변: ",
     {
@@ -12554,6 +12698,15 @@
       "v": "v"
     }
   ],
+  "3759768c5d342c22": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ",
+    "답변됨"
+  ],
   "c98009be9a273b31": "실행 열기",
   "c8eb9be36d4d51ad": [
     {
@@ -12579,6 +12732,14 @@
   ],
   "02dfe6c63fd0b8a1": "이유 추가",
   "19abd94828a3bdbc": "먼저 에이전트에게 묻기",
+  "e114d37b32ab0dc7": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "에는 이유가 필요합니다."
+  ],
   "a18721fa8f328361": "확인 필요",
   "bbf24e7920c1e86b": "실행 중",
   "8d6e18d2ad832db6": "전체",
@@ -12593,13 +12754,23 @@
   "b6409289e0c9a4dd": "워크플로",
   "035cb02ca1ae4952": "워크플로 {count}개 전체",
   "8eeb9cb07d7c59e1": "질문 유형",
-  "e4d1316c85ed7066": "이 유형의 질문이 없습니다.",
   "e2131cbec8accfe3": "모든 유형",
   "46d614fa7b4bf1e5": "워크플로 실행",
   "1c635faa2fb45b8b": "아직 실행된 적이 없습니다.",
+  "e4d1316c85ed7066": "이 유형의 질문이 없습니다.",
   "156ff7b625287a1e": "건너뛴 항목 숨기기",
   "69b985b97ab45e6b": "건너뛴 항목 {count}개 표시",
   "2400254d362de84d": "워크플로 실행을 불러오는 중…",
+  "cae5c3205c01d062": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "워크플로 파일에 문제가 있습니다."
+    },
+    " ",
+    "마지막으로 불러온 버전이 계속 실행됩니다."
+  ],
+  "ed8ce6ebc73dc12d": "파일 열기",
   "145e1f7503ba3b2c": [
     "이 환경에는 해당 링크의 실행이 없습니다.",
     " ",
@@ -12625,16 +12796,6 @@
       "c": "가이드 읽기"
     }
   ],
-  "cae5c3205c01d062": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": "워크플로 파일에 문제가 있습니다."
-    },
-    " ",
-    "마지막으로 불러온 버전이 계속 실행됩니다."
-  ],
-  "ed8ce6ebc73dc12d": "파일 열기",
   "5d8d278ff828102d": "모든 워크플로",
   "3b0f1659172107e4": "모든 유형",
   "39459da07479f482": "에이전트",
@@ -12642,7 +12803,7 @@
   "c512071143a5ba32": "이 스레드는 더 이상 존재하지 않습니다.",
   "ed169d23683fb6ac": "스레드를 불러오는 중…",
   "290e0ab40b87dc17": "워크플로 탐색 경로",
-  "683dd9831e54edc0": "환경",
+  "c73f7f9f1ac970f4": "Environment",
   "34ad53646f06ed80": "워크플로가 꺼져 있습니다",
   "8f6589c9e0ac5d4e": "연결된 환경 없음",
   "744127f8dfad7d22": "환경을 연결하면 해당 환경의 워크플로 실행을 볼 수 있습니다.",
@@ -12777,213 +12938,5 @@
   "27d76249d09eb69f": "검토 가이드 준비됨",
   "faa3bb26abb39c93": "검토 가이드 실패",
   "b7df38b7d8792d78": "가이드 열기",
-  "9e91e9a77b664e4e": "검토 가이드를 시작할 수 없습니다",
-  "99d51127f573296b": "다른 계정",
-  "8ec2c57414669b79": "두 번째 {tracker} 워크스페이스 또는 사용자를 연결합니다.",
-  "99963c0142e17f00": "새 {tracker} 계정용입니다.",
-  "6d8e4ebc889bace9": "계정 추가",
-  "8a883c4fbc127b68": "스택 자동 병합을 켜는 중...",
-  "5fb2a26ae31e8983": "스택 자동 병합을 켤 수 없습니다",
-  "986d0dcbf4dd0098": "스택 자동 병합을 켰습니다",
-  "f3ed1f63c8a3eef2": "요구 사항이 충족되면 {host}에서 #{number}까지 스택을 병합합니다.",
-  "bd536a0a1754f6cb": "스택 자동 병합을 취소할 수 없습니다",
-  "bb90ac3b2f3a72d5": "호스트가 자동 병합 취소를 거부했습니다. 새로 고친 후 다시 시도하세요.",
-  "9c28753c777c37b7": "{count, plural, other {{term, select, mr {병합 요청} cr {변경 요청} other {풀 리퀘스트}} {count}개를 자동 병합할까요?}}",
-  "a86b49982e18784d": "#{number}와(과) 그 아래의 병합되지 않은 레이어가 모두 {host}의 요구 사항을 충족하면 {method}(으)로 {base}에 병합합니다. 바로 병합될 수도 있습니다.",
-  "b1afda5c964deee4": [
-    "스택 자동 병합(",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ")"
-  ],
-  "33d18dda74f6d7b3": "스택 자동 병합 취소",
-  "012c67c7f1a99e33": "스택 자동 병합",
-  "4a18481bea4b4ad5": "{environmentLabel}에 새 기기가 로그인했습니다",
-  "4144ab6aa487528a": "{device}이(가) {product}를 통해 연결되었습니다. 본인이 아니라면 확인하세요.",
-  "a10cfdb27152c757": "{count, plural, other {기기 {count}대}}가 {product}를 통해 연결되었습니다. 본인이 아니라면 확인하세요.",
-  "e0856d6a402ad821": "{organization}의 정책상 프로젝트의 워크트리 레이아웃 명령을 사용할 수 없습니다.",
-  "206811f6f441bfc7": "이 프로젝트는 자체 명령으로 워크트리를 준비하지만, 지금 작성된 내용은 아직 아무도 승인하지 않았습니다. 이 연결에서는 승인할 수 없습니다. 터미널을 사용할 수 있는 클라이언트에서 승인하세요.",
-  "b8087c9a70c26da9": "워크트리 레이아웃 명령을 승인하지 못했습니다.",
-  "49eda70cfd56e621": "워크트리 스레드가 시작될 때와 해당 폴더가 복원될 때 실행됩니다",
-  "188ccaa1199f5611": "스레드의 워크트리가 제거될 때 실행됩니다",
-  "7e8476e7306acabe": "이 프로젝트가 워크트리 명령을 실행하도록 허용할까요?",
-  "8e11914556fd8b13": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "은(는) ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3.json"
-    },
-    "의 자체 명령으로 워크트리 스레드를 준비합니다. 명령은 이 환경의 컴퓨터에서 내 권한으로, 에이전트 샌드박스 밖에서 실행됩니다. 명령 내용이 바뀔 때마다 다시 묻습니다."
-  ],
-  "46807acd02a4ff72": "승인하고 계속",
-  "a9cb97fca6a6576b": "생성 명령",
-  "90f45a354884ccdd": "제거 명령",
-  "78e308ada516928b": "명령을 승인하지 못했습니다",
-  "a0c772d32a233da6": "승인을 취소하지 못했습니다",
-  "0cdc8cdbed3e5eae": "워크트리 레이아웃",
-  "c17b25519e2b194e": "워크트리 레이아웃 명령을 불러올 수 없습니다",
-  "5ccd5614c65f8d1f": "{kind} 명령의 승인 취소",
-  "80c3794a5fa12f3a": "{kind} 명령 승인",
-  "f206891e124c77b0": [
-    "이 프로젝트의 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3.json"
-    },
-    "은 자체 명령으로 워크트리 스레드를 준비합니다. 명령은 이 환경의 컴퓨터에서 내 권한으로, 여기서 승인한 내용 그대로만 실행됩니다. 내용이 바뀐 명령은 다시 승인해야 합니다."
-  ],
-  "f6a91589456cca50": "승인됨",
-  "c92657bb7f2293ff": "승인 필요",
-  "f1e5c1be1ac92361": "승인",
-  "fcb5f3c4d4753326": "이 연결에서는 명령을 승인할 수 없습니다. 터미널을 사용할 수 있는 클라이언트를 사용하세요.",
-  "7150557773b3818b": "대기 중",
-  "efbeb3993ee2c3f5": "{pool} 대기 중",
-  "0398ca6c1d24b92d": "대기 중, 다음 차례",
-  "0af6d5ffd5166214": "{count, plural, other {대기 중, 앞에 {count}개}}",
-  "49be26a27dcb30e5": "대기함",
-  "4e96712d839ccbff": "{who}의 답변: {choice}",
-  "19097cfb8f5a79cf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "의 답변: ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    }
-  ],
-  "e7bbf693910057bf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "의 답변: ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    },
-    ": ",
-    {
-      "i": 4,
-      "k": "_gt_value_4",
-      "v": "v"
-    }
-  ],
-  "3759768c5d342c22": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " ",
-    "답변됨"
-  ],
-  "e114d37b32ab0dc7": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "에는 이유가 필요합니다."
-  ],
-  "91aadfc843c600de": "Google 계정 확인",
-  "201490988858b511": "{by}에서 철회함",
-  "99451a5d2d40440f": "{by}에서 철회했습니다.",
-  "3ee30a50b70fffab": "{by}에서 철회했습니다: {reason}",
-  "92e129bf413a1220": "철회됨",
-  "7bc79b9a864dfad7": "Beacon 계정을 복원하고 모델을 활성화하는 중...",
-  "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models",
-  "d0b86d60e395c469": "GitHub CLI 설정",
-  "374016a37d3d8212": "서버 호스트의 터미널에서 다음 명령을 실행하세요.",
-  "b80bc27905c8c218": [
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    "을(를) 설치하거나",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " 이상으로 업데이트하세요."
-  ],
-  "6a89bacb4d94ceb4": [
-    "Debian과 Ubuntu에는 오래된 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    "이(가) 포함되어 있으므로 이 명령으로 GitHub 패키지 저장소를 추가합니다. 다른 배포판에서는",
-    " ",
-    {
-      "t": "ExternalLink",
-      "i": 2,
-      "c": "Linux 설치 가이드"
-    },
-    "를 따르세요."
-  ],
-  "8a8b20bbd590f2d8": [
-    "사용 중인 시스템의 ",
-    {
-      "t": "ExternalLink",
-      "i": 1,
-      "c": "설치 가이드"
-    },
-    "를 따르세요."
-  ],
-  "f4e5d03f2cefd51f": "로그인하세요. GitHub.com을 선택한 다음 웹 브라우저로 로그인하세요.",
-  "35bb69582210306e": "다시 스캔하여 새 로그인을 반영하세요.",
-  "eadfc57f78c59bdf": "다시 스캔",
-  "e5bddd90a6686c50": [
-    "이 ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 로그인 대신 위에 저장된 토큰이 사용됩니다. ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "을(를) 사용하려면 토큰을 제거하세요."
-  ],
-  "44fc49ef9a76b056": "GitHub 로그인을 시작할 수 없습니다",
-  "2aeee8581b2cf7cd": "이 스레드에는 사용할 수 있는 프로젝트 터미널이 없습니다.",
-  "da40bbee1190709b": "GitHub CLI에 로그인",
-  "724baefb1716842b": "MCP servers",
-  "d80a2da81908e9f9": "Unknown transport",
-  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
-  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
-  "b23637a6f3b224c3": "No MCP servers configured.",
-  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration"
+  "9e91e9a77b664e4e": "검토 가이드를 시작할 수 없습니다"
 }

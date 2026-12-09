@@ -25,6 +25,7 @@
   "986b0873f913a840": "Policyn för {organization} tillåter inte webhook-uppgifter.",
   "eebc538e25b09fe2": "Policyn för {organization} tillåter inte import av cookies från webbläsare.",
   "7642a133db05f164": "{organization}s policy tillåter inte att den här datorns lokala servrar öppnas på andra enheter.",
+  "e0856d6a402ad821": "Policyn för {organization} tillåter inte projekts layoutkommandon för worktrees.",
   "39f6771b49f9b3b6": "Använd standard",
   "45bb0e90e1c42046": "När du kommer tillbaka",
   "d8fa0a55446bbb0d": "Innan cachen går ut (beta)",
@@ -71,6 +72,7 @@
   "cd03eb1b84271c02": "Agent",
   "bfe1a60f3f9c60fb": "Omgång {turn} · {what}",
   "dfdaa6255a416140": "Översikt över {turns, plural, one {{turns} senaste omgång} other {{turns} senaste omgångar}}, {textTurns, plural, =0 {ingen meddelandetext} one {meddelandetext från den senaste omgången} other {meddelandetext från de senaste {textTurns} omgångarna}}{truncated, select, yes {, förkortad för att få plats} other {}}",
+  "260c6b45f52d2f27": "Lägger till texten i dina meddelanden och agentens svar under {textTurns, plural, one {den senaste omgången} other {de senaste {textTurns} omgångarna}}.",
   "afac52a5cc2dc801": "Det gick inte att skicka ditt svar. Försök igen.",
   "79d776428f4d0650": "Filen kunde inte läsas in. Återanslut och försök igen.",
   "3ea34cbb1ca5ba9b": "Förhandsvisningen avbröts.",
@@ -404,6 +406,7 @@
   "834ca879c14c167b": "Arbetar",
   "582d6df7dfab86fb": "Pausad",
   "ea6583ce92507ee3": "Sover",
+  "7150557773b3818b": "I kö",
   "7ea8cb8af281ce93": "Väntar",
   "1347868f2523140e": "Klar",
   "57d76c4614054271": "Stoppad",
@@ -415,6 +418,7 @@
   "d3890f4eb1508781": "Kör sina egna steg",
   "3e7ced10c9482af0": "{step} arbetar",
   "237e1bcb1cf1bdec": "Sover vid {step}",
+  "efbeb3993ee2c3f5": "Köar för {pool}",
   "3f7b17ac5a20c8d2": "Kör {run}",
   "0306f5f324b8aaa5": "{count} körningar pågår",
   "e8fd779b84a202a2": "Väntar",
@@ -1342,9 +1346,9 @@
   "a9b663922945a4fa": "Den här anslutningen kan inte öppna en redigerare i den här miljön.",
   "868596d482a1a2bd": "Öppna",
   "f58caaa68c09fbeb": "Öppna med",
+  "75b6d7c3bc9c72da": "Kunde inte öppna i {editor}",
   "415d9fed5542d278": "Kunde inte öppna filen",
   "1d1bbe5b700afe63": "Det gick inte att visa filen",
-  "75b6d7c3bc9c72da": "Kunde inte öppna i {editor}",
   "31dc19d033af2774": "Det gick inte att öppna länken.",
   "029d8d0201aed231": "Det gick inte att öppna Systeminställningar.",
   "9af3083226778d3c": "Open VSX returnerade felformaterad temainformation.",
@@ -1524,6 +1528,8 @@
   "4eb599c7f36c99ba": "Temafilen är inte giltig JSON.",
   "29a5ff50ce55c4f9": "VS Code-tema",
   "10348092dfed8b11": "VS Code-temat har ingen ”editor.background”-färg, så det finns inget att bygga en palett från.",
+  "206811f6f441bfc7": "Det här projektet förbereder worktrees med ett eget kommando, som ingen har godkänt som det är skrivet nu. Den här anslutningen kan inte godkänna det: godkänn det från en klient som får använda terminalen.",
+  "b8087c9a70c26da9": "Det gick inte att godkänna layoutkommandot för worktrees.",
   "6dff8d487001c6cf": "Responsiv",
   "f5f61c338cc5aeb5": "Enhetsverktygsfält för webbläsaren",
   "3b4eb5b5ec5e60cb": "Enhetsförval för webbläsaren",
@@ -1978,13 +1984,16 @@
   "7af7f00b85cc2930": "Bekräfta åtgärd",
   "8b418a02b73f49b8": "Den här åtgärden kräver din bekräftelse.",
   "e74139c17fab1fa1": "Bekräfta",
+  "4a18481bea4b4ad5": "Ny enhet inloggad på {environmentLabel}",
+  "4144ab6aa487528a": "{device} anslöt via {product}. Inte du? Granska den.",
+  "a10cfdb27152c757": "{count, plural, one {{count} enhet} other {{count} enheter}} anslöt via {product}. Inte du? Granska dem.",
+  "4672f332c89dbcd9": "Granska",
   "775a3e99e2638341": "En enhet vill ansluta till {environmentLabel}",
   "a8befcb9f1c61f60": "{device}. Godkänn bara om den visar koden {code}.",
   "ac48cc297029db41": "Godkänn",
   "c12ca3fea745def0": "Kunde inte godkänna enheten",
   "af63f05ed2f5eeb3": "Neka",
   "b735bab216b27041": "Kunde inte neka enheten",
-  "4672f332c89dbcd9": "Granska",
   "913fc23f62321556": "Välj ett giltigt datum och en giltig tid i framtiden.",
   "9485a52216cfc0d5": "Ange en positiv varaktighet.",
   "9bc551235d78e133": "Schematyp",
@@ -2698,6 +2707,24 @@
   "a707abf0a4a73ffa": "Stäng terminal ({shortcut})",
   "9206ecf328948f90": "Stäng terminal",
   "9b1326a11cfe3308": "Inga terminalsessioner för den här tråden än.",
+  "49eda70cfd56e621": "Körs när en worktree-tråd startar och när dess mapp återställs",
+  "188ccaa1199f5611": "Körs när en tråds worktree tas bort",
+  "7e8476e7306acabe": "Låta det här projektet köra sina worktree-kommandon?",
+  "8e11914556fd8b13": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " förbereder worktree-trådar med egna kommandon från ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "t3.json"
+    },
+    ". De körs på den här miljöns dator med dina behörigheter, utanför alla agentsandlådor. Du får frågan igen varje gång deras text ändras."
+  ],
+  "46807acd02a4ff72": "Godkänn och fortsätt",
   "2ac142f34e5dabc2": "Repon i den nya worktreen: {selection}",
   "c514773a8031f00b": "Filtrera repon",
   "e32b730f6d27753f": "Välj vilka repon den här tråden arbetar i",
@@ -2737,9 +2764,9 @@
   "db7b3a938c45e56c": "Uppdateringen {version} är redo att laddas ned",
   "9a951140b69ba740": "Laddar ned uppdatering ({percent} %)",
   "7fdece033260e9fb": "Laddar ned uppdatering",
+  "52e1d4a487c0cf4b": "Installationen av {version} misslyckades. Klicka för att försöka igen.",
   "09ef51903e99e876": "Uppdateringen har laddats ned. Klicka för att starta om och installera.",
   "d62631cab06d2b80": "Uppdateringen {version} har laddats ned. Klicka för att starta om och installera.",
-  "52e1d4a487c0cf4b": "Installationen av {version} misslyckades. Klicka för att försöka igen.",
   "78a04e0e625c0990": "Uppdateringen misslyckades",
   "c24de5eb69373a55": "Den här {build}-versionen ignorerar {track}-versioner. Granska uppdateringsspåret i Inställningar för att slutföra bytet.",
   "b02ae45a6109c93b": "Uppdaterad",
@@ -3326,9 +3353,6 @@
   "b90e87f4b7125237": "Detaljer",
   "16dc67f5429d8bae": "Bakgrundsarbete",
   "2188eee8f81b0f51": "Öppna subagent",
-  "ec9e0be8ec693302": "Fäll ihop alla mappar",
-  "b791dd86f7991cc0": "Fäll ut alla mappar",
-  "55b936e3014e16c8": "Öppna diff",
   "28bb7ce40dfd349a": "Terminalutdata kan inte läggas till i ett svar på en fråga.",
   "801cb8edea94b8f6": "Svara på eller stäng frågan först och lägg sedan till det i chatten.",
   "aa5507f20d94d5a9": "Uppdatera servern för att skicka filer med svar på frågor",
@@ -3642,10 +3666,10 @@
   "4e0710d19dfc2e7e": "Skicka den här rapporten till T3-teamet?",
   "87d0ae0723ba75d1": "Det här är allt som lämnar din dator. Inget skickas förrän du trycker på Skicka.",
   "bf19826f81484328": "Ta med konversationen",
-  "260c6b45f52d2f27": "Lägger till texten i dina meddelanden och agentens svar under {textTurns, plural, one {den senaste omgången} other {de senaste {textTurns} omgångarna}}.",
   "ddb7e6f8ce99e657": "Bara den som kan köra agenter på den här datorn kan skicka eller avböja rapporten.",
   "03c1eb603c112f47": "Skicka inte",
   "653405e4ed498d9f": "Skicka",
+  "76cf478e5674fd12": "{count, plural, one {{count} träff} other {{count} träffar}}",
   "262955d6eb632f9b": "Urklipps-API:t är inte tillgängligt vid kopiering av gästlänken.",
   "f1a4f2b04cdbb4ef": "Kunde inte kopiera gästlänken till urklipp.",
   "cf3490a604e44d31": "Kunde inte skapa en gästlänk.",
@@ -3794,15 +3818,6 @@
     " stängdes"
   ],
   "dff97202cbdaec5b": "Visa app",
-  "705cf2b2ee4e0e42": [
-    "Appen ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " lämnade sin sida och stoppades"
-  ],
   "796b81c4875c4feb": [
     "Appen ",
     {
@@ -3817,6 +3832,15 @@
       "v": "v"
     },
     "-server i den här miljön. Uppdatera servern för att använda den."
+  ],
+  "705cf2b2ee4e0e42": [
+    "Appen ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " lämnade sin sida och stoppades"
   ],
   "5ef18e4d39b398bf": [
     "Det gick inte att läsa in appen ",
@@ -4565,6 +4589,7 @@
       "c": "”"
     }
   ],
+  "91aadfc843c600de": "Verifiera Google-konto",
   "a2aaca7ff8310186": "Öppna chatt",
   "a3048aaa541b7744": "Aktivitet",
   "4a3cbccb2beedeb0": "bild",
@@ -4642,7 +4667,6 @@
   "7f0f9b1ee42892db": "Utdata är inte längre tillgängliga.",
   "e470bb79fa74a6ae": "Bild från verktygsutdata",
   "e8c80b6d40c0944c": "Sökresultat",
-  "76cf478e5674fd12": "{count, plural, one {{count} träff} other {{count} träffar}}",
   "8d1906900b5c95c7": [
     "avslutningskod ",
     {
@@ -4651,6 +4675,7 @@
       "v": "v"
     }
   ],
+  "55b936e3014e16c8": "Öppna diff",
   "83c29850641c8935": "I kö",
   "8402f099f88fd0e0": "Körs",
   "c5f5b73e92221a6a": "Väntar",
@@ -4986,7 +5011,7 @@
   "471b8dd6129d565c": "Kunde inte koppla från servern",
   "db8370d71c2cff77": "Det gick inte att koppla från.",
   "afcdd2cfeee51b11": "Servern {environment}",
-  "4e6afe39ed8f8dd5": "server",
+  "0bec2432c528e3f0": "server",
   "e63659de3a4f93ce": "Dölj den här serverns trådar. Slå på den igen under Miljöer.",
   "8ad813abcdd1a8fa": "{environment} väntar på att godkänna den här enheten",
   "04c7052ba330de71": "{environment} återansluter",
@@ -5532,6 +5557,8 @@
   "1601d7e39a52c48f": "Försök läsa in diffen igen",
   "b7b137472adb6989": "Partiell diffförhandsvisning",
   "f0d79aa56f06663f": "Den här filen är för stor för att visas i sin helhet. Antalen inkluderar alla ändringar.",
+  "ec9e0be8ec693302": "Fäll ihop alla mappar",
+  "b791dd86f7991cc0": "Fäll ut alla mappar",
   "7fdde2b893ba1b9d": "Borttagen",
   "e58ce271d835b447": "Tillagd",
   "07b9970b662ab70d": "Visa Mermaid-källa",
@@ -6189,23 +6216,14 @@
   "b923ddc935ea2555": "Kunde inte slutföra konfigurationen",
   "152184c4aefef5d1": "Dina inställningar kunde inte sparas. Försök igen.",
   "23ec0110d2170502": "Välkommen",
+  "f1e1d95984036158": "Beacon",
+  "a553be36e93303cd": "Ready",
+  "77a4538bb273bf6a": "Set up {provider} to start.",
+  "c193540d6298ce6a": "Konfigurera",
   "fd8f75f97a5c0e6d": "Importerar…",
   "cd609620fafff02b": "{count, plural, one {Importera {count} projekt och starta} other {Importera {count} projekt och starta}}",
   "99decfb4ea686b61": "Importera trådar och starta",
   "88ddebac4d96eb62": "Starta",
-  "9877b52c6722fe99": "Kunde inte aktivera {agent}",
-  "15903f7ea6a43f95": "{action}: {agent}",
-  "82e9b02a3e95e425": "Aktivera: {agent}",
-  "72fc7ba5bac9e666": "Uppdatera",
-  "a91e7d543039be52": "Konfigurera: {agent}",
-  "4681c4c9541539a4": "Logga in",
-  "8d712e3b01096e79": "Detaljer",
-  "c193540d6298ce6a": "Konfigurera",
-  "2ca89fd7bbd7ea94": "Den här anslutningen kan inte styra terminaler.",
-  "fb41d01d5dadcac0": "Den här anslutningen kan inte hantera agenter.",
-  "2632f324dc2d9c48": "Agenter",
-  "598d1d38b945c279": "Lägg till fler agenter",
-  "615a8310fb4afa0b": "Konfigurera en agent",
   "878c6bcda7eb5adc": "Kunde inte kontrollera projekt. {error}",
   "e6bcf138d25188d7": "{count, plural, one {Importera {count} projekt och dess trådar} other {Importera {count} projekt och deras trådar}}",
   "d72f296745294c3a": "Importera projekt och deras trådar",
@@ -6218,11 +6236,6 @@
   "431bee88ecc944e4": "Kontrollera T3 Connect",
   "c747696796f64468": "T3 Connect är på, men appen kan inte nå den här datorn.",
   "96557a906f6167b9": "Inloggad. Dela den här datorn så att appen kan nå den.",
-  "a8c7bd8349214c14": "Kunde inte spara Codex-konfigurationen",
-  "4c180d45134b7da4": "Granska kommandot och tryck sedan på Enter för att köra det.",
-  "728b7fa1184ea9c8": "Kunde inte öppna konfigurationsterminalen.",
-  "8769d29d8434e535": "Förbereder kommando...",
-  "f3889aa139ecefa7": "Installera {agent}",
   "b79e42281b0acc9e": "{count, plural, one {Importerade {count} tråd.} other {Importerade {count} trådar.}}",
   "686dd0744640be73": "{count, plural, one {{count} tråd kunde inte importeras.} other {{count} trådar kunde inte importeras.}}",
   "ce247a620407cec4": "{count, plural, one {Importerade {count} tråd. En del trådhistorik kunde inte importeras.} other {Importerade {count} trådar. En del trådhistorik kunde inte importeras.}}",
@@ -6244,8 +6257,7 @@
     },
     "."
   ],
-  "216ab7514aea1d61": "Starta utan agent",
-  "501ce2d99da8bfd1": "Konfigurera en agent för att starta.",
+  "872848e3c227ed61": "Set up Beacon, Claude, or Kiro to start.",
   "52a4f1ff296d8363": [
     "Aegis Code samlar in anonym användningsdata för att förbättra appen. Se",
     " ",
@@ -6266,94 +6278,15 @@
     },
     "."
   ],
-  "f77d000c0710f066": "Aktivera",
-  "4ed27bf946e504db": "Konfigurera",
-  "7a26eaacff0607f7": [
-    "Kontrollerar ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "…"
-  ],
-  "41c978af6006ea19": "Fler agenter i ACP Registry",
-  "2e2db5059c528f47": "Bläddra",
-  "479c0cfec556167f": [
-    "Letar efter projekt i din ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "-historik…"
-  ],
-  "45194b35dc6d858a": [
-    "Från din ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "-historik"
-  ],
+  "e5642a4cd87f80f1": "Looking for projects in your history…",
+  "f1d6ecd0e1e39aa2": "From your history",
   "aa072e86f6b20290": "Använd Aegis Code på telefonen",
   "37c66042ce1906da": "Skanna med telefonen för att skaffa appen.",
   "1b4364ef89b07f35": "Kunde inte kontrollera T3 Connect.",
   "7b10d40dd15938e5": "Din telefon kan nå den här datorn. Logga in i appen med samma konto.",
   "8330812e7b81f020": "T3 Connect är på för den här datorn. Logga in i appen med samma konto.",
   "b625d6ba3be34a56": "Logga in på T3 Connect här och sedan i appen med samma konto.",
-  "2eb756ce7da7d95d": "Redo",
-  "fc05a3512bf05489": "Kontrollerar…",
-  "cade8b9f59f4b690": [
-    "Kör",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    " ",
-    "i den här terminalen."
-  ],
   "9d9b9624c7bd95df": "Andra mappar",
-  "1eb8f3d4695033fb": [
-    "Tillagd i ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ". Öppna en ny terminal för att använda",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    "."
-  ],
-  "ad72bb102aa39c31": [
-    "Använd ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    " från valfri terminal. Lägger till en rad i",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "."
-  ],
-  "f5d986fad54b4670": "Lägg till i PATH",
   "7f5a37821edc1814": "Tillåten",
   "86a2917f997a6e61": "Tillåt",
   "40baaf84b74b6875": "Kunde inte kontrollera behörigheter. Vi försöker igen automatiskt.",
@@ -6410,6 +6343,7 @@
   "2f12af145a5b64f4": "Parkoppla den här klienten igen med förhandsvisningsåtkomst för att styra webbläsarförhandsvisningar.",
   "ab063600168940a1": "Ta bort {url} från historiken",
   "189cb97125af21c1": "Dölj detaljer",
+  "8d712e3b01096e79": "Detaljer",
   "8321ff20c739dafb": "Den här filen kan inte visas här",
   "a43f940915211a99": [
     {
@@ -6658,8 +6592,6 @@
   "1b381201aba745c2": "Inga kontroller rapporterade",
   "a6d75a4380173c60": "Öppna kontroller: {summary}",
   "be3d1766bad18693": "Kontroller: {summary}",
-  "425e4a3d6c5c2867": "{count, plural, one {{count} misslyckades} other {{count} misslyckades}}",
-  "fd63b391898889f9": "{count, plural, one {{count} väntar på åtgärd} other {{count} väntar på åtgärd}}",
   "cb116c139cdace98": "Inga kontroller rapporterade",
   "60b56e201607c7ec": "Kontrolldetaljerna är inaktuella. Uppdatera pull requesten för att uppdatera dem.",
   "e74cd4e960cbb5e5": "Oförändrade rader är inte tillgängliga i en fil med bortklippta rader.",
@@ -6674,8 +6606,8 @@
   "e545fcdb83e2c36a": "Lägg till i granskning",
   "2250f241daadd71b": "Lägg till för agent",
   "be9b06fae29cc07a": "Alla commits",
-  "5ef391d5403d7bdd": "{count, plural, one {Visa fler ({count} kvar)} other {Visa fler ({count} kvar)}}",
   "ccd5fc4db08374d7": "{count, plural, one {{count} testfil dold} other {{count} testfiler dolda}}",
+  "5ef391d5403d7bdd": "{count, plural, one {Visa fler ({count} kvar)} other {Visa fler ({count} kvar)}}",
   "c12871955b159db4": "visade i {app}",
   "98b353c208fd7977": "visade",
   "d65b870952bbe4f0": "De här bockarna sparas här, inte på värden",
@@ -7041,19 +6973,27 @@
     }
   ],
   "ce703d4ba40dc9b4": "Mergar stacken...",
+  "8a883c4fbc127b68": "Aktiverar automatisk merge för stacken...",
   "ac7feb9c583b02a0": "Rebasar stacken...",
   "cb0f63bbb0b68d94": "Kunde inte merga stacken",
+  "5fb2a26ae31e8983": "Kunde inte aktivera automatisk merge för stacken",
   "c8a943fa15a56b2b": "Kunde inte rebasa stacken",
   "ec22caeb8b949ed1": "Värden nekade rebasen. En rebase stannar vid den första commit som inte kan tillämpas rent.",
   "ead3e2bac1a8d231": "Merge-begäran för stacken slutfördes",
+  "986d0dcbf4dd0098": "Automatisk merge för stacken aktiverad",
   "d7079b5ac269c65e": "Stacken rebasades",
   "5631b32be0ce48d3": "{host} mergade stacken eller lade till den i sin merge-kö.",
+  "f3ed1f63c8a3eef2": "{host} mergar stacken till och med #{number} när kraven är uppfyllda.",
+  "bd536a0a1754f6cb": "Kunde inte avbryta automatisk merge för stacken",
+  "bb90ac3b2f3a72d5": "Värden vägrade avbryta den automatiska mergen. Uppdatera och försök igen.",
   "2d3b55018a54287e": "Kontrollerar stacken med värden…",
   "eea55205e46d2e3d": "Stack {number}, lager {position} av {size}",
   "b6f729119107a145": "{count, plural, one {Merga stacken till och med '#'{number} in i {base} ({count} {term, select, mr {merge request} cr {ändringsbegäran} other {pull request}})} other {Merga stacken till och med '#'{number} in i {base} ({count} {term, select, mr {merge requests} cr {ändringsbegäranden} other {pull requests}})}}",
   "d4bfcdc6bb7676a3": "{count, plural, one {Merga {count} {term, select, mr {merge request} cr {ändringsbegäran} other {pull request}}?} other {Merga {count} {term, select, mr {merge requests} cr {ändringsbegäranden} other {pull requests}}?}}",
+  "9c28753c777c37b7": "{count, plural, one {Merga {count} {term, select, mr {merge request} cr {ändringsbegäran} other {pull request}} automatiskt?} other {Merga {count} {term, select, mr {merge requests} cr {ändringsbegäranden} other {pull requests}} automatiskt?}}",
   "b9f2a24a3757f6c9": "{count, plural, one {Rebasa {count} {term, select, mr {merge request} cr {ändringsbegäran} other {pull request}}?} other {Rebasa {count} {term, select, mr {merge requests} cr {ändringsbegäranden} other {pull requests}}?}}",
   "d1bcf19eb2753fff": "Merga #{number} och dess omergade lager under in i {base} med {method}. {host} kontrollerar sina regler innan de mergas eller köas och rebasar resten av stacken efter mergen.",
+  "a86b49982e18784d": "Merga #{number} och dess omergade lager under in i {base} med {method} när vart och ett uppfyller kraven på {host}. Det kan ske direkt.",
   "31d2f22f5a282719": "Rebasa fjärrgrenarna nerifrån och upp på {base}. Det här skriver om grenhistoriken och kan starta om kontroller. Om ett lager misslyckas finns tidigare uppdateringar kvar.",
   "a0adf78733c368ae": "Merga stacken",
   "140dc384c58b74f3": "Rebasa stacken",
@@ -7088,8 +7028,19 @@
     },
     ")"
   ],
+  "b1afda5c964deee4": [
+    "Merga stacken automatiskt (",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ")"
+  ],
+  "33d18dda74f6d7b3": "Avbryt automatisk merge för stacken",
   "30440f98e929440a": "Rebasa stacken",
   "13718a03e3144142": "Alla lager som mergas måste vara öppna och redo för granskning.",
+  "012c67c7f1a99e33": "Merga stacken automatiskt",
   "4aafe1baf113088a": "Merga stacken",
   "0292da19054f2a04": "Läser in stacken…",
   "583869e6df57abeb": "Den här pull requesten ingår inte längre i en stack.",
@@ -7317,6 +7268,9 @@
   "9b0647af63a7d8c1": "Godkände tidigare ändringar",
   "abe99679224fea5e": "Begärde ändringar i tidigare ändringar",
   "6b31ad910278ff72": "Granskning av tidigare ändringar avfärdad",
+  "425e4a3d6c5c2867": "{count, plural, one {{count} misslyckades} other {{count} misslyckades}}",
+  "fd63b391898889f9": "{count, plural, one {{count} väntar på åtgärd} other {{count} väntar på åtgärd}}",
+  "948185631ef288e6": "{count, plural, one {{count} körs} other {{count} körs}}",
   "aaf22207b2f18c45": "{workflows, plural, one {{workflows} arbetsflöde} other {{workflows} arbetsflöden}} och {checks, plural, one {{checks} kontroll} other {{checks} kontroller}} väntar på åtgärd",
   "c51411813ebafcc1": "{count, plural, one {{count} arbetsflöde väntar på godkännande} other {{count} arbetsflöden väntar på godkännande}}",
   "4946778c8e18a1db": "{count, plural, one {{count} kontroll väntar på åtgärd} other {{count} kontroller väntar på åtgärd}}",
@@ -7554,6 +7508,7 @@
   "e4e5b75bba51396c": "Bearer-token (valfritt)",
   "e62cedcbcdbafc75": "Hanteringsnyckel",
   "f1b3d0634ec035cb": "Etikett (valfritt)",
+  "b35256ca61016104": "Lägg till källa",
   "52814dd6f7d0a15c": "Lägg till hubb",
   "27b770d3402abfa2": "Avancerat",
   "584595dfcadab699": "Grafik",
@@ -7563,6 +7518,7 @@
   "d5dc7576fd468be7": "Bekväm",
   "3141408bf3874e64": "Bred",
   "831badd18b64547e": "Full",
+  "6287212fed0deec6": "Samma som chatten",
   "a96255594ebf2ce3": "Ord",
   "1ee44eb65708a8aa": "Staplar",
   "7670f789e0d8672a": "Bara inbyggda teman visar grafik, så det här temat visar versionsetiketten.",
@@ -7580,12 +7536,11 @@
   "03338c6aec8edacd": "Ange hur breda meddelanden och inmatningsfältet kan bli på stora skärmar.",
   "92785adb251da88c": "Återställ chattbredd till standard",
   "4d457bcce0c0e272": "Chattbredd",
-  "7d7f65967cc821e3": "Bredd för HTML-förhandsvisning",
+  "81f3a196537bbee0": "Bekväm (standard)",
   "70ce0af7f78d5957": "Låter HTML-förhandsvisningar i en chatt bli bredare än meddelandena, som förblir centrerade.",
   "f2b119bf02ae2558": "Återställ bredd för HTML-förhandsvisning till standard",
-  "6287212fed0deec6": "Samma som chatten",
+  "7d7f65967cc821e3": "Bredd för HTML-förhandsvisning",
   "dc8e85ea0364649c": "Samma som chatten (standard)",
-  "81f3a196537bbee0": "Bekväm (standard)",
   "e79e5388f669495f": "Visa resonemangsnivån i inmatningsfältet som sitt namn, till exempel Hög, eller som staplar.",
   "7f0365c7e4e8bcbf": "Återställ visning av ansträngning till standard",
   "14bf40f765172a50": "Visning av ansträngning",
@@ -7728,6 +7683,85 @@
   "3943d8479dc44551": "Kontrollera värdens strömstatus när ingen klient i förgrunden är aktiv.",
   "d13f97c11d2f322b": "Återställ alla",
   "cc310b2ec0179edf": "Konfigurera bakgrundsaktivitet",
+  "e33b0703bd5de41f": "Beacon returned an invalid sign-in address. Refresh status and try again.",
+  "b5ef54dedce92290": "Could not open the browser. Try reopening sign-in.",
+  "d424f350a8961712": "The Beacon operation could not be completed. Refresh status and try again.",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "d8b0185e0f3b555a": "Beacon account",
+  "bae057d77f20d083": "Sign in with your organization in the browser on this device. Credentials stay on the selected environment. Remote environments require the browser to reach that environment's loopback callback.",
+  "d08dc5cd615ea7c1": "Beacon is unavailable. Refresh status and try again.",
+  "6b99caf751e0712e": "Beacon activation failed: previous runtime cleanup could not be completed.",
+  "3d9b3b18697821ce": "Beacon activation failed: the Aegis executable could not be resolved.",
+  "5f59ddfc81c58cc1": "Beacon activation failed: the authenticated Aegis runtime could not be started or verified.",
+  "48526dc7d8a13cb4": "Beacon activation failed: private runtime configuration could not be provisioned.",
+  "ca33cb3edfb06246": "Beacon activation failed: Aegis did not report authenticated server readiness.",
+  "b9890d18d602828c": "Beacon activation failed: private runtime isolation could not be prepared.",
+  "0b97be23fbd7871d": "Beacon activation failed: the Aegis process could not be started.",
+  "2910c7d229de4a5c": "Beacon activation failed: Aegis exited before server readiness was confirmed.",
+  "5733a2b6e067b52c": "Beacon activation failed: Aegis timed out before reporting server readiness.",
+  "a3e2456afb25342d": "Beacon activation failed: startup output exceeded the safe limit.",
+  "7af94e6c1b0cd6f6": "Beacon activation failed: runtime startup was cancelled.",
+  "b9618639aefbb776": "Beacon activation failed: the authenticated runtime health check failed.",
+  "349a42218c32adb8": "Beacon activation failed: the authenticated runtime model catalog could not be loaded or validated.",
+  "ef570efd90ece346": "Beacon activation failed: the runtime model catalog does not match the entitled cluster catalog.",
+  "ecccb2d771284641": "Beacon activation failed: managed provider settings could not be saved or validated.",
+  "19b3a76f8a8fccbc": "Beacon activation failed: the provider could not be registered.",
+  "7ea019d8a8062fae": "Beacon activation failed: the provider did not publish a ready model catalog.",
+  "e17702fb1ee2a430": "Beacon sign-in could not be completed.",
+  "0fa78a40012caa83": "Beacon discovery failed: account or cluster entitlement could not be verified.",
+  "ddc974c06a09b99a": "Beacon discovery failed: cluster configuration could not be loaded.",
+  "dc66e7f37d15c092": "Beacon discovery failed: model allowlist could not be verified.",
+  "f80caba1f681a4b7": "Beacon models request rejected authentication (HTTP 401).",
+  "e2e17cfc3e82596f": "Beacon models request denied access (HTTP 403).",
+  "7eb59868a0bbce8f": "Beacon models endpoint was not found (HTTP 404).",
+  "8fa787fca473c68f": "Beacon models request failed with an HTTP error.",
+  "331d79b6bed2524e": "Beacon models request failed: network, TLS, redirect, timeout, or invalid JSON response.",
+  "f309576bfc6ec1dd": "Beacon models response has an unsupported allowlist format.",
+  "50d208a3866a4584": "Beacon models response contains an empty allowlist.",
+  "207cbdc11a63cfe5": "Beacon models allowlist contains unsupported model identifiers.",
+  "37c9f3a1dedb5506": "Beacon discovery failed: runtime configuration is invalid or unsupported.",
+  "c8f1bf2a48046dc1": "Beacon runtime configuration is missing or empty.",
+  "b8c1f1c8ecfd9b3e": "Beacon runtime configuration exceeds the supported size limit.",
+  "d00b12c9cf3c9d1c": "Beacon runtime YAML is invalid or exceeds safe alias limits.",
+  "9cd4a444fafc2e45": "Beacon runtime configuration must contain a nonempty models array.",
+  "9531ffe52d039bee": "Beacon runtime configuration exceeds the supported model count.",
+  "4d043b6d60c96f78": "Beacon runtime model fields have unsupported types.",
+  "17b9fe61d941709c": "Beacon discovery failed: gateway origin or URL was rejected.",
+  "3e25365dfce0c3ea": "Beacon discovery failed: no unambiguous entitled coding models were found.",
+  "9c70df2f58bbed66": "Beacon discovery failed: model discovery could not be completed.",
+  "ebe7f7eb3cb3a8b5": "Cluster",
+  "ed431c89b3a49250": "Beacon cluster",
+  "8b993e6de57f2f76": "Select a cluster",
+  "d0c368d373dcfc31": "Connect to this environment",
+  "a697d09d9d25dd04": "Redo",
+  "dc4b0638a6883dcb": "Still connecting",
+  "c11563e693e99883": "Sign in to Beacon",
+  "a02e0e723d1fe48e": "Checking Beacon...",
+  "70b883f557ecedac": "Activate Beacon models",
+  "0b2bd2d207318488": "Refresh status",
+  "4f550400a1623530": "Provider management permission is required to use Beacon.",
+  "7bc79b9a864dfad7": "Återställer ditt Beacon-konto och aktiverar modeller...",
+  "92a223dc2a1ab7b2": "If the native Beacon integration is unavailable, ask your administrator to install a server build with Beacon support on this environment. No terminal setup is needed here.",
+  "995df1d90868bc89": "Not signed in to Beacon.",
+  "5bd8b985a79a3af1": "Beacon sign-in is in progress in another session. Only that session can reopen or cancel it. Refresh status to check the result.",
+  "0d5c921e79fc006c": "Sign-in expired. Cancel and sign in again, or refresh status to check the result.",
+  "4b761df5f17ed41e": "Complete sign-in in your browser. This page checks for the callback automatically until sign-in expires.",
+  "aa2210dfffc00b87": "Reopen sign-in",
+  "ba58f96850068f18": "Cancel sign-in",
+  "cd496126bb3cd6ea": [
+    "Signed in as ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "42e8655960825587": "Beacon is enabled and ready to use in chat.",
+  "f88592d8c981df90": "Sign out of Beacon",
+  "2f1513fdf8e74662": "No tool-use models are available in this cluster.",
+  "4811262c294ce7d5": "Refresh models",
+  "5b0674f9b9283f5a": "Beacon account",
   "e116ed85458b6613": "Statiskt prefix",
   "575ae567e3b6ca3d": "Semantiskt prefix",
   "6675de66f9b3f71d": "Anpassade instruktioner",
@@ -7884,15 +7918,15 @@
   "e1fcc4b74faaae02": "Ta bort kortkommando…",
   "efa55bbb1d3aa45e": "Granska ändringar",
   "3e02b74615e20d82": "Manuell konfiguration",
-  "6626f3678a94812c": [
-    "Stäng av inspelning i Aegis Code för att stoppa den. Ta bort kortkommandot från ",
+  "424fee6da71a5818": [
+    "Turn capture off in Aegis Code to stop it. Remove the shortcut from",
+    " ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " ",
-    "för att frigöra tangenterna."
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "Jag har lagt till kortkommandot",
   "bcdea6ebe1a65e63": "ChatGPT-konto att ansluta",
@@ -7927,6 +7961,7 @@
   "5fff98fa978bd008": "Installerad i {path}, som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`.",
   "dc06294dd4078b00": "Ta bort",
   "b707d919dbf0222a": "Installera",
+  "f5d986fad54b4670": "Lägg till i PATH",
   "9a284b5893dc04a2": "OpenRouter-modell",
   "c8361c16c47d5fb5": "Sök transkriberingsmodeller",
   "d72eccdd92d4f989": "Kunde inte spara ändringen. Kontrollera anslutningen och försök igen.",
@@ -8069,7 +8104,6 @@
     },
     "."
   ],
-  "a697d09d9d25dd04": "Redo",
   "71adc93e24141120": "Kontrollerar...",
   "adb02e7b08c65a4a": "Fortsätt med ChatGPT",
   "ad6392ce4488c5dc": "Använd befintligt CLI",
@@ -8349,6 +8383,7 @@
   "fb6aec30fa6cb71c": "Identitetsfil",
   "314f73e9224b0f02": "Valfritt. Löses separat i varje miljö.",
   "3c19380bfa6b6f38": "Testa anslutning",
+  "fc05a3512bf05489": "Kontrollerar…",
   "0b94a344e96fcd76": "Redan tillgänglig lokalt",
   "6f07262f55e55748": "Ansluten",
   "d0ff3301635f91ab": "Visa fel",
@@ -8385,7 +8420,6 @@
   "e6886a7f77b73a8e": "{platform} inte tillgänglig",
   "b0b7610d9860d18d": "Inte konfigurerad på den här datorn.",
   "f5b66c481aa3e4df": "Redigera",
-  "b35256ca61016104": "Lägg till källa",
   "3b20ef0670ae4b0b": "Dator via SSH",
   "121ccffacb6b8c6d": "Expo-simulatorer",
   "130b55a1410a8030": "Simlock-pool (alfa)",
@@ -8411,7 +8445,7 @@
   "ead636d5ac1ea127": "Kunde inte skicka {signal}.",
   "ce61f2be38d43077": "Kunde inte skicka {signal}",
   "497c6dcfe55b312e": "Processen har redan avslutats",
-  "43f5924e467db619": "Processen är inte en underprocess till T3-servern. Den kan redan ha avslutats.",
+  "831ea52e17878172": "The process is not a child of the Aegis Code server. It might already have exited.",
   "34129a7937593351": "Anslut en miljö för att se diagnostik.",
   "d36455bbdd68ca55": "Kontrollerar åtkomst till diagnostik…",
   "8285f89d29299305": "Aktiva processer",
@@ -8655,6 +8689,52 @@
   "e8622c39abe68f9d": "standard",
   "5383ef2d2c09cdf7": "Sök teckensnitt…",
   "ea08337bcadd35b4": "Inga teckensnitt hittades.",
+  "d0b86d60e395c469": "Konfigurera GitHub CLI",
+  "374016a37d3d8212": "Kör de här kommandona i en terminal på servervärden.",
+  "2acdceca787f721f": [
+    "Install or update ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " to ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " ",
+    "or newer."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian och Ubuntu levererar en äldre ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    ", så de här kommandona lägger till GitHubs paketförråd. På andra distributioner följer du",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "installationsguiden för Linux"
+    },
+    "."
+  ],
+  "8a8b20bbd590f2d8": [
+    "Följ ",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "installationsguiden"
+    },
+    " för ditt system."
+  ],
+  "f4e5d03f2cefd51f": "Logga in. Välj GitHub.com och logga sedan in med en webbläsare.",
+  "35bb69582210306e": "Skanna igen för att hämta den nya inloggningen.",
+  "eadfc57f78c59bdf": "Skanna igen",
   "d6ad43bc4b700a88": "Det finns inga webbläsarprofildata att rensa.",
   "ad8efd437b301a37": "System",
   "42e23caa6ef99cad": "Ljust",
@@ -8781,9 +8861,13 @@
   "ed83b25c71c98a20": "Välj en eller flera {scope} i {tracker} för varje projekt. Deras ärenden listas bredvid repots egna, och agenter skapar nya ärenden i det första om de inte ombeds välja ett annat.",
   "19c2d5e81ff8f89a": "{scope} i {tracker} för {project}",
   "68e061510b765772": "Inte kopplad",
+  "99d51127f573296b": "Ett konto till",
+  "8ec2c57414669b79": "Anslut en andra {tracker}-arbetsyta eller användare.",
+  "99963c0142e17f00": "För det nya {tracker}-kontot.",
   "a2d95d39d3398bda": "Autentiseringsuppgiften avvisades",
   "9eae463720500113": "Lagras på servern.",
   "b6e27ab2537ef874": "Skapa en",
+  "6d8e4ebc889bace9": "Lägg till konto",
   "13ef526271b0f5d4": "Rensa alla villkor",
   "d1938a629f039515": "Ta bort villkor",
   "84a605b241ce65b7": "Ta bort gruppen och dess villkor",
@@ -8929,6 +9013,10 @@
   "f0e853acd2006d53": "Länkade miljöer",
   "ef10c2dff987f3ea": "Kör arbetsflöden i flera steg från filer i mappen workflows i serverns T3-hemkatalog. Öppna dem från kommandopaletten. När det är av körs inget i mappen; körningar väntar tills det slås på igen.",
   "2dadb2359422121c": "Arbetsflöden",
+  "933dabf0700708af": "Hur många överhoppade körningar varje arbetsflöde behåller i sin historik. Äldre överhoppade körningar tas bort; körningar som gjorde något behålls alltid.",
+  "f172d7e5deb24f75": "Återställ antal sparade överhoppade körningar till standard",
+  "ba94015389f327bc": "Sparade överhoppade körningar",
+  "d52b3d6bf9f2a013": "Blandat",
   "13e86eb5d8287a71": "Visa ett förutsagt nästa meddelande i det tomma inmatningsfältet efter en omgång med Claude eller Codex. Tab använder det. Varje förslag är en extra cachad begäran i ditt abonnemang. Kräver Codex 0.165+. Claude-trådar uppdateras vid omstart.",
   "d4b2a2ec812aafb0": "Föreslå nästa prompt",
   "298c7150a7621c80": "Simlock-enhetsvärdar",
@@ -8936,7 +9024,6 @@
   "f9904f78d3003f58": "Snabb utcheckning av worktree",
   "9c2f647882522302": "De valda datorerna använder olika lägen för återkoppling från agenter.",
   "31bbf7bf8c0a5279": "Återkoppling från agenter",
-  "d52b3d6bf9f2a013": "Blandat",
   "ec7623deed751c05": [
     "Dela en tråd med en gäst som följer den live i en webbläsare och skickar meddelanden som du godkänner. Kräver T3 Connect: logga in och länka den här datorn under",
     " ",
@@ -9072,10 +9159,6 @@
   "0be6b2546df12f66": "Stoppa",
   "7dbd7e8943e8931f": "Öppnar mikrofonen…",
   "efa31f38b611e912": "Kunde inte spela upp inspelningen. Försök spela in igen.",
-  "0cebac0a2a6bdc99": "iPhone och iPad",
-  "d797c9687a256a50": "Anslut till din server från din telefon eller surfplatta.",
-  "c21858dee1b62639": "Länk till {store}",
-  "cdcdc54a444a3636": "Skanna med telefonens kamera.",
   "b8b59c61a8422a9c": [
     "Vi rekommenderar inte att du hanterar flera ",
     {
@@ -9273,6 +9356,28 @@
   "d2ad2df4c015f417": "Grupperingsregeln avgör hur varje utcheckning ansluter till projektgrupper i sidofältet. Om du ändrar den kan en utcheckning flyttas till ett annat projekt.",
   "0bdf6ae2117b6c23": "Hittar du inte en inställning? Behåll projektet valt ovan och gå till valfri annan inställningssida.",
   "3310e10f1efdc9bd": "Välj ikon",
+  "a9cb97fca6a6576b": "Kommando för att skapa",
+  "90f45a354884ccdd": "Kommando för att ta bort",
+  "0cdc8cdbed3e5eae": "Worktree-layout",
+  "c17b25519e2b194e": "Kunde inte läsa in layoutkommandona för worktrees",
+  "78e308ada516928b": "Det gick inte att godkänna kommandot",
+  "a0c772d32a233da6": "Det gick inte att återkalla godkännandet",
+  "5ccd5614c65f8d1f": "Återkalla godkännandet av kommandot {kind}",
+  "80c3794a5fa12f3a": "Godkänn kommandot {kind}",
+  "f206891e124c77b0": [
+    "Projektets ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3.json"
+    },
+    " förbereder worktree-trådar med egna kommandon. De körs på den här miljöns dator med dina behörigheter, och bara så som de godkänts här: ett kommando vars text ändras behöver godkännas igen."
+  ],
+  "8e73b883d41d4102": "Av",
+  "f6a91589456cca50": "Godkänt",
+  "c92657bb7f2293ff": "Behöver godkännande",
+  "f1e5c1be1ac92361": "Godkänn",
+  "fcb5f3c4d4753326": "Den här anslutningen kan inte godkänna kommandon. Använd en klient som får använda terminalen.",
   "65ccf4f8e049003e": "Välj ett projekt för att hantera dess namn, ikon, utcheckningar och åtgärder.",
   "067beea7d8f6e2c9": "Visa alla miljöer",
   "1bf6da50131340d4": "Accentfärgens nyans",
@@ -9310,6 +9415,7 @@
   "99bb27b91bab1824": "Byt konto",
   "bab85ed5989ef4df": "Försök logga in igen",
   "8c4f4ec4de08ed72": "Anslut",
+  "4681c4c9541539a4": "Logga in",
   "032f6dd7ca55ec6f": "Logga ut från {provider} på {environment}? Det stoppar pågående trådar som delar den här inloggningen. Trådhistoriken behålls.",
   "58239cd7288bdc37": "Leverantörens inloggningsterminal är inte längre tillgänglig.",
   "99fff7aa0034e316": "Kunde inte skicka indata till leverantörens inloggningsterminal.",
@@ -9412,6 +9518,13 @@
     ", som inte finns i den här versionen. Dess konfiguration bevaras."
   ],
   "b534d4cd528ede39": "Modellinställningar och anpassade modeller sparas i den valda miljön och delas mellan anslutna enheter.",
+  "724baefb1716842b": "MCP servers",
+  "d80a2da81908e9f9": "Unknown transport",
+  "f62db7ca5ce71d28": "Aktiverad",
+  "0b236f40b2a852aa": "Inaktiverad",
+  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
+  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
+  "b23637a6f3b224c3": "No MCP servers configured.",
   "caaef21e8722857d": "Snabbläge",
   "a860db2b1bb3aa31": "Inget resonerande",
   "3b67fce5df949e14": "Ange en modell-slug.",
@@ -9642,8 +9755,6 @@
   "e07fa9933c316dab": "Batteri",
   "cd03f1a6d9d79875": "Extern ström",
   "7918a964c1578170": "Strömsparläge",
-  "f62db7ca5ce71d28": "Aktiverad",
-  "0b236f40b2a852aa": "Inaktiverad",
   "6318d52001c1021f": "Inaktiv",
   "a8b0545544a81b2d": "Aktiv",
   "51a1d52c0e4eb89a": "Session",
@@ -10094,23 +10205,7 @@
   "cf0f7fc3df26fa75": "Status och meddelanden",
   "3bf40445a706e4c9": "Allt",
   "840497a2b41e60a3": "Aldrig",
-  "91f76d566351a1ed": "Kunde inte bekräfta uppdateringen",
-  "51afa46ca07c002e": "Bekräftelsen av uppdateringen misslyckades.",
-  "9cedd1912bb1ce88": "Kunde inte installera uppdateringen",
-  "8c24e88e226fce57": "Installationen misslyckades.",
-  "132b21b672824737": "Kunde inte söka efter uppdateringar",
-  "d1c62f207937d80b": "Sökningen efter uppdateringar misslyckades.",
-  "5004547dc22a40db": "Ladda ned",
-  "7d04c4f0bdb67741": "Uppdaterad",
-  "943047215ad556d5": "Sök efter uppdateringar",
-  "a474bef3f2ff5815": "Uppdatering tillgänglig.",
   "8bf01d9bb1aee8ad": "Programmets aktuella version.",
-  "04252d1e180b2731": "{policy} Nightly-versioner är inte tillgängliga; byt till Stable för att fortsätta få uppdateringar.",
-  "7636fc45b55353dd": "{policy} Nightly-versioner är inte tillgängliga.",
-  "c14b0386a7b5ea1e": "{count, plural, one {{count} dator kör fortfarande {track}.} other {{count} datorer kör fortfarande {track}.}}",
-  "d549b07e6da417d6": "Byter den här appen och varje ansluten dator vars databas målversionen stöder.",
-  "a7963e0a4a243657": "Uppdateringsspår",
-  "0dbc9c6e12b33a8f": "Byter releasekanal för den webbaserade appen.",
   "fe5ee6266a8106e0": "Tema",
   "3540317917c8f48b": "Följ systemet",
   "64c8eaaee17ddc77": "Temablandning",
@@ -10266,10 +10361,6 @@
   "6ab786aa02ec6eef": "Hur vi hanterar dina data, inklusive de anonyma användningsdata som Aegis Code samlar in.",
   "e741b1ab9396053a": "Hur vi hanterar dina data. {telemetryOff}",
   "4d38b1b6af9dab80": "Meddelanden för beroenden, resurser och valfria verktyg som Aegis Code använder.",
-  "e39a57514be028e9": "Granska",
-  "7c0512387c3a42ea": "Stable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "Senaste",
   "cbf6a6bbc17e75e1": "Visa ett popup-meddelande när en annan tråd blir klar, misslyckas eller behöver indata eller godkännande medan appen har fokus.",
   "83ca942c7163904f": "Slå ihop matchande repon från olika miljöer.",
   "609da998ca13521e": "Ordningen på projekt i sidofältets projektväljare och kommandopaletten.",
@@ -10824,6 +10915,21 @@
       ]
     }
   ],
+  "e5bddd90a6686c50": [
+    "Den token som sparats ovan används i stället för den här ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "-inloggningen. Ta bort den för att använda ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "."
+  ],
   "216ea20c7b110871": [
     {
       "i": 1,
@@ -11148,7 +11254,6 @@
   "b0d0aebadc521ed1": "Ta bort sparade webbläsarfångster efter så här många dagar. Äldre länkar till fångster öppnas inte längre.",
   "fe4208562792c313": "Ta bort gamla roterade loggar",
   "8debac9c8e9cff47": "Ta bort inaktiva roterade loggfiler efter så här många dagar. Aktuella loggar behålls.",
-  "8e73b883d41d4102": "Av",
   "80d58a3fd4e4212a": "Projekt",
   "de770505be25f1ff": "Mapp",
   "ada7b9a4d96959d2": "Tråd",
@@ -11528,23 +11633,6 @@
   "404f92786aa9a22f": "Kodblock, diffar, förhandsvisningar av filer och terminalen.",
   "5897f301f96f8abe": "Typografi",
   "eb72dbf46620a039": "Teckensnittsfamilj för {title}",
-  "9f3126cbc5f8231f": "Kunde inte hitta den senaste versionen av {label} i miljöns npm-register.",
-  "ddc1bd4973399c8d": "Kontrollerar versioner…",
-  "9ddd2f9f1c9367bc": "Kunde inte byta till {label}",
-  "3d71fc8318449b6c": "Appen laddade inte ned något, varken {version} eller nyare.",
-  "e352bf3e07df7627": "Appen laddade ned {downloaded}, inte {version} eller nyare.",
-  "323a2afc72792c03": "Byta till {label}?",
-  "1c266579b2e53889": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
-  "f74e6c5029f56885": "Om Aegis Code inte öppnas igen efter omstarten öppnar du det igen.",
-  "13ac42dfcb138399": "Byt till {label}",
-  "8260b80501b07b13": [
-    "Byt till ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
   "39f64d971ba424b5": "Inga användningskällor har konfigurerats.",
   "dbd877abdc2c7c81": "HTTP-källa för kvoter",
   "4cf6a373a7535324": "{name} · Inaktiverad",
@@ -11827,6 +11915,7 @@
   "4ec62c39ca3192bf": "Versioner och ärenden",
   "f2bf529f85e05494": "Delning och åtkomst",
   "7cf24feddad00a5e": "Inställningar",
+  "2632f324dc2d9c48": "Agenter",
   "58058320796d28f6": "Kod",
   "1a07e4d043f5df4e": "Anslutningar",
   "d8cd577c915539bd": "{label}-konton och token",
@@ -11879,9 +11968,6 @@
   "6826fa9579c22035": "beta dela gäst bjud in länk kollega titta t3 connect tunnel",
   "f10c06cba0cdf7fe": "beta länka en annan dator vps peer agenter arbetar där delegera",
   "bc0b409d89ce086e": "beta arbetsflöde workflow beständiga körningar automatisering steg schema webhook mapp",
-  "933dabf0700708af": "Hur många överhoppade körningar varje arbetsflöde behåller i sin historik. Äldre överhoppade körningar tas bort; körningar som gjorde något behålls alltid.",
-  "f172d7e5deb24f75": "Återställ antal sparade överhoppade körningar till standard",
-  "ba94015389f327bc": "Sparade överhoppade körningar",
   "4b2669dcdb7d3776": "arbetsflöde historik lagring ta bort gamla överhoppade körningar webhook workflow history retention skipped runs",
   "4a21cf825a2045b0": "beta tabb autokomplettering förutsäg nästa meddelande claude codex spöktext",
   "fea2dc36585c4a20": "Simlock-enhetsvärdar (alfa)",
@@ -11942,12 +12028,9 @@
   "de504407a9dfe3bd": "bekräftelse skrivbordsapp avsluta direkt håll dubbelklicka tryck två gånger",
   "a8a6da6439b8333e": "genererade trådtitlar versionshantering innehåll standardleverantör",
   "0c5fc3b5e41e1956": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
-  "a83570bcb45d8fa1": "om sök efter uppdateringar ladda ner installera uppgradera version",
-  "d65bdf6748801734": "versionskanal stabil latest nightly förhandsversion",
+  "32e9d959ff2dbead": "about version",
   "0767c794edea8f03": "Kommandot t3",
   "46dd4dc08c1e552f": "cli terminal skal sökväg installera kommandorad",
-  "86479042bae0e2db": "Mobilapp",
-  "dc2a999ca67ccf31": "telefon surfplatta iPhone iPad iOS Android App Store Google Play QR",
   "6310b97b04ef239f": "Välkomstsida",
   "df9fa3a9cb004b9b": "introduktion konfiguration första start kom igång agenter importera projekt",
   "3188bc3b3c4508bc": "Integritetspolicy",
@@ -11964,6 +12047,8 @@
   "dd95128501e22145": "Fångstblink",
   "9f5280c955132ee1": "Fångstanimeringar",
   "f8d32e19131fd5b3": "agenter cli codex claude cursor grok fx kiro opencode antigravity google logga in logga ut installera prenumeration instanser autentisering api-nyckel modeller konfiguration binär sökväg konfigurationskatalog codex_home skugghem slutpunkt argument miljövariabler visningsnamn accentfärg anpassad favorit dold automatisk komprimering inbyggda sessioner importera återuppta",
+  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration",
+  "dc2f380c7cb2ca2a": "Beacon SSO organization sign in sign out account clusters models OpenCode",
   "ad371af21e5b4b01": "Användningsleverantörer",
   "9d9d31a4f3d5ff69": "användningskällor CLIProxyAPI CLI-proxy hubb kvot prenumeration gränser hanteringsnyckel lägg till ta bort",
   "d65fa0946585b245": "Textgeneratorer",
@@ -12057,9 +12142,12 @@
   "8d7631ea8e21d4f8": "Tryck på kortkommando…",
   "d39dd343104c5458": "Ändra kortkommando",
   "9c73aa0c2e2b4e7d": "Välj kortkommando",
+  "44fc49ef9a76b056": "Det gick inte att starta GitHub-inloggningen",
+  "2aeee8581b2cf7cd": "Den här tråden har ingen projektterminal som du kan använda.",
   "300a948f90c4d75c": "Gå tillbaka",
   "2a50e229df85d553": "Gå framåt",
   "a5a304252d65abb8": "Aegis Code start",
+  "da40bbee1190709b": "Logga in i GitHub CLI",
   "8e9626aa27cb188a": "Ärenden",
   "9d2fc1003e82feb1": "Användning",
   "20283eb1dd6119f9": "{count, plural, one {{count} bilaga} other {{count} bilagor}}",
@@ -12143,7 +12231,12 @@
   "013b586a2034d312": "Starta om för att uppdatera",
   "a1b70697eafe0049": "Kunde inte ladda ned uppdateringen",
   "a53d086586e11297": "Kunde inte starta nedladdningen av uppdateringen",
+  "9cedd1912bb1ce88": "Kunde inte installera uppdateringen",
   "2971acb8cc26d54a": "Söker efter uppdateringar…",
+  "91f76d566351a1ed": "Kunde inte bekräfta uppdateringen",
+  "51afa46ca07c002e": "Bekräftelsen av uppdateringen misslyckades.",
+  "132b21b672824737": "Kunde inte söka efter uppdateringar",
+  "d1c62f207937d80b": "Sökningen efter uppdateringar misslyckades.",
   "a500f32fad5e7ebb": "Kunde inte uppdatera allt",
   "bdb3f19ad674d592": "{tooltip}: {detail}",
   "0890f74435af5a97": "Versionsinformation för uppdateringen",
@@ -12172,14 +12265,12 @@
   "c1a9fe8e24876f1d": "{count, plural, one {{count} pågående tråd avbryts.} other {{count} pågående trådar avbryts.}}",
   "ecdf5f108ecc71d0": "{count, plural, one {{count} kan återupptas efter omstarten.} other {{count} kan återupptas efter omstarten.}}",
   "0576c87870fb6389": "Uppdatera",
-  "948185631ef288e6": "{count, plural, one {{count} körs} other {{count} körs}}",
   "3d9a2f6b9c114039": "Leverantörer",
   "f4baf8deafbb227d": "Överhoppad",
   "f938bb483eb3d189": "startar om sist",
+  "5edb00d33430bc5f": "uppdateran Aegis Code på den datorn",
   "9bca02be2b4d612a": "inte ansluten",
   "2dcc418b6a13b83c": "behöver uppdateras manuellt",
-  "5edb00d33430bc5f": "uppdateran Aegis Code på den datorn",
-  "3c3348c36a2695af": "byt uppdateringsspår på den datorn",
   "fa8faa732a2688ef": "på kanalen {channel}",
   "e65649675cb4cbaa": "avstängd",
   "a1e7c08d9ef315c7": "läses fortfarande in",
@@ -12196,6 +12287,7 @@
   "3ac986d604a2ad62": "Den här appen kan inte byta: dess server är inte ansluten, så dess databas kan inte kontrolleras.",
   "3bbb6e9ade0cf7e1": "kör `{command}` där",
   "e7194946af611278": "kör en förhandsversion",
+  "3c3348c36a2695af": "byt uppdateringsspår på den datorn",
   "f5eac23351c99297": "byt Mac-appen på den Macen",
   "d7444fbde9a80f04": "<1 min",
   "09c1af20e9323765": "Startar om om {seconds} s",
@@ -12526,6 +12618,8 @@
   "b8dcbc93a2ca1861": "Körningen listar det inte längre.",
   "115c69de3202f664": "Öppna",
   "644eafa9048b62df": "{count, plural, =1 {1:a försöket} =2 {2:a försöket} =3 {3:e försöket} other {försök {count}}}",
+  "0398ca6c1d24b92d": "i kö, näst på tur",
+  "0af6d5ffd5166214": "{count, plural, one {i kö, {count} före} other {i kö, {count} före}}",
   "e39f89c909df4db0": "Kunde inte återuppta körningen",
   "865f034346b82f47": "Avbryta {title}? Dess agenter stoppas och körningen kan inte återupptas.",
   "6bc75632fd9c9136": "Kunde inte avbryta körningen",
@@ -12552,11 +12646,17 @@
   "dd7a1e58c2553933": "vaknar om {duration}",
   "95cc952724dd7310": "vaknar strax",
   "3cc34921c0128593": "körs",
-  "e777db2880f53a46": "ingen svarade",
   "dc90739d391a5e67": "Du svarade {choice}",
+  "4e96712d839ccbff": "{who} svarade {choice}",
+  "e777db2880f53a46": "ingen svarade",
+  "201490988858b511": "återkallad av {by}",
   "389f2563b5b763fd": "Snabba steg",
+  "99451a5d2d40440f": "Återkallad av {by}.",
+  "3ee30a50b70fffab": "Återkallad av {by}: {reason}",
+  "92e129bf413a1220": "återkallad",
   "a41c8d758121ad81": "sov",
   "9db248b770096984": "väntade",
+  "49be26a27dcb30e5": "köade",
   "c76124517af28686": "har körts i {duration}",
   "89102905bf09b0e8": "Följ live",
   "bdf338cdff4118f0": "Transkript",
@@ -12590,6 +12690,49 @@
   "8bffb377e2a6a7de": "dess version är inte längre registrerad",
   "f92d9132f7b85d1a": "Läser in steg…",
   "6ebc59f64c761a49": "Inget än.",
+  "19097cfb8f5a79cf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " svarade",
+    " ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    },
+    "."
+  ],
+  "e7bbf693910057bf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " svarade",
+    " ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    },
+    ": ",
+    {
+      "i": 4,
+      "k": "_gt_value_4",
+      "v": "v"
+    }
+  ],
   "a759dccd157d7dae": [
     "Du svarade",
     " ",
@@ -12623,6 +12766,15 @@
       "v": "v"
     }
   ],
+  "3759768c5d342c22": [
+    "besvarad",
+    " ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    }
+  ],
   "c98009be9a273b31": "Öppna körning",
   "c8eb9be36d4d51ad": [
     "Tråd på ",
@@ -12648,6 +12800,14 @@
   ],
   "02dfe6c63fd0b8a1": "Lägg till ett skäl",
   "19abd94828a3bdbc": "Fråga agenten först",
+  "e114d37b32ab0dc7": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " kräver en anledning."
+  ],
   "a18721fa8f328361": "Behöver dig",
   "bbf24e7920c1e86b": "Körs",
   "8d6e18d2ad832db6": "Alla",
@@ -12662,13 +12822,23 @@
   "b6409289e0c9a4dd": "Arbetsflöde",
   "035cb02ca1ae4952": "Alla arbetsflöden ({count})",
   "8eeb9cb07d7c59e1": "Typ av fråga",
-  "e4d1316c85ed7066": "Inga frågor av den här typen väntar på dig.",
   "e2131cbec8accfe3": "Alla typer",
   "46d614fa7b4bf1e5": "Arbetsflödeskörningar",
   "1c635faa2fb45b8b": "Har inte körts än.",
+  "e4d1316c85ed7066": "Inga frågor av den här typen väntar på dig.",
   "156ff7b625287a1e": "Dölj överhoppade",
   "69b985b97ab45e6b": "Visa överhoppade ({count})",
   "2400254d362de84d": "Läser in arbetsflödeskörningar…",
+  "cae5c3205c01d062": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "En arbetsflödesfil har ett problem."
+    },
+    " ",
+    "Den senaste versionen som gick att läsa in körs vidare."
+  ],
+  "ed8ce6ebc73dc12d": "Öppna filen",
   "145e1f7503ba3b2c": [
     "Den här miljön har ingen körning med den länken.",
     " ",
@@ -12694,16 +12864,6 @@
       "c": "Läs guiden"
     }
   ],
-  "cae5c3205c01d062": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": "En arbetsflödesfil har ett problem."
-    },
-    " ",
-    "Den senaste versionen som gick att läsa in körs vidare."
-  ],
-  "ed8ce6ebc73dc12d": "Öppna filen",
   "5d8d278ff828102d": "Alla arbetsflöden",
   "3b0f1659172107e4": "Alla typer",
   "39459da07479f482": "Agent",
@@ -12711,7 +12871,7 @@
   "c512071143a5ba32": "Den här tråden finns inte längre.",
   "ed169d23683fb6ac": "Läser in tråden…",
   "290e0ab40b87dc17": "Brödsmulor för arbetsflöden",
-  "683dd9831e54edc0": "Miljö",
+  "c73f7f9f1ac970f4": "Environment",
   "34ad53646f06ed80": "Arbetsflöden är avstängda",
   "8f6589c9e0ac5d4e": "Ingen miljö ansluten",
   "744127f8dfad7d22": "Anslut en miljö för att se dess arbetsflödeskörningar.",
@@ -12848,217 +13008,5 @@
   "27d76249d09eb69f": "Granskningsguiden är klar",
   "faa3bb26abb39c93": "Granskningsguiden misslyckades",
   "b7df38b7d8792d78": "Öppna guiden",
-  "9e91e9a77b664e4e": "Kunde inte starta en granskningsguide",
-  "99d51127f573296b": "Ett konto till",
-  "8ec2c57414669b79": "Anslut en andra {tracker}-arbetsyta eller användare.",
-  "99963c0142e17f00": "För det nya {tracker}-kontot.",
-  "6d8e4ebc889bace9": "Lägg till konto",
-  "8a883c4fbc127b68": "Aktiverar automatisk merge för stacken...",
-  "5fb2a26ae31e8983": "Kunde inte aktivera automatisk merge för stacken",
-  "986d0dcbf4dd0098": "Automatisk merge för stacken aktiverad",
-  "f3ed1f63c8a3eef2": "{host} mergar stacken till och med #{number} när kraven är uppfyllda.",
-  "bd536a0a1754f6cb": "Kunde inte avbryta automatisk merge för stacken",
-  "bb90ac3b2f3a72d5": "Värden vägrade avbryta den automatiska mergen. Uppdatera och försök igen.",
-  "9c28753c777c37b7": "{count, plural, one {Merga {count} {term, select, mr {merge request} cr {ändringsbegäran} other {pull request}} automatiskt?} other {Merga {count} {term, select, mr {merge requests} cr {ändringsbegäranden} other {pull requests}} automatiskt?}}",
-  "a86b49982e18784d": "Merga #{number} och dess omergade lager under in i {base} med {method} när vart och ett uppfyller kraven på {host}. Det kan ske direkt.",
-  "b1afda5c964deee4": [
-    "Merga stacken automatiskt (",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ")"
-  ],
-  "33d18dda74f6d7b3": "Avbryt automatisk merge för stacken",
-  "012c67c7f1a99e33": "Merga stacken automatiskt",
-  "4a18481bea4b4ad5": "Ny enhet inloggad på {environmentLabel}",
-  "4144ab6aa487528a": "{device} anslöt via {product}. Inte du? Granska den.",
-  "a10cfdb27152c757": "{count, plural, one {{count} enhet} other {{count} enheter}} anslöt via {product}. Inte du? Granska dem.",
-  "e0856d6a402ad821": "Policyn för {organization} tillåter inte projekts layoutkommandon för worktrees.",
-  "206811f6f441bfc7": "Det här projektet förbereder worktrees med ett eget kommando, som ingen har godkänt som det är skrivet nu. Den här anslutningen kan inte godkänna det: godkänn det från en klient som får använda terminalen.",
-  "b8087c9a70c26da9": "Det gick inte att godkänna layoutkommandot för worktrees.",
-  "49eda70cfd56e621": "Körs när en worktree-tråd startar och när dess mapp återställs",
-  "188ccaa1199f5611": "Körs när en tråds worktree tas bort",
-  "7e8476e7306acabe": "Låta det här projektet köra sina worktree-kommandon?",
-  "8e11914556fd8b13": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " förbereder worktree-trådar med egna kommandon från ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3.json"
-    },
-    ". De körs på den här miljöns dator med dina behörigheter, utanför alla agentsandlådor. Du får frågan igen varje gång deras text ändras."
-  ],
-  "46807acd02a4ff72": "Godkänn och fortsätt",
-  "a9cb97fca6a6576b": "Kommando för att skapa",
-  "90f45a354884ccdd": "Kommando för att ta bort",
-  "78e308ada516928b": "Det gick inte att godkänna kommandot",
-  "a0c772d32a233da6": "Det gick inte att återkalla godkännandet",
-  "0cdc8cdbed3e5eae": "Worktree-layout",
-  "c17b25519e2b194e": "Kunde inte läsa in layoutkommandona för worktrees",
-  "5ccd5614c65f8d1f": "Återkalla godkännandet av kommandot {kind}",
-  "80c3794a5fa12f3a": "Godkänn kommandot {kind}",
-  "f206891e124c77b0": [
-    "Projektets ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3.json"
-    },
-    " förbereder worktree-trådar med egna kommandon. De körs på den här miljöns dator med dina behörigheter, och bara så som de godkänts här: ett kommando vars text ändras behöver godkännas igen."
-  ],
-  "f6a91589456cca50": "Godkänt",
-  "c92657bb7f2293ff": "Behöver godkännande",
-  "f1e5c1be1ac92361": "Godkänn",
-  "fcb5f3c4d4753326": "Den här anslutningen kan inte godkänna kommandon. Använd en klient som får använda terminalen.",
-  "7150557773b3818b": "I kö",
-  "efbeb3993ee2c3f5": "Köar för {pool}",
-  "0398ca6c1d24b92d": "i kö, näst på tur",
-  "0af6d5ffd5166214": "{count, plural, one {i kö, {count} före} other {i kö, {count} före}}",
-  "49be26a27dcb30e5": "köade",
-  "4e96712d839ccbff": "{who} svarade {choice}",
-  "19097cfb8f5a79cf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " svarade",
-    " ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    },
-    "."
-  ],
-  "e7bbf693910057bf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " svarade",
-    " ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    },
-    ": ",
-    {
-      "i": 4,
-      "k": "_gt_value_4",
-      "v": "v"
-    }
-  ],
-  "3759768c5d342c22": [
-    "besvarad",
-    " ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
-  "e114d37b32ab0dc7": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " kräver en anledning."
-  ],
-  "91aadfc843c600de": "Verifiera Google-konto",
-  "201490988858b511": "återkallad av {by}",
-  "99451a5d2d40440f": "Återkallad av {by}.",
-  "3ee30a50b70fffab": "Återkallad av {by}: {reason}",
-  "92e129bf413a1220": "återkallad",
-  "7bc79b9a864dfad7": "Återställer ditt Beacon-konto och aktiverar modeller...",
-  "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models",
-  "d0b86d60e395c469": "Konfigurera GitHub CLI",
-  "374016a37d3d8212": "Kör de här kommandona i en terminal på servervärden.",
-  "b80bc27905c8c218": [
-    "Installera eller uppdatera ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    " till",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " eller senare."
-  ],
-  "6a89bacb4d94ceb4": [
-    "Debian och Ubuntu levererar en äldre ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    ", så de här kommandona lägger till GitHubs paketförråd. På andra distributioner följer du",
-    " ",
-    {
-      "t": "ExternalLink",
-      "i": 2,
-      "c": "installationsguiden för Linux"
-    },
-    "."
-  ],
-  "8a8b20bbd590f2d8": [
-    "Följ ",
-    {
-      "t": "ExternalLink",
-      "i": 1,
-      "c": "installationsguiden"
-    },
-    " för ditt system."
-  ],
-  "f4e5d03f2cefd51f": "Logga in. Välj GitHub.com och logga sedan in med en webbläsare.",
-  "35bb69582210306e": "Skanna igen för att hämta den nya inloggningen.",
-  "eadfc57f78c59bdf": "Skanna igen",
-  "e5bddd90a6686c50": [
-    "Den token som sparats ovan används i stället för den här ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "-inloggningen. Ta bort den för att använda ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "."
-  ],
-  "44fc49ef9a76b056": "Det gick inte att starta GitHub-inloggningen",
-  "2aeee8581b2cf7cd": "Den här tråden har ingen projektterminal som du kan använda.",
-  "da40bbee1190709b": "Logga in i GitHub CLI",
-  "724baefb1716842b": "MCP servers",
-  "d80a2da81908e9f9": "Unknown transport",
-  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
-  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
-  "b23637a6f3b224c3": "No MCP servers configured.",
-  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration"
+  "9e91e9a77b664e4e": "Kunde inte starta en granskningsguide"
 }
