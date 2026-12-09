@@ -19,6 +19,7 @@ const workspaceImports = {
 for (const name of [
   "ProviderAdapter",
   "ProviderHost",
+  "attachmentPrompt",
   "IdAllocator",
   "selectionTransition",
   "subagentProjection",

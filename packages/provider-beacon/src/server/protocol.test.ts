@@ -213,7 +213,11 @@ const backgroundHarness = Effect.fn("test.Beacon.backgroundHarness")(function* (
   }).pipe(
     Effect.provideService(ProviderHost, {
       resolveAttachmentPath: (attachment: { id: string }) =>
-        attachment.id === "image" ? "/test-attachments/image" : null,
+        attachment.id === "image"
+          ? "/test-attachments/image"
+          : attachment.id === "file"
+            ? "/test-attachments/docker-compose 1.yml"
+            : null,
     } as never),
     Effect.provideService(FileSystem.FileSystem, {
       stat: () => Effect.succeed({ type: imageType, size: imageSize }),
@@ -905,9 +909,15 @@ describe("Beacon boundary", () => {
           mimeType: "image/png",
           sizeBytes: 3,
         };
+        const file = {
+          type: "file" as const,
+          id: "file" as never,
+          name: "docker-compose 1.yml",
+          mimeType: "application/x-yaml",
+          sizeBytes: 6 * 1024 * 1024,
+        };
         for (const [attachments, promptRejection] of [
           [[{ ...image, id: "unresolved" as never }], "attachment_unavailable"],
-          [[{ ...image, type: "file" as const, mimeType: "text/plain" }], "attachment_format"],
           [[{ ...image, mimeType: "image/svg+xml" }], "attachment_format"],
           [[{ ...image, mimeType: "image/png; charset=utf-8" }], "attachment_format"],
           [[{ ...image, sizeBytes: 0 }], "attachment_size"],
@@ -955,7 +965,7 @@ describe("Beacon boundary", () => {
           message: {
             ...h.input.message,
             text: "",
-            attachments: [{ ...image, mimeType: "IMAGE/PNG" }],
+            attachments: [{ ...image, mimeType: "IMAGE/PNG" }, file],
           },
           modelSelection: {
             ...h.input.modelSelection,
@@ -963,7 +973,7 @@ describe("Beacon boundary", () => {
           },
         });
         expect(h.bodies[h.paths.indexOf("/sessions/native/prompt")]).toEqual({
-          text: "",
+          text: '[Attached image "capture.png" is saved at: /test-attachments/image]\n\n[Attached file "docker-compose 1.yml" is saved at: /test-attachments/docker-compose 1.yml]',
           model: model.id,
           variant: "high",
           attachments: [{ name: "capture.png", mimeType: "image/png", data: "AQID" }],
@@ -1005,6 +1015,19 @@ describe("Beacon boundary", () => {
                 promptRejection: "attachment_model",
               });
             expect(textOnly.paths.some((path) => path.endsWith("/prompt"))).toBe(false);
+            yield* textOnly.runtime.startTurn({
+              ...textOnly.input,
+              message: { ...textOnly.input.message, attachments: [file] },
+            });
+            expect(textOnly.bodies[textOnly.paths.indexOf("/sessions/native/prompt")]).toEqual({
+              text: 'Test\n\n[Attached file "docker-compose 1.yml" is saved at: /test-attachments/docker-compose 1.yml]',
+              model: model.id,
+              variant: "",
+            });
+            yield* textOnly.barrier(
+              (event) => event.type === "turn.terminal",
+              () => textOnly.push("session.status", { sessionID: "native", status: "idle" }),
+            );
             yield* textOnly.runtime.startTurn(textOnly.input);
           }),
         );
@@ -1742,14 +1765,14 @@ describe("Beacon boundary", () => {
               ? { healthy: true, version: "1", pid: 1, directory: "/test", model: {} }
               : path === "/models"
                 ? { models: [model], current: { id: model.id, variant: "" } }
-                : path === "/sessions" || path === "/sessions/native"
+                : path === "/sessions" || path === `/sessions/${native.id}`
                   ? native
                   : path.endsWith("/tasks")
                     ? { tasks: [] }
                     : path === "/permissions"
                       ? { permissions: [] }
                       : path.endsWith("/prompt")
-                        ? { sessionID: "native", model: model.id }
+                        ? { sessionID: native.id, model: model.id }
                         : undefined;
           return body === undefined ? new Response(null, { status: 204 }) : Response.json(body);
         };
@@ -1945,14 +1968,36 @@ describe("Beacon boundary", () => {
               ],
             });
             push("session.status", { sessionID: "native", status: "idle" });
-            return yield* Fiber.join(collected);
+            const completed = yield* Fiber.join(collected);
+            native.id = "replacement";
+            const replacement = yield* runtime.ensureThread({
+              threadId: ThreadId.make("app"),
+              modelSelection: selection,
+              runtimePolicy: policy,
+              existingProviderThread: thread,
+              forceNewNativeThread: true,
+            });
+            expect(replacement.nativeThreadRef?.nativeId).toBe("replacement");
+            expect(replacement.id).toBe(thread.id);
+            expect(yield* runtime.resumeThread({ providerThread: replacement })).toEqual(
+              replacement,
+            );
+            yield* runtime.startTurn({
+              ...turnInput,
+              runId: "next" as never,
+              providerThread: replacement,
+            });
+            expect(paths.includes("/sessions/replacement/prompt")).toBe(true);
+            return completed;
           }),
         );
         const messages = events
           .filter((event) => event.type === "message.updated")
           .map((event) => event.message);
         expect(paths.slice(0, 4)).toEqual(["/event", "/health", "/capabilities", "/models"]);
-        expect(prompts).toEqual([{ text: "Test", model: model.id, variant: "high" }]);
+        expect(prompts).toEqual(
+          Array.from({ length: 2 }, () => ({ text: "Test", model: model.id, variant: "high" })),
+        );
         expect(guardLog.mock.calls).toHaveLength(0);
         expect(messages.map((message) => message.text)).toEqual(["hel", "hello"]);
         expect(messages[0]!.id).toBe(messages[1]!.id);
