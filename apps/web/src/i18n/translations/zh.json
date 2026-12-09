@@ -25,6 +25,7 @@
   "986b0873f913a840": "{organization} 的策略不允许使用 webhook 任务。",
   "eebc538e25b09fe2": "{organization} 的策略不允许导入浏览器 Cookie。",
   "7642a133db05f164": "{organization} 的策略不允许在其他设备上打开此机器的本地服务器。",
+  "e0856d6a402ad821": "{organization} 的策略不允许使用项目的工作树布局命令。",
   "39f6771b49f9b3b6": "使用默认值",
   "45bb0e90e1c42046": "在你回来后",
   "d8fa0a55446bbb0d": "缓存过期前（测试版）",
@@ -71,6 +72,7 @@
   "cd03eb1b84271c02": "智能体",
   "bfe1a60f3f9c60fb": "第 {turn} 轮 · {what}",
   "dfdaa6255a416140": "{turns, plural, one {最近 {turns} 轮的概要} other {最近 {turns} 轮的概要}}，{textTurns, plural, =0 {不含消息文本} one {包含最后一轮的消息文本} other {包含最近 {textTurns} 轮的消息文本}}{truncated, select, yes {，已缩短以符合长度限制} other {}}",
+  "260c6b45f52d2f27": "添加你在最近 {textTurns} 轮中的消息和智能体回复的文本。",
   "afac52a5cc2dc801": "无法发送你的回答。请重试。",
   "79d776428f4d0650": "无法加载文件。请重新连接后重试。",
   "3ea34cbb1ca5ba9b": "预览已取消。",
@@ -404,6 +406,7 @@
   "834ca879c14c167b": "运行中",
   "582d6df7dfab86fb": "已暂停",
   "ea6583ce92507ee3": "休眠中",
+  "7150557773b3818b": "排队中",
   "7ea8cb8af281ce93": "等待中",
   "1347868f2523140e": "完成",
   "57d76c4614054271": "已停止",
@@ -415,6 +418,7 @@
   "d3890f4eb1508781": "正在运行自身的步骤",
   "3e7ced10c9482af0": "{step} 正在运行",
   "237e1bcb1cf1bdec": "在 {step} 休眠中",
+  "efbeb3993ee2c3f5": "正在排队等待 {pool}",
   "3f7b17ac5a20c8d2": "运行 {run}",
   "0306f5f324b8aaa5": "{count} 个运行进行中",
   "e8fd779b84a202a2": "等待中",
@@ -1342,9 +1346,9 @@
   "a9b663922945a4fa": "此连接无法在此环境中打开编辑器。",
   "868596d482a1a2bd": "打开",
   "f58caaa68c09fbeb": "打开方式",
+  "75b6d7c3bc9c72da": "无法在 {editor} 中打开",
   "415d9fed5542d278": "无法打开文件",
   "1d1bbe5b700afe63": "无法在文件管理器中显示文件",
-  "75b6d7c3bc9c72da": "无法在 {editor} 中打开",
   "31dc19d033af2774": "无法打开链接。",
   "029d8d0201aed231": "无法打开系统设置。",
   "9af3083226778d3c": "Open VSX 返回了格式错误的主题详情。",
@@ -1524,6 +1528,8 @@
   "4eb599c7f36c99ba": "主题文件不是有效的 JSON。",
   "29a5ff50ce55c4f9": "VS Code 主题",
   "10348092dfed8b11": "该 VS Code 主题没有“editor.background”颜色，无法据此生成配色。",
+  "206811f6f441bfc7": "此项目用自己的命令准备工作树，但目前写入的内容尚未有人批准。此连接无法批准：请在可以使用终端的客户端中批准。",
+  "b8087c9a70c26da9": "无法批准工作树布局命令。",
   "6dff8d487001c6cf": "响应式",
   "f5f61c338cc5aeb5": "浏览器设备工具栏",
   "3b4eb5b5ec5e60cb": "浏览器设备预设",
@@ -1979,13 +1985,16 @@
   "7af7f00b85cc2930": "确认操作",
   "8b418a02b73f49b8": "此操作需要你的确认。",
   "e74139c17fab1fa1": "确认",
+  "4a18481bea4b4ad5": "有新设备登录了 {environmentLabel}",
+  "4144ab6aa487528a": "{device} 已通过 {product} 连接。不是你本人？请检查。",
+  "a10cfdb27152c757": "{count, plural, other {{count} 台设备}}已通过 {product} 连接。不是你本人？请检查。",
+  "4672f332c89dbcd9": "查看",
   "775a3e99e2638341": "有设备想要连接到 {environmentLabel}",
   "a8befcb9f1c61f60": "{device}。仅当设备上显示的验证码为 {code} 时才批准。",
   "ac48cc297029db41": "批准",
   "c12ca3fea745def0": "无法批准设备",
   "af63f05ed2f5eeb3": "拒绝",
   "b735bab216b27041": "无法拒绝设备",
-  "4672f332c89dbcd9": "查看",
   "913fc23f62321556": "请选择将来的有效日期和时间。",
   "9485a52216cfc0d5": "请输入大于零的时长。",
   "9bc551235d78e133": "定时方式",
@@ -2702,6 +2711,24 @@
   "a707abf0a4a73ffa": "关闭终端（{shortcut}）",
   "9206ecf328948f90": "关闭终端",
   "9b1326a11cfe3308": "此会话还没有终端。",
+  "49eda70cfd56e621": "在工作树线程启动时以及其文件夹被恢复时运行",
+  "188ccaa1199f5611": "在线程的工作树被移除时运行",
+  "7e8476e7306acabe": "允许此项目运行其工作树命令吗？",
+  "8e11914556fd8b13": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 使用 ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "t3.json"
+    },
+    " 中自己的命令来准备工作树线程。这些命令在此环境的机器上以你的权限运行，不受任何代理沙盒限制。命令内容每次更改时都会再次询问你。"
+  ],
+  "46807acd02a4ff72": "批准并继续",
   "2ac142f34e5dabc2": "新工作树中的仓库：{selection}",
   "c514773a8031f00b": "筛选仓库",
   "e32b730f6d27753f": "选择此会话要处理的仓库",
@@ -2741,9 +2768,9 @@
   "db7b3a938c45e56c": "更新 {version} 已可下载",
   "9a951140b69ba740": "正在下载更新（{percent}%）",
   "7fdece033260e9fb": "正在下载更新",
+  "52e1d4a487c0cf4b": "安装 {version} 失败。点击重试。",
   "09ef51903e99e876": "更新已下载。点击重启并安装。",
   "d62631cab06d2b80": "更新 {version} 已下载。点击重启并安装。",
-  "52e1d4a487c0cf4b": "安装 {version} 失败。点击重试。",
   "78a04e0e625c0990": "更新失败",
   "c24de5eb69373a55": "此 {build} 版本会忽略 {track} 版本。请在设置中检查更新通道以完成切换。",
   "b02ae45a6109c93b": "已是最新版本",
@@ -3330,9 +3357,6 @@
   "b90e87f4b7125237": "详情",
   "16dc67f5429d8bae": "后台任务",
   "2188eee8f81b0f51": "打开子智能体",
-  "ec9e0be8ec693302": "折叠全部文件夹",
-  "b791dd86f7991cc0": "展开全部文件夹",
-  "55b936e3014e16c8": "打开差异",
   "28bb7ce40dfd349a": "终端输出无法添加到问题回答中。",
   "801cb8edea94b8f6": "先回答或关闭问题，再将其添加到聊天中。",
   "aa5507f20d94d5a9": "请更新此服务器，才能在回答问题时发送文件",
@@ -3647,10 +3671,10 @@
   "4e0710d19dfc2e7e": "将这份报告发送给 T3 团队？",
   "87d0ae0723ba75d1": "只有这些内容会从你的机器发送出去。点击“发送”前，不会发送任何内容。",
   "bf19826f81484328": "包含对话",
-  "260c6b45f52d2f27": "添加你在最近 {textTurns} 轮中的消息和智能体回复的文本。",
   "ddb7e6f8ce99e657": "只有能在这台机器上运行智能体的人，才能发送或拒绝这份报告。",
   "03c1eb603c112f47": "不发送",
   "653405e4ed498d9f": "发送",
+  "76cf478e5674fd12": "{count, plural, other {{count} 处匹配}}",
   "262955d6eb632f9b": "复制访客链接时剪贴板 API 不可用。",
   "f1a4f2b04cdbb4ef": "无法将访客链接复制到剪贴板。",
   "cf3490a604e44d31": "无法创建访客链接。",
@@ -3798,14 +3822,6 @@
     " 应用已关闭"
   ],
   "dff97202cbdaec5b": "显示应用",
-  "705cf2b2ee4e0e42": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 应用离开了其页面，已被停止"
-  ],
   "796b81c4875c4feb": [
     {
       "i": 1,
@@ -3819,6 +3835,14 @@
       "v": "v"
     },
     " 服务器。请更新服务器后再使用。"
+  ],
+  "705cf2b2ee4e0e42": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 应用离开了其页面，已被停止"
   ],
   "5ef18e4d39b398bf": [
     "无法加载 ",
@@ -4570,6 +4594,7 @@
       "c": "”"
     }
   ],
+  "91aadfc843c600de": "验证 Google 账户",
   "a2aaca7ff8310186": "打开对话",
   "a3048aaa541b7744": "活动",
   "4a3cbccb2beedeb0": "图片",
@@ -4647,7 +4672,6 @@
   "7f0f9b1ee42892db": "输出已不可用。",
   "e470bb79fa74a6ae": "工具输出图片",
   "e8c80b6d40c0944c": "搜索结果",
-  "76cf478e5674fd12": "{count, plural, other {{count} 处匹配}}",
   "8d1906900b5c95c7": [
     "退出码 ",
     {
@@ -4656,6 +4680,7 @@
       "v": "v"
     }
   ],
+  "55b936e3014e16c8": "打开差异",
   "83c29850641c8935": "排队中",
   "8402f099f88fd0e0": "运行中",
   "c5f5b73e92221a6a": "等待中",
@@ -4991,7 +5016,7 @@
   "471b8dd6129d565c": "无法断开服务器",
   "db8370d71c2cff77": "断开连接失败。",
   "afcdd2cfeee51b11": "{environment} 服务器",
-  "4e6afe39ed8f8dd5": "服务器",
+  "0bec2432c528e3f0": "server",
   "e63659de3a4f93ce": "隐藏这个服务器的会话。可在“环境”设置中重新开启。",
   "8ad813abcdd1a8fa": "{environment} 正在等待批准此设备",
   "04c7052ba330de71": "{environment} 正在重新连接",
@@ -5537,6 +5562,8 @@
   "1601d7e39a52c48f": "重试加载差异",
   "b7b137472adb6989": "部分差异预览",
   "f0d79aa56f06663f": "此文件过大，无法完整显示。统计包含全部改动。",
+  "ec9e0be8ec693302": "折叠全部文件夹",
+  "b791dd86f7991cc0": "展开全部文件夹",
   "7fdde2b893ba1b9d": "已删除",
   "e58ce271d835b447": "已添加",
   "07b9970b662ab70d": "显示 Mermaid 源码",
@@ -6194,23 +6221,14 @@
   "b923ddc935ea2555": "无法完成设置",
   "152184c4aefef5d1": "无法保存你的设置，请重试。",
   "23ec0110d2170502": "欢迎",
+  "f1e1d95984036158": "Beacon",
+  "a553be36e93303cd": "Ready",
+  "77a4538bb273bf6a": "Set up {provider} to start.",
+  "c193540d6298ce6a": "设置",
   "fd8f75f97a5c0e6d": "正在导入…",
   "cd609620fafff02b": "{count, plural, other {导入 {count} 个项目并开始}}",
   "99decfb4ea686b61": "导入会话并开始",
   "88ddebac4d96eb62": "开始",
-  "9877b52c6722fe99": "无法开启 {agent}",
-  "15903f7ea6a43f95": "{action}：{agent}",
-  "82e9b02a3e95e425": "开启：{agent}",
-  "72fc7ba5bac9e666": "更新",
-  "a91e7d543039be52": "设置：{agent}",
-  "4681c4c9541539a4": "登录",
-  "8d712e3b01096e79": "详情",
-  "c193540d6298ce6a": "设置",
-  "2ca89fd7bbd7ea94": "此连接无法控制终端。",
-  "fb41d01d5dadcac0": "此连接无法管理智能体。",
-  "2632f324dc2d9c48": "智能体",
-  "598d1d38b945c279": "添加更多智能体",
-  "615a8310fb4afa0b": "设置智能体",
   "878c6bcda7eb5adc": "无法检查项目。{error}",
   "e6bcf138d25188d7": "{count, plural, other {导入 {count} 个项目及其会话}}",
   "d72f296745294c3a": "导入项目及其会话",
@@ -6223,11 +6241,6 @@
   "431bee88ecc944e4": "检查 T3 Connect",
   "c747696796f64468": "T3 Connect 已开启，但应用无法访问这台电脑。",
   "96557a906f6167b9": "已登录。请共享这台电脑，以便应用访问。",
-  "a8c7bd8349214c14": "无法保存 Codex 设置",
-  "4c180d45134b7da4": "检查命令后按 Enter 运行。",
-  "728b7fa1184ea9c8": "无法打开设置终端。",
-  "8769d29d8434e535": "正在准备命令…",
-  "f3889aa139ecefa7": "安装 {agent}",
   "b79e42281b0acc9e": "{count, plural, other {已导入 {count} 个会话。}}",
   "686dd0744640be73": "{count, plural, other {{count} 个会话无法导入。}}",
   "ce247a620407cec4": "{count, plural, other {已导入 {count} 个会话。部分会话历史无法导入。}}",
@@ -6249,8 +6262,7 @@
     },
     "。"
   ],
-  "216ab7514aea1d61": "不使用智能体直接开始",
-  "501ce2d99da8bfd1": "设置一个智能体即可开始。",
+  "872848e3c227ed61": "Set up Beacon, Claude, or Kiro to start.",
   "52a4f1ff296d8363": [
     "Aegis Code 会收集匿名使用数据以改进应用。如需退出，请参阅",
     " ",
@@ -6271,94 +6283,15 @@
     },
     "。"
   ],
-  "f77d000c0710f066": "启用",
-  "4ed27bf946e504db": "设置",
-  "7a26eaacff0607f7": [
-    "正在检查 ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "…"
-  ],
-  "41c978af6006ea19": "ACP Registry 中的更多智能体",
-  "2e2db5059c528f47": "浏览",
-  "479c0cfec556167f": [
-    "正在从你的 ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 历史记录中查找项目…"
-  ],
-  "45194b35dc6d858a": [
-    "来自你的 ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 历史记录"
-  ],
+  "e5642a4cd87f80f1": "Looking for projects in your history…",
+  "f1d6ecd0e1e39aa2": "From your history",
   "aa072e86f6b20290": "在手机上使用 Aegis Code",
   "37c66042ce1906da": "用手机扫码获取应用。",
   "1b4364ef89b07f35": "无法检查 T3 Connect。",
   "7b10d40dd15938e5": "你的手机可以访问这台电脑。请在应用中登录同一账号。",
   "8330812e7b81f020": "这台电脑已开启 T3 Connect。请在应用中登录同一账号。",
   "b625d6ba3be34a56": "先在这里登录 T3 Connect，再在应用中登录同一账号。",
-  "2eb756ce7da7d95d": "就绪",
-  "fc05a3512bf05489": "正在检查…",
-  "cade8b9f59f4b690": [
-    "在此终端中运行",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    " ",
-    "。"
-  ],
   "9d9b9624c7bd95df": "其他文件夹",
-  "1eb8f3d4695033fb": [
-    "已添加到 ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "。打开新终端即可使用",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    "。"
-  ],
-  "ad72bb102aa39c31": [
-    "在任意终端中使用 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    "。会向",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " 添加一行。"
-  ],
-  "f5d986fad54b4670": "添加到 PATH",
   "7f5a37821edc1814": "已允许",
   "86a2917f997a6e61": "允许",
   "40baaf84b74b6875": "无法检查权限，稍后会自动重试。",
@@ -6415,6 +6348,7 @@
   "2f12af145a5b64f4": "请重新配对此客户端并授予预览权限，才能控制浏览器预览。",
   "ab063600168940a1": "从历史记录中移除 {url}",
   "189cb97125af21c1": "隐藏详情",
+  "8d712e3b01096e79": "详情",
   "8321ff20c739dafb": "此文件无法在此显示",
   "a43f940915211a99": [
     {
@@ -6663,8 +6597,6 @@
   "1b381201aba745c2": "未报告任何检查",
   "a6d75a4380173c60": "打开检查：{summary}",
   "be3d1766bad18693": "检查：{summary}",
-  "425e4a3d6c5c2867": "{count, plural, other {{count} 个失败}}",
-  "fd63b391898889f9": "{count, plural, other {{count} 个等待操作}}",
   "cb116c139cdace98": "未报告任何检查",
   "60b56e201607c7ec": "检查详情已过期。刷新 pull request 以更新。",
   "e74cd4e960cbb5e5": "包含截断行的文件中无法查看未更改的行。",
@@ -6679,8 +6611,8 @@
   "e545fcdb83e2c36a": "添加到审查",
   "2250f241daadd71b": "添加给智能体",
   "be9b06fae29cc07a": "全部提交",
-  "5ef391d5403d7bdd": "{count, plural, other {显示更多（剩余 {count} 个）}}",
   "ccd5fc4db08374d7": "{count, plural, other {已隐藏 {count} 个测试文件}}",
+  "5ef391d5403d7bdd": "{count, plural, other {显示更多（剩余 {count} 个）}}",
   "c12871955b159db4": "已在 {app} 中查看",
   "98b353c208fd7977": "已查看",
   "d65b870952bbe4f0": "这些勾选保存在此处，而非托管平台",
@@ -7048,19 +6980,27 @@
     }
   ],
   "ce703d4ba40dc9b4": "正在合并堆叠…",
+  "8a883c4fbc127b68": "正在启用堆叠自动合并…",
   "ac7feb9c583b02a0": "正在对堆叠变基…",
   "cb0f63bbb0b68d94": "无法合并堆叠",
+  "5fb2a26ae31e8983": "无法启用堆叠自动合并",
   "c8a943fa15a56b2b": "无法对堆叠变基",
   "ec22caeb8b949ed1": "托管平台拒绝了变基。变基在应用提交时遇到冲突就会停止。",
   "ead3e2bac1a8d231": "堆叠合并请求已完成",
+  "986d0dcbf4dd0098": "已启用堆叠自动合并",
   "d7079b5ac269c65e": "堆叠已变基",
   "5631b32be0ce48d3": "{host} 已合并该堆叠，或已将其加入合并队列。",
+  "f3ed1f63c8a3eef2": "满足要求后，{host} 会合并截至 #{number} 的堆叠。",
+  "bd536a0a1754f6cb": "无法取消堆叠自动合并",
+  "bb90ac3b2f3a72d5": "主机拒绝取消自动合并。请刷新后重试。",
   "2d3b55018a54287e": "正在与托管平台核对堆叠…",
   "eea55205e46d2e3d": "堆叠 {number}，第 {position} 层，共 {size} 层",
   "b6f729119107a145": "{count, plural, other {将堆叠合并至 '#'{number} 并并入 {base}（{count} 个 {term, select, mr {MR} cr {change request} other {PR}}）}}",
   "d4bfcdc6bb7676a3": "{count, plural, other {合并 {count} 个 {term, select, mr {merge request} cr {change request} other {pull request}}？}}",
+  "9c28753c777c37b7": "{count, plural, other {自动合并 {count} 个 {term, select, mr {merge request} cr {change request} other {pull request}}？}}",
   "b9f2a24a3757f6c9": "{count, plural, other {变基 {count} 个 {term, select, mr {merge request} cr {change request} other {pull request}}？}}",
   "d1bcf19eb2753fff": "使用 {method} 将 #{number} 及其下方未合并的各层合并到 {base}。{host} 会在合并或排队前检查它们的规则，并在合并后对剩余堆叠执行变基。",
+  "a86b49982e18784d": "当 #{number} 及其下方未合并的各层都满足 {host} 的要求时，使用 {method} 将它们合并到 {base}。这可能会立即发生。",
   "31d2f22f5a282719": "将远端分支自下而上变基到 {base}。这会重写分支历史，并可能重新运行检查。如果某一层失败，之前的更新会保留。",
   "a0adf78733c368ae": "合并堆叠",
   "140dc384c58b74f3": "对堆叠变基",
@@ -7096,8 +7036,19 @@
     },
     "）"
   ],
+  "b1afda5c964deee4": [
+    "自动合并堆叠（",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "）"
+  ],
+  "33d18dda74f6d7b3": "取消堆叠自动合并",
   "30440f98e929440a": "对堆叠变基",
   "13718a03e3144142": "要合并的每一层都必须处于开放状态，且已准备好接受审查。",
+  "012c67c7f1a99e33": "自动合并堆叠",
   "4aafe1baf113088a": "合并堆叠",
   "0292da19054f2a04": "正在加载堆叠…",
   "583869e6df57abeb": "此 pull request 已不在堆叠中。",
@@ -7325,6 +7276,9 @@
   "9b0647af63a7d8c1": "已批准较早的更改",
   "abe99679224fea5e": "已对较早的更改请求修改",
   "6b31ad910278ff72": "对较早更改的审查已忽略",
+  "425e4a3d6c5c2867": "{count, plural, other {{count} 个失败}}",
+  "fd63b391898889f9": "{count, plural, other {{count} 个等待操作}}",
+  "948185631ef288e6": "{count, plural, other {{count} 个运行中}}",
   "aaf22207b2f18c45": "{workflows, plural, other {{workflows} 个工作流}}和 {checks, plural, other {{checks} 项检查}}等待操作",
   "c51411813ebafcc1": "{count, plural, other {{count} 个工作流等待批准}}",
   "4946778c8e18a1db": "{count, plural, other {{count} 项检查等待操作}}",
@@ -7562,6 +7516,7 @@
   "e4e5b75bba51396c": "Bearer 令牌（可选）",
   "e62cedcbcdbafc75": "管理密钥",
   "f1b3d0634ec035cb": "标签（可选）",
+  "b35256ca61016104": "添加来源",
   "52814dd6f7d0a15c": "添加中转站",
   "27b770d3402abfa2": "高级",
   "584595dfcadab699": "背景图",
@@ -7571,6 +7526,7 @@
   "d5dc7576fd468be7": "适中",
   "3141408bf3874e64": "宽",
   "831badd18b64547e": "全宽",
+  "6287212fed0deec6": "与聊天一致",
   "a96255594ebf2ce3": "文字",
   "1ee44eb65708a8aa": "条形",
   "7670f789e0d8672a": "仅内置主题支持背景图，因此当前主题显示版本标签。",
@@ -7588,12 +7544,11 @@
   "03338c6aec8edacd": "设置大屏幕上消息和输入框的最大宽度。",
   "92785adb251da88c": "重置聊天宽度为默认值",
   "4d457bcce0c0e272": "聊天宽度",
-  "7d7f65967cc821e3": "HTML 预览宽度",
+  "81f3a196537bbee0": "适中（默认）",
   "70ce0af7f78d5957": "让聊天中的 HTML 预览比消息更宽，消息仍保持居中。",
   "f2b119bf02ae2558": "重置 HTML 预览宽度为默认值",
-  "6287212fed0deec6": "与聊天一致",
+  "7d7f65967cc821e3": "HTML 预览宽度",
   "dc8e85ea0364649c": "与聊天一致（默认）",
-  "81f3a196537bbee0": "适中（默认）",
   "e79e5388f669495f": "在输入框中用名称（如 High）或条形显示推理强度。",
   "7f0365c7e4e8bcbf": "重置推理强度显示为默认值",
   "14bf40f765172a50": "推理强度显示",
@@ -7736,6 +7691,85 @@
   "3943d8479dc44551": "没有活跃的前台客户端时，定期检查主机电源状态。",
   "d13f97c11d2f322b": "全部重置",
   "cc310b2ec0179edf": "配置后台活动",
+  "e33b0703bd5de41f": "Beacon returned an invalid sign-in address. Refresh status and try again.",
+  "b5ef54dedce92290": "Could not open the browser. Try reopening sign-in.",
+  "d424f350a8961712": "The Beacon operation could not be completed. Refresh status and try again.",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "d8b0185e0f3b555a": "Beacon account",
+  "bae057d77f20d083": "Sign in with your organization in the browser on this device. Credentials stay on the selected environment. Remote environments require the browser to reach that environment's loopback callback.",
+  "d08dc5cd615ea7c1": "Beacon is unavailable. Refresh status and try again.",
+  "6b99caf751e0712e": "Beacon activation failed: previous runtime cleanup could not be completed.",
+  "3d9b3b18697821ce": "Beacon activation failed: the Aegis executable could not be resolved.",
+  "5f59ddfc81c58cc1": "Beacon activation failed: the authenticated Aegis runtime could not be started or verified.",
+  "48526dc7d8a13cb4": "Beacon activation failed: private runtime configuration could not be provisioned.",
+  "ca33cb3edfb06246": "Beacon activation failed: Aegis did not report authenticated server readiness.",
+  "b9890d18d602828c": "Beacon activation failed: private runtime isolation could not be prepared.",
+  "0b97be23fbd7871d": "Beacon activation failed: the Aegis process could not be started.",
+  "2910c7d229de4a5c": "Beacon activation failed: Aegis exited before server readiness was confirmed.",
+  "5733a2b6e067b52c": "Beacon activation failed: Aegis timed out before reporting server readiness.",
+  "a3e2456afb25342d": "Beacon activation failed: startup output exceeded the safe limit.",
+  "7af94e6c1b0cd6f6": "Beacon activation failed: runtime startup was cancelled.",
+  "b9618639aefbb776": "Beacon activation failed: the authenticated runtime health check failed.",
+  "349a42218c32adb8": "Beacon activation failed: the authenticated runtime model catalog could not be loaded or validated.",
+  "ef570efd90ece346": "Beacon activation failed: the runtime model catalog does not match the entitled cluster catalog.",
+  "ecccb2d771284641": "Beacon activation failed: managed provider settings could not be saved or validated.",
+  "19b3a76f8a8fccbc": "Beacon activation failed: the provider could not be registered.",
+  "7ea019d8a8062fae": "Beacon activation failed: the provider did not publish a ready model catalog.",
+  "e17702fb1ee2a430": "Beacon sign-in could not be completed.",
+  "0fa78a40012caa83": "Beacon discovery failed: account or cluster entitlement could not be verified.",
+  "ddc974c06a09b99a": "Beacon discovery failed: cluster configuration could not be loaded.",
+  "dc66e7f37d15c092": "Beacon discovery failed: model allowlist could not be verified.",
+  "f80caba1f681a4b7": "Beacon models request rejected authentication (HTTP 401).",
+  "e2e17cfc3e82596f": "Beacon models request denied access (HTTP 403).",
+  "7eb59868a0bbce8f": "Beacon models endpoint was not found (HTTP 404).",
+  "8fa787fca473c68f": "Beacon models request failed with an HTTP error.",
+  "331d79b6bed2524e": "Beacon models request failed: network, TLS, redirect, timeout, or invalid JSON response.",
+  "f309576bfc6ec1dd": "Beacon models response has an unsupported allowlist format.",
+  "50d208a3866a4584": "Beacon models response contains an empty allowlist.",
+  "207cbdc11a63cfe5": "Beacon models allowlist contains unsupported model identifiers.",
+  "37c9f3a1dedb5506": "Beacon discovery failed: runtime configuration is invalid or unsupported.",
+  "c8f1bf2a48046dc1": "Beacon runtime configuration is missing or empty.",
+  "b8c1f1c8ecfd9b3e": "Beacon runtime configuration exceeds the supported size limit.",
+  "d00b12c9cf3c9d1c": "Beacon runtime YAML is invalid or exceeds safe alias limits.",
+  "9cd4a444fafc2e45": "Beacon runtime configuration must contain a nonempty models array.",
+  "9531ffe52d039bee": "Beacon runtime configuration exceeds the supported model count.",
+  "4d043b6d60c96f78": "Beacon runtime model fields have unsupported types.",
+  "17b9fe61d941709c": "Beacon discovery failed: gateway origin or URL was rejected.",
+  "3e25365dfce0c3ea": "Beacon discovery failed: no unambiguous entitled coding models were found.",
+  "9c70df2f58bbed66": "Beacon discovery failed: model discovery could not be completed.",
+  "ebe7f7eb3cb3a8b5": "Cluster",
+  "ed431c89b3a49250": "Beacon cluster",
+  "8b993e6de57f2f76": "Select a cluster",
+  "d0c368d373dcfc31": "Connect to this environment",
+  "a697d09d9d25dd04": "就绪",
+  "dc4b0638a6883dcb": "Still connecting",
+  "c11563e693e99883": "Sign in to Beacon",
+  "a02e0e723d1fe48e": "Checking Beacon...",
+  "70b883f557ecedac": "Activate Beacon models",
+  "0b2bd2d207318488": "Refresh status",
+  "4f550400a1623530": "Provider management permission is required to use Beacon.",
+  "7bc79b9a864dfad7": "正在恢复您的 Beacon 账户并激活模型...",
+  "92a223dc2a1ab7b2": "If the native Beacon integration is unavailable, ask your administrator to install a server build with Beacon support on this environment. No terminal setup is needed here.",
+  "995df1d90868bc89": "Not signed in to Beacon.",
+  "5bd8b985a79a3af1": "Beacon sign-in is in progress in another session. Only that session can reopen or cancel it. Refresh status to check the result.",
+  "0d5c921e79fc006c": "Sign-in expired. Cancel and sign in again, or refresh status to check the result.",
+  "4b761df5f17ed41e": "Complete sign-in in your browser. This page checks for the callback automatically until sign-in expires.",
+  "aa2210dfffc00b87": "Reopen sign-in",
+  "ba58f96850068f18": "Cancel sign-in",
+  "cd496126bb3cd6ea": [
+    "Signed in as ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "42e8655960825587": "Beacon is enabled and ready to use in chat.",
+  "f88592d8c981df90": "Sign out of Beacon",
+  "2f1513fdf8e74662": "No tool-use models are available in this cluster.",
+  "4811262c294ce7d5": "Refresh models",
+  "5b0674f9b9283f5a": "Beacon account",
   "e116ed85458b6613": "固定前缀",
   "575ae567e3b6ca3d": "语义前缀",
   "6675de66f9b3f71d": "自定义指令",
@@ -7895,15 +7929,15 @@
   "e1fcc4b74faaae02": "移除快捷键…",
   "efa55bbb1d3aa45e": "查看更改",
   "3e02b74615e20d82": "手动设置",
-  "6626f3678a94812c": [
-    "在 Aegis Code 中关闭截图即可停止。从 ",
+  "424fee6da71a5818": [
+    "Turn capture off in Aegis Code to stop it. Remove the shortcut from",
+    " ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " ",
-    "中移除快捷键以释放按键。"
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "我已添加快捷键",
   "bcdea6ebe1a65e63": "要连接的 ChatGPT 账户",
@@ -7938,6 +7972,7 @@
   "5fff98fa978bd008": "已安装在 {path}，但它尚未在你的 PATH 中。请将其所在文件夹添加到 PATH 以运行 `t3`。",
   "dc06294dd4078b00": "移除",
   "b707d919dbf0222a": "安装",
+  "f5d986fad54b4670": "添加到 PATH",
   "9a284b5893dc04a2": "OpenRouter 模型",
   "c8361c16c47d5fb5": "搜索转写模型",
   "d72eccdd92d4f989": "无法保存此更改，请检查连接后重试。",
@@ -8080,7 +8115,6 @@
     },
     "。"
   ],
-  "a697d09d9d25dd04": "就绪",
   "71adc93e24141120": "正在检查…",
   "adb02e7b08c65a4a": "使用 ChatGPT 继续",
   "ad6392ce4488c5dc": "使用现有 CLI",
@@ -8360,6 +8394,7 @@
   "fb6aec30fa6cb71c": "身份文件",
   "314f73e9224b0f02": "可选。每个环境分别解析。",
   "3c19380bfa6b6f38": "测试连接",
+  "fc05a3512bf05489": "正在检查…",
   "0b94a344e96fcd76": "本机已可用",
   "6f07262f55e55748": "已连接",
   "d0ff3301635f91ab": "显示错误",
@@ -8396,7 +8431,6 @@
   "e6886a7f77b73a8e": "{platform} 不可用",
   "b0b7610d9860d18d": "此机器尚未配置。",
   "f5b66c481aa3e4df": "编辑",
-  "b35256ca61016104": "添加来源",
   "3b20ef0670ae4b0b": "通过 SSH 连接的机器",
   "121ccffacb6b8c6d": "Expo 模拟器",
   "130b55a1410a8030": "Simlock 池（早期测试）",
@@ -8422,7 +8456,7 @@
   "ead636d5ac1ea127": "发送 {signal} 失败。",
   "ce61f2be38d43077": "无法发送 {signal}",
   "497c6dcfe55b312e": "进程已退出",
-  "43f5924e467db619": "此进程不是 T3 服务器的子进程，可能已经退出。",
+  "831ea52e17878172": "The process is not a child of the Aegis Code server. It might already have exited.",
   "34129a7937593351": "连接一个环境以查看诊断。",
   "d36455bbdd68ca55": "正在检查诊断访问权限…",
   "8285f89d29299305": "运行中的进程",
@@ -8664,6 +8698,52 @@
   "e8622c39abe68f9d": "默认",
   "5383ef2d2c09cdf7": "搜索字体…",
   "ea08337bcadd35b4": "未找到字体。",
+  "d0b86d60e395c469": "设置 GitHub CLI",
+  "374016a37d3d8212": "在服务器主机的终端中运行以下命令。",
+  "2acdceca787f721f": [
+    "Install or update ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " to ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " ",
+    "or newer."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian 和 Ubuntu 自带的 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " 版本较旧，因此这些命令会添加 GitHub 的软件包仓库。在其他发行版上，请按照",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "Linux 安装指南"
+    },
+    "操作。"
+  ],
+  "8a8b20bbd590f2d8": [
+    "请按照适用于你系统的",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "安装指南"
+    },
+    "操作。"
+  ],
+  "f4e5d03f2cefd51f": "登录。选择 GitHub.com，然后使用网页浏览器登录。",
+  "35bb69582210306e": "重新扫描以识别新的登录。",
+  "eadfc57f78c59bdf": "重新扫描",
   "d6ad43bc4b700a88": "无法清除浏览器配置数据。",
   "ad8efd437b301a37": "跟随系统",
   "42e23caa6ef99cad": "浅色",
@@ -8790,9 +8870,13 @@
   "ed83b25c71c98a20": "为每个项目选择一个或多个 {tracker} {scope}。它们的 issue 会列在仓库自身的 issue 旁；除非另有指定，智能体会在第一个中创建新 issue。",
   "19c2d5e81ff8f89a": "{project} 的 {tracker} {scope}",
   "68e061510b765772": "未绑定",
+  "99d51127f573296b": "其他账号",
+  "8ec2c57414669b79": "连接第二个 {tracker} 工作区或用户。",
+  "99963c0142e17f00": "用于新的 {tracker} 账号。",
   "a2d95d39d3398bda": "凭据被拒绝",
   "9eae463720500113": "存储在服务器上。",
   "b6e27ab2537ef874": "创建一个",
+  "6d8e4ebc889bace9": "添加账号",
   "13ef526271b0f5d4": "清除所有条件",
   "d1938a629f039515": "移除条件",
   "84a605b241ce65b7": "移除条件组及其条件",
@@ -8938,6 +9022,10 @@
   "f0e853acd2006d53": "关联环境",
   "ef10c2dff987f3ea": "从此服务器 T3 主目录下 workflows 文件夹中的文件运行多步骤工作流。可从命令面板打开。关闭期间，该文件夹中的内容都不会运行；运行会等到重新开启后继续。",
   "2dadb2359422121c": "工作流",
+  "933dabf0700708af": "每个工作流在历史中保留的已跳过运行数量。较早的已跳过运行会被删除；执行过操作的运行始终保留。",
+  "f172d7e5deb24f75": "将保留的已跳过运行数重置为默认值",
+  "ba94015389f327bc": "保留的已跳过运行",
+  "d52b3d6bf9f2a013": "各不相同",
   "13e86eb5d8287a71": "Claude 或 Codex 完成一轮回复后，在空输入框中预测下一条消息。按 Tab 使用它。每次预测都会在你的套餐上产生一次额外的缓存请求。需要 Codex 0.165+。Claude 会话在重启后更新。",
   "d4b2a2ec812aafb0": "建议下一条提示词",
   "298c7150a7621c80": "Simlock 设备主机",
@@ -8945,7 +9033,6 @@
   "f9904f78d3003f58": "快速创建工作树",
   "9c2f647882522302": "所选机器使用的智能体反馈模式不同。",
   "31bbf7bf8c0a5279": "智能体反馈",
-  "d52b3d6bf9f2a013": "各不相同",
   "ec7623deed751c05": [
     "与访客共享会话，访客可在浏览器中实时观看并发送需经你批准的消息。需要 T3 Connect：请登录并在",
     " ",
@@ -9081,10 +9168,6 @@
   "0be6b2546df12f66": "停止",
   "7dbd7e8943e8931f": "正在打开麦克风…",
   "efa31f38b611e912": "无法播放此录音，请重新录音。",
-  "0cebac0a2a6bdc99": "iPhone 和 iPad",
-  "d797c9687a256a50": "从手机或平板电脑连接你的服务器。",
-  "c21858dee1b62639": "{store} 链接",
-  "cdcdc54a444a3636": "用手机相机扫描。",
   "b8b59c61a8422a9c": [
     "我们不建议在 Aegis Code 中管理多个 ",
     {
@@ -9283,6 +9366,28 @@
   "d2ad2df4c015f417": "分组规则决定每个工作副本如何加入侧边栏中的项目组。修改规则可能会将工作副本移到其他项目。",
   "0bdf6ae2117b6c23": "找不到某项设置？在上方保持选中此项目，然后前往其他设置页面。",
   "3310e10f1efdc9bd": "选择图标",
+  "a9cb97fca6a6576b": "创建命令",
+  "90f45a354884ccdd": "移除命令",
+  "0cdc8cdbed3e5eae": "工作树布局",
+  "c17b25519e2b194e": "无法加载工作树布局命令",
+  "78e308ada516928b": "无法批准该命令",
+  "a0c772d32a233da6": "无法撤销批准",
+  "5ccd5614c65f8d1f": "撤销对 {kind} 命令的批准",
+  "80c3794a5fa12f3a": "批准 {kind} 命令",
+  "f206891e124c77b0": [
+    "此项目的 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3.json"
+    },
+    " 使用自己的命令来准备工作树线程。这些命令在此环境的机器上以你的权限运行，并且只按此处批准的内容运行：内容发生更改的命令需要重新批准。"
+  ],
+  "8e73b883d41d4102": "关闭",
+  "f6a91589456cca50": "已批准",
+  "c92657bb7f2293ff": "待批准",
+  "f1e5c1be1ac92361": "批准",
+  "fcb5f3c4d4753326": "此连接无法批准命令。请使用可以使用终端的客户端。",
   "65ccf4f8e049003e": "选择一个项目，管理其名称、图标、工作副本和操作。",
   "067beea7d8f6e2c9": "显示所有环境",
   "1bf6da50131340d4": "强调色色相",
@@ -9320,6 +9425,7 @@
   "99bb27b91bab1824": "切换账户",
   "bab85ed5989ef4df": "重试登录",
   "8c4f4ec4de08ed72": "连接",
+  "4681c4c9541539a4": "登录",
   "032f6dd7ca55ec6f": "要退出 {environment} 上的 {provider} 登录吗？共用此登录的会话将停止运行，会话历史会保留。",
   "58239cd7288bdc37": "提供方登录终端已不可用。",
   "99fff7aa0034e316": "无法向提供方登录终端发送输入。",
@@ -9422,6 +9528,13 @@
     "，当前版本不支持。其配置会保留。"
   ],
   "b534d4cd528ede39": "模型偏好和自定义模型保存在所选环境中，并在已连接的设备间共享。",
+  "724baefb1716842b": "MCP servers",
+  "d80a2da81908e9f9": "Unknown transport",
+  "f62db7ca5ce71d28": "已启用",
+  "0b236f40b2a852aa": "已停用",
+  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
+  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
+  "b23637a6f3b224c3": "No MCP servers configured.",
   "caaef21e8722857d": "快速模式",
   "a860db2b1bb3aa31": "无推理",
   "3b67fce5df949e14": "请输入模型标识。",
@@ -9652,8 +9765,6 @@
   "e07fa9933c316dab": "电池",
   "cd03f1a6d9d79875": "外接电源",
   "7918a964c1578170": "低电量模式",
-  "f62db7ca5ce71d28": "已启用",
-  "0b236f40b2a852aa": "已停用",
   "6318d52001c1021f": "闲置",
   "a8b0545544a81b2d": "活跃",
   "51a1d52c0e4eb89a": "系统会话",
@@ -10101,23 +10212,7 @@
   "cf0f7fc3df26fa75": "状态和消息",
   "3bf40445a706e4c9": "全部",
   "840497a2b41e60a3": "从不",
-  "91f76d566351a1ed": "无法确认更新",
-  "51afa46ca07c002e": "确认更新失败。",
-  "9cedd1912bb1ce88": "无法安装更新",
-  "8c24e88e226fce57": "安装失败。",
-  "132b21b672824737": "无法检查更新",
-  "d1c62f207937d80b": "检查更新失败。",
-  "5004547dc22a40db": "下载",
-  "7d04c4f0bdb67741": "已是最新版本",
-  "943047215ad556d5": "检查更新",
-  "a474bef3f2ff5815": "有可用更新。",
   "8bf01d9bb1aee8ad": "应用的当前版本。",
-  "04252d1e180b2731": "{policy} 无法使用 Nightly 版本；切换到 Stable 以继续获取更新。",
-  "7636fc45b55353dd": "{policy} 无法使用 Nightly 版本。",
-  "c14b0386a7b5ea1e": "{count, plural, other {{count} 台机器仍在运行 {track}。}}",
-  "d549b07e6da417d6": "切换此应用，以及所有数据库受目标版本支持的已连接机器。",
-  "a7963e0a4a243657": "更新通道",
-  "0dbc9c6e12b33a8f": "切换托管版应用的发布通道。",
   "fe5ee6266a8106e0": "主题",
   "3540317917c8f48b": "跟随系统",
   "64c8eaaee17ddc77": "主题混搭",
@@ -10273,10 +10368,6 @@
   "6ab786aa02ec6eef": "我们如何处理你的数据，包括 Aegis Code 收集的匿名使用数据。",
   "e741b1ab9396053a": "我们如何处理你的数据。{telemetryOff}",
   "4d38b1b6af9dab80": "Aegis Code 使用的依赖项、素材和可选工具的声明。",
-  "e39a57514be028e9": "查看",
-  "7c0512387c3a42ea": "稳定版",
-  "3476687eaa175b32": "Nightly 版",
-  "0dde92a0e2d0258a": "最新版",
   "cbf6a6bbc17e75e1": "当应用处于前台，其他会话完成、失败或需要输入或批准时显示提示。",
   "83ca942c7163904f": "将不同环境中的相同仓库合并显示。",
   "609da998ca13521e": "侧边栏项目选择器和命令面板中的项目排序。",
@@ -10835,6 +10926,21 @@
       ]
     }
   ],
+  "e5bddd90a6686c50": [
+    "将使用上方保存的令牌，而不是此 ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " 登录。如需使用 ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    "，请移除该令牌。"
+  ],
   "216ea20c7b110871": [
     "服务器上设置了 ",
     {
@@ -11161,7 +11267,6 @@
   "b0d0aebadc521ed1": "删除保存超过设定天数的浏览器截图和录制。旧的截图和录制链接将无法打开。",
   "fe4208562792c313": "删除旧轮转日志",
   "8debac9c8e9cff47": "删除超过设定天数且不再写入的轮转日志文件。保留当前日志。",
-  "8e73b883d41d4102": "关闭",
   "80d58a3fd4e4212a": "项目",
   "de770505be25f1ff": "文件夹",
   "ada7b9a4d96959d2": "会话",
@@ -11542,23 +11647,6 @@
   "404f92786aa9a22f": "代码块、差异、文件预览和终端。",
   "5897f301f96f8abe": "字体排版",
   "eb72dbf46620a039": "{title} 字体",
-  "9f3126cbc5f8231f": "无法在此环境的 npm 仓库中找到最新的 {label} 版本。",
-  "ddc1bd4973399c8d": "正在检查版本…",
-  "9ddd2f9f1c9367bc": "无法切换到 {label}",
-  "3d71fc8318449b6c": "此应用未下载任何内容，没有 {version} 或更新版本。",
-  "e352bf3e07df7627": "此应用下载的是 {downloaded}，而不是 {version} 或更新版本。",
-  "323a2afc72792c03": "切换到 {label}？",
-  "1c266579b2e53889": "此应用已停用更新，请手动重新安装以切换通道。",
-  "f74e6c5029f56885": "如果 Aegis Code 重启后没有重新打开，请再次打开。",
-  "13ac42dfcb138399": "切换到 {label}",
-  "8260b80501b07b13": [
-    "切换到 ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    }
-  ],
   "39f64d971ba424b5": "未配置用量来源。",
   "dbd877abdc2c7c81": "HTTP 配额来源",
   "4cf6a373a7535324": "{name} · 已停用",
@@ -11843,6 +11931,7 @@
   "4ec62c39ca3192bf": "版本控制与 issue",
   "f2bf529f85e05494": "共享与访问",
   "7cf24feddad00a5e": "偏好设置",
+  "2632f324dc2d9c48": "智能体",
   "58058320796d28f6": "代码",
   "1a07e4d043f5df4e": "连接",
   "d8cd577c915539bd": "{label} 账户和 token",
@@ -11895,9 +11984,6 @@
   "6826fa9579c22035": "测试版 共享 访客 邀请 链接 队友 观看 t3 connect 隧道",
   "f10c06cba0cdf7fe": "测试版 关联 另一台机器 vps 对等 智能体 在那里工作 委派",
   "bc0b409d89ce086e": "测试版 工作流 workflow 持久 运行 自动化 步骤 计划 webhook 文件夹",
-  "933dabf0700708af": "每个工作流在历史中保留的已跳过运行数量。较早的已跳过运行会被删除；执行过操作的运行始终保留。",
-  "f172d7e5deb24f75": "将保留的已跳过运行数重置为默认值",
-  "ba94015389f327bc": "保留的已跳过运行",
   "4b2669dcdb7d3776": "工作流 历史 保留 删除 旧的 已跳过 运行 webhook workflow history retention skipped runs",
   "4a21cf825a2045b0": "测试版 tab 自动补全 预测 下一条消息 claude codex 幽灵文本",
   "fea2dc36585c4a20": "Simlock 设备主机（早期测试）",
@@ -11958,12 +12044,9 @@
   "de504407a9dfe3bd": "确认 桌面应用 退出 直接 长按 双击 按两次",
   "a8a6da6439b8333e": "生成 会话标题 版本控制 内容 默认 提供方",
   "0c5fc3b5e41e1956": "生成 会话标题 提示词 自定义 风格 命名 重命名 重新生成",
-  "a83570bcb45d8fa1": "关于 检查更新 下载 安装 升级 发布",
-  "d65bdf6748801734": "发布渠道 稳定版 latest nightly 预发布",
+  "32e9d959ff2dbead": "about version",
   "0767c794edea8f03": "t3 命令",
   "46dd4dc08c1e552f": "cli 终端 shell 路径 安装 命令行",
-  "86479042bae0e2db": "移动应用",
-  "dc2a999ca67ccf31": "手机 平板 iPhone iPad iOS Android App Store Google Play 二维码 QR",
   "6310b97b04ef239f": "欢迎页",
   "df9fa3a9cb004b9b": "引导 设置 首次运行 入门 智能体 导入 项目",
   "3188bc3b3c4508bc": "隐私政策",
@@ -11980,6 +12063,8 @@
   "dd95128501e22145": "截图闪光",
   "9f5280c955132ee1": "截图动画",
   "f8d32e19131fd5b3": "智能体 cli codex claude cursor grok fx kiro opencode antigravity google 登录 退出登录 安装 订阅 实例 身份验证 api 密钥 模型 配置 可执行文件 路径 配置目录 codex_home 影子主目录 端点 参数 环境变量 显示名称 强调色 自定义 收藏 隐藏 自动压缩 原生 运行实例 导入 恢复",
+  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration",
+  "dc2f380c7cb2ca2a": "Beacon SSO organization sign in sign out account clusters models OpenCode",
   "ad371af21e5b4b01": "用量数据提供方",
   "9d9d31a4f3d5ff69": "用量来源 CLIProxyAPI CLI 代理 hub 配额 订阅 限制 管理 密钥 添加 移除",
   "d65fa0946585b245": "文本生成器",
@@ -12073,9 +12158,12 @@
   "8d7631ea8e21d4f8": "按下快捷键…",
   "d39dd343104c5458": "更改快捷键",
   "9c73aa0c2e2b4e7d": "选择快捷键",
+  "44fc49ef9a76b056": "无法开始 GitHub 登录",
+  "2aeee8581b2cf7cd": "此线程没有可用的项目终端。",
   "300a948f90c4d75c": "后退",
   "2a50e229df85d553": "前进",
   "a5a304252d65abb8": "Aegis Code 首页",
+  "da40bbee1190709b": "登录 GitHub CLI",
   "8e9626aa27cb188a": "issue",
   "9d2fc1003e82feb1": "用量",
   "20283eb1dd6119f9": "{count, plural, other {{count} 个附件}}",
@@ -12160,7 +12248,12 @@
   "013b586a2034d312": "重启以更新",
   "a1b70697eafe0049": "无法下载更新",
   "a53d086586e11297": "无法开始下载更新",
+  "9cedd1912bb1ce88": "无法安装更新",
   "2971acb8cc26d54a": "正在检查更新…",
+  "91f76d566351a1ed": "无法确认更新",
+  "51afa46ca07c002e": "确认更新失败。",
+  "132b21b672824737": "无法检查更新",
+  "d1c62f207937d80b": "检查更新失败。",
   "a500f32fad5e7ebb": "无法全部更新",
   "bdb3f19ad674d592": "{tooltip}：{detail}",
   "0890f74435af5a97": "更新说明",
@@ -12189,14 +12282,12 @@
   "c1a9fe8e24876f1d": "{count, plural, other {{count} 个正在运行的会话将被中断。}}",
   "ecdf5f108ecc71d0": "{count, plural, other {{count} 个可在重启后恢复。}}",
   "0576c87870fb6389": "更新",
-  "948185631ef288e6": "{count, plural, other {{count} 个运行中}}",
   "3d9a2f6b9c114039": "智能体提供方",
   "f4baf8deafbb227d": "已跳过",
   "f938bb483eb3d189": "最后重启",
+  "5edb00d33430bc5f": "请在该机器上更新 Aegis Code",
   "9bca02be2b4d612a": "未连接",
   "2dcc418b6a13b83c": "需要手动更新",
-  "5edb00d33430bc5f": "请在该机器上更新 Aegis Code",
-  "3c3348c36a2695af": "请在该机器上更改更新通道",
   "fa8faa732a2688ef": "使用 {channel} 通道",
   "e65649675cb4cbaa": "已关闭",
   "a1e7c08d9ef315c7": "仍在加载",
@@ -12213,6 +12304,7 @@
   "3ac986d604a2ad62": "此应用无法切换：其服务器未连接，因此无法检查其数据库。",
   "3bbb6e9ade0cf7e1": "在那里运行 `{command}`",
   "e7194946af611278": "运行的是预览版",
+  "3c3348c36a2695af": "请在该机器上更改更新通道",
   "f5eac23351c99297": "需要在那台 Mac 上切换 Mac 应用",
   "d7444fbde9a80f04": "<1分钟",
   "09c1af20e9323765": "{seconds} 秒后重启",
@@ -12541,6 +12633,8 @@
   "b8dcbc93a2ca1861": "此运行不再列出它。",
   "115c69de3202f664": "打开",
   "644eafa9048b62df": "{count, plural, =1 {第 1 次尝试} =2 {第 2 次尝试} =3 {第 3 次尝试} other {第 {count} 次尝试}}",
+  "0398ca6c1d24b92d": "排队中，下一个",
+  "0af6d5ffd5166214": "{count, plural, other {排队中，前面还有 {count} 个}}",
   "e39f89c909df4db0": "无法继续此运行",
   "865f034346b82f47": "要取消 {title} 吗？其智能体将停止，且此运行无法再继续。",
   "6bc75632fd9c9136": "无法取消此运行",
@@ -12567,11 +12661,17 @@
   "dd7a1e58c2553933": "{duration} 后唤醒",
   "95cc952724dd7310": "即将唤醒",
   "3cc34921c0128593": "运行中",
-  "e777db2880f53a46": "无人回答",
   "dc90739d391a5e67": "你的回答：{choice}",
+  "4e96712d839ccbff": "{who}的回答：{choice}",
+  "e777db2880f53a46": "无人回答",
+  "201490988858b511": "已由 {by} 撤回",
   "389f2563b5b763fd": "快速步骤",
+  "99451a5d2d40440f": "已由 {by} 撤回。",
+  "3ee30a50b70fffab": "已由 {by} 撤回：{reason}",
+  "92e129bf413a1220": "已撤回",
   "a41c8d758121ad81": "已休眠",
   "9db248b770096984": "已等待",
+  "49be26a27dcb30e5": "已排队",
   "c76124517af28686": "已运行 {duration}",
   "89102905bf09b0e8": "实时查看",
   "bdf338cdff4118f0": "对话记录",
@@ -12604,6 +12704,46 @@
   "8bffb377e2a6a7de": "其版本已不再注册",
   "f92d9132f7b85d1a": "正在加载步骤…",
   "6ebc59f64c761a49": "暂无内容。",
+  "19097cfb8f5a79cf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "的回答：",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    }
+  ],
+  "e7bbf693910057bf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "的回答：",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    },
+    ": ",
+    {
+      "i": 4,
+      "k": "_gt_value_4",
+      "v": "v"
+    }
+  ],
   "a759dccd157d7dae": [
     "你的回答：",
     {
@@ -12634,6 +12774,14 @@
       "v": "v"
     }
   ],
+  "3759768c5d342c22": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "回答"
+  ],
   "c98009be9a273b31": "打开运行",
   "c8eb9be36d4d51ad": [
     {
@@ -12658,6 +12806,14 @@
   ],
   "02dfe6c63fd0b8a1": "添加理由",
   "19abd94828a3bdbc": "先问问智能体",
+  "e114d37b32ab0dc7": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "需要填写理由。"
+  ],
   "a18721fa8f328361": "等你处理",
   "bbf24e7920c1e86b": "运行中",
   "8d6e18d2ad832db6": "全部",
@@ -12672,13 +12828,22 @@
   "b6409289e0c9a4dd": "工作流",
   "035cb02ca1ae4952": "全部 {count} 个工作流",
   "8eeb9cb07d7c59e1": "问题类型",
-  "e4d1316c85ed7066": "没有此类型的问题在等你。",
   "e2131cbec8accfe3": "所有类型",
   "46d614fa7b4bf1e5": "工作流运行",
   "1c635faa2fb45b8b": "尚未运行过。",
+  "e4d1316c85ed7066": "没有此类型的问题在等你。",
   "156ff7b625287a1e": "隐藏已跳过",
   "69b985b97ab45e6b": "显示 {count} 个已跳过",
   "2400254d362de84d": "正在加载工作流运行…",
+  "cae5c3205c01d062": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "有工作流文件存在问题。"
+    },
+    "上一个可加载的版本会继续运行。"
+  ],
+  "ed8ce6ebc73dc12d": "打开文件",
   "145e1f7503ba3b2c": [
     "此环境中没有该链接对应的运行。",
     " ",
@@ -12705,15 +12870,6 @@
       "c": "阅读指南"
     }
   ],
-  "cae5c3205c01d062": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": "有工作流文件存在问题。"
-    },
-    "上一个可加载的版本会继续运行。"
-  ],
-  "ed8ce6ebc73dc12d": "打开文件",
   "5d8d278ff828102d": "全部工作流",
   "3b0f1659172107e4": "所有类型",
   "39459da07479f482": "智能体",
@@ -12721,7 +12877,7 @@
   "c512071143a5ba32": "此会话已不存在。",
   "ed169d23683fb6ac": "正在加载会话…",
   "290e0ab40b87dc17": "工作流面包屑导航",
-  "683dd9831e54edc0": "环境",
+  "c73f7f9f1ac970f4": "Environment",
   "34ad53646f06ed80": "工作流已关闭",
   "8f6589c9e0ac5d4e": "未连接任何环境",
   "744127f8dfad7d22": "连接一个环境以查看其工作流运行。",
@@ -12859,213 +13015,5 @@
   "27d76249d09eb69f": "审查导览已就绪",
   "faa3bb26abb39c93": "审查导览生成失败",
   "b7df38b7d8792d78": "打开导览",
-  "9e91e9a77b664e4e": "无法开始生成审查导览",
-  "99d51127f573296b": "其他账号",
-  "8ec2c57414669b79": "连接第二个 {tracker} 工作区或用户。",
-  "99963c0142e17f00": "用于新的 {tracker} 账号。",
-  "6d8e4ebc889bace9": "添加账号",
-  "8a883c4fbc127b68": "正在启用堆叠自动合并…",
-  "5fb2a26ae31e8983": "无法启用堆叠自动合并",
-  "986d0dcbf4dd0098": "已启用堆叠自动合并",
-  "f3ed1f63c8a3eef2": "满足要求后，{host} 会合并截至 #{number} 的堆叠。",
-  "bd536a0a1754f6cb": "无法取消堆叠自动合并",
-  "bb90ac3b2f3a72d5": "主机拒绝取消自动合并。请刷新后重试。",
-  "9c28753c777c37b7": "{count, plural, other {自动合并 {count} 个 {term, select, mr {merge request} cr {change request} other {pull request}}？}}",
-  "a86b49982e18784d": "当 #{number} 及其下方未合并的各层都满足 {host} 的要求时，使用 {method} 将它们合并到 {base}。这可能会立即发生。",
-  "b1afda5c964deee4": [
-    "自动合并堆叠（",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "）"
-  ],
-  "33d18dda74f6d7b3": "取消堆叠自动合并",
-  "012c67c7f1a99e33": "自动合并堆叠",
-  "4a18481bea4b4ad5": "有新设备登录了 {environmentLabel}",
-  "4144ab6aa487528a": "{device} 已通过 {product} 连接。不是你本人？请检查。",
-  "a10cfdb27152c757": "{count, plural, other {{count} 台设备}}已通过 {product} 连接。不是你本人？请检查。",
-  "e0856d6a402ad821": "{organization} 的策略不允许使用项目的工作树布局命令。",
-  "206811f6f441bfc7": "此项目用自己的命令准备工作树，但目前写入的内容尚未有人批准。此连接无法批准：请在可以使用终端的客户端中批准。",
-  "b8087c9a70c26da9": "无法批准工作树布局命令。",
-  "49eda70cfd56e621": "在工作树线程启动时以及其文件夹被恢复时运行",
-  "188ccaa1199f5611": "在线程的工作树被移除时运行",
-  "7e8476e7306acabe": "允许此项目运行其工作树命令吗？",
-  "8e11914556fd8b13": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 使用 ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3.json"
-    },
-    " 中自己的命令来准备工作树线程。这些命令在此环境的机器上以你的权限运行，不受任何代理沙盒限制。命令内容每次更改时都会再次询问你。"
-  ],
-  "46807acd02a4ff72": "批准并继续",
-  "a9cb97fca6a6576b": "创建命令",
-  "90f45a354884ccdd": "移除命令",
-  "78e308ada516928b": "无法批准该命令",
-  "a0c772d32a233da6": "无法撤销批准",
-  "0cdc8cdbed3e5eae": "工作树布局",
-  "c17b25519e2b194e": "无法加载工作树布局命令",
-  "5ccd5614c65f8d1f": "撤销对 {kind} 命令的批准",
-  "80c3794a5fa12f3a": "批准 {kind} 命令",
-  "f206891e124c77b0": [
-    "此项目的 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3.json"
-    },
-    " 使用自己的命令来准备工作树线程。这些命令在此环境的机器上以你的权限运行，并且只按此处批准的内容运行：内容发生更改的命令需要重新批准。"
-  ],
-  "f6a91589456cca50": "已批准",
-  "c92657bb7f2293ff": "待批准",
-  "f1e5c1be1ac92361": "批准",
-  "fcb5f3c4d4753326": "此连接无法批准命令。请使用可以使用终端的客户端。",
-  "7150557773b3818b": "排队中",
-  "efbeb3993ee2c3f5": "正在排队等待 {pool}",
-  "0398ca6c1d24b92d": "排队中，下一个",
-  "0af6d5ffd5166214": "{count, plural, other {排队中，前面还有 {count} 个}}",
-  "49be26a27dcb30e5": "已排队",
-  "4e96712d839ccbff": "{who}的回答：{choice}",
-  "19097cfb8f5a79cf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "的回答：",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    }
-  ],
-  "e7bbf693910057bf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "的回答：",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    },
-    ": ",
-    {
-      "i": 4,
-      "k": "_gt_value_4",
-      "v": "v"
-    }
-  ],
-  "3759768c5d342c22": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "回答"
-  ],
-  "e114d37b32ab0dc7": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "需要填写理由。"
-  ],
-  "91aadfc843c600de": "验证 Google 账户",
-  "201490988858b511": "已由 {by} 撤回",
-  "99451a5d2d40440f": "已由 {by} 撤回。",
-  "3ee30a50b70fffab": "已由 {by} 撤回：{reason}",
-  "92e129bf413a1220": "已撤回",
-  "7bc79b9a864dfad7": "正在恢复您的 Beacon 账户并激活模型...",
-  "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models",
-  "d0b86d60e395c469": "设置 GitHub CLI",
-  "374016a37d3d8212": "在服务器主机的终端中运行以下命令。",
-  "b80bc27905c8c218": [
-    "安装 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    " 或将其更新到",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " 或更高版本。"
-  ],
-  "6a89bacb4d94ceb4": [
-    "Debian 和 Ubuntu 自带的 ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    " 版本较旧，因此这些命令会添加 GitHub 的软件包仓库。在其他发行版上，请按照",
-    " ",
-    {
-      "t": "ExternalLink",
-      "i": 2,
-      "c": "Linux 安装指南"
-    },
-    "操作。"
-  ],
-  "8a8b20bbd590f2d8": [
-    "请按照适用于你系统的",
-    {
-      "t": "ExternalLink",
-      "i": 1,
-      "c": "安装指南"
-    },
-    "操作。"
-  ],
-  "f4e5d03f2cefd51f": "登录。选择 GitHub.com，然后使用网页浏览器登录。",
-  "35bb69582210306e": "重新扫描以识别新的登录。",
-  "eadfc57f78c59bdf": "重新扫描",
-  "e5bddd90a6686c50": [
-    "将使用上方保存的令牌，而不是此 ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " 登录。如需使用 ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    "，请移除该令牌。"
-  ],
-  "44fc49ef9a76b056": "无法开始 GitHub 登录",
-  "2aeee8581b2cf7cd": "此线程没有可用的项目终端。",
-  "da40bbee1190709b": "登录 GitHub CLI",
-  "724baefb1716842b": "MCP servers",
-  "d80a2da81908e9f9": "Unknown transport",
-  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
-  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
-  "b23637a6f3b224c3": "No MCP servers configured.",
-  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration"
+  "9e91e9a77b664e4e": "无法开始生成审查导览"
 }

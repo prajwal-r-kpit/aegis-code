@@ -12,7 +12,7 @@ import { channelSwitchLabel } from "./sidebar/updateEverything.logic";
 
 export type DesktopUpdateButtonAction = "download" | "install" | "none";
 
-const DEFAULT_DESKTOP_RELEASE_REPOSITORY = "pingdotgg/t3code";
+const DEFAULT_DESKTOP_RELEASE_REPOSITORY = "prajwal-r-kpit/aegis-code";
 const GITHUB_REPOSITORY_SEGMENT = /^[A-Za-z0-9._-]+$/u;
 
 function isValidRepositorySegment(value: string | undefined): value is string {
@@ -261,7 +261,7 @@ export function canCheckForUpdate(state: DesktopUpdateState | null): boolean {
 }
 
 /** `managedDenial` is this machine's policy refusing updates (`managedUpdatesDenial`); it wins. */
-export function getDesktopUpdateDisabledReason(
+function getDesktopUpdateDisabledReason(
   state: Pick<DesktopUpdateState, "enabled" | "status" | "message"> | null,
   managedDenial?: string,
   resolve: MessageResolver = m,

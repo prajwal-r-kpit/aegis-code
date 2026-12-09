@@ -25,6 +25,7 @@
   "986b0873f913a840": "{organization} のポリシーでは、Webhook タスクは許可されていません。",
   "eebc538e25b09fe2": "{organization} のポリシーでは、ブラウザーの Cookie のインポートは許可されていません。",
   "7642a133db05f164": "{organization} のポリシーでは、このマシンのローカルサーバーを他のデバイスで開くことは許可されていません。",
+  "e0856d6a402ad821": "{organization} のポリシーでは、プロジェクトのワークツリーレイアウトコマンドは許可されていません。",
   "39f6771b49f9b3b6": "デフォルトを使用",
   "45bb0e90e1c42046": "戻ってきたとき",
   "d8fa0a55446bbb0d": "キャッシュの期限切れ前 (ベータ)",
@@ -71,6 +72,7 @@
   "cd03eb1b84271c02": "エージェント",
   "bfe1a60f3f9c60fb": "ターン {turn} · {what}",
   "dfdaa6255a416140": "{turns, plural, one {直近 {turns} ターン} other {直近 {turns} ターン}}の概要、{textTurns, plural, =0 {メッセージ本文なし} one {最後のターンのメッセージ本文} other {直近 {textTurns} ターンのメッセージ本文}}{truncated, select, yes {、収まる長さに短縮済み} other {}}",
+  "260c6b45f52d2f27": "直近 {textTurns} ターンでのあなたのメッセージとエージェントの返信の本文を追加します。",
   "afac52a5cc2dc801": "回答を送信できませんでした。もう一度お試しください。",
   "79d776428f4d0650": "ファイルを読み込めませんでした。再接続してもう一度お試しください。",
   "3ea34cbb1ca5ba9b": "プレビューをキャンセルしました。",
@@ -404,6 +406,7 @@
   "834ca879c14c167b": "作業中",
   "582d6df7dfab86fb": "一時停止中",
   "ea6583ce92507ee3": "スリープ中",
+  "7150557773b3818b": "待機中",
   "7ea8cb8af281ce93": "待機中",
   "1347868f2523140e": "完了",
   "57d76c4614054271": "停止",
@@ -415,6 +418,7 @@
   "d3890f4eb1508781": "自身のステップを実行中",
   "3e7ced10c9482af0": "{step} が作業中",
   "237e1bcb1cf1bdec": "{step} でスリープ中",
+  "efbeb3993ee2c3f5": "{pool} を待機中",
   "3f7b17ac5a20c8d2": "{run} を実行",
   "0306f5f324b8aaa5": "{count} 件の実行が進行中",
   "e8fd779b84a202a2": "待機中",
@@ -1342,9 +1346,9 @@
   "a9b663922945a4fa": "この接続では、この環境でエディターを開けません。",
   "868596d482a1a2bd": "開く",
   "f58caaa68c09fbeb": "プログラムから開く",
+  "75b6d7c3bc9c72da": "{editor} で開けませんでした",
   "415d9fed5542d278": "ファイルを開けませんでした",
   "1d1bbe5b700afe63": "ファイルを表示できません",
-  "75b6d7c3bc9c72da": "{editor} で開けませんでした",
   "31dc19d033af2774": "リンクを開けません。",
   "029d8d0201aed231": "システム設定を開けません。",
   "9af3083226778d3c": "Open VSX から不正な形式のテーマ詳細が返されました。",
@@ -1524,6 +1528,8 @@
   "4eb599c7f36c99ba": "そのテーマファイルは有効な JSON ではありません。",
   "29a5ff50ce55c4f9": "VS Code テーマ",
   "10348092dfed8b11": "その VS Code テーマには \"editor.background\" の色がないため、パレットを作成できません。",
+  "206811f6f441bfc7": "このプロジェクトは独自のコマンドでワークツリーを準備しますが、現在の内容はまだ誰も承認していません。この接続では承認できません。ターミナルを使用できるクライアントから承認してください。",
+  "b8087c9a70c26da9": "ワークツリーレイアウトコマンドを承認できませんでした。",
   "6dff8d487001c6cf": "レスポンシブ",
   "f5f61c338cc5aeb5": "ブラウザーのデバイスツールバー",
   "3b4eb5b5ec5e60cb": "ブラウザーのデバイスプリセット",
@@ -1976,13 +1982,16 @@
   "7af7f00b85cc2930": "操作の確認",
   "8b418a02b73f49b8": "この操作には確認が必要です。",
   "e74139c17fab1fa1": "確認",
+  "4a18481bea4b4ad5": "{environmentLabel} に新しいデバイスがサインインしました",
+  "4144ab6aa487528a": "{device} が {product} 経由で接続しました。心当たりがない場合は確認してください。",
+  "a10cfdb27152c757": "{count, plural, other {{count} 台のデバイス}}が {product} 経由で接続しました。心当たりがない場合は確認してください。",
+  "4672f332c89dbcd9": "確認",
   "775a3e99e2638341": "デバイスが {environmentLabel} への接続を求めています",
   "a8befcb9f1c61f60": "{device}。コード {code} が表示されている場合のみ承認してください。",
   "ac48cc297029db41": "承認",
   "c12ca3fea745def0": "デバイスを承認できませんでした",
   "af63f05ed2f5eeb3": "拒否",
   "b735bab216b27041": "デバイスを拒否できませんでした",
-  "4672f332c89dbcd9": "確認",
   "913fc23f62321556": "未来の有効な日時を選択してください。",
   "9485a52216cfc0d5": "正の期間を入力してください。",
   "9bc551235d78e133": "スケジュールの種類",
@@ -2696,6 +2705,24 @@
   "a707abf0a4a73ffa": "ターミナルを閉じる ({shortcut})",
   "9206ecf328948f90": "ターミナルを閉じる",
   "9b1326a11cfe3308": "このスレッドにはまだターミナルセッションがありません。",
+  "49eda70cfd56e621": "ワークツリースレッドの開始時と、そのフォルダーの復元時に実行されます",
+  "188ccaa1199f5611": "スレッドのワークツリーが削除されるときに実行されます",
+  "7e8476e7306acabe": "このプロジェクトにワークツリーコマンドの実行を許可しますか？",
+  "8e11914556fd8b13": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " は ",
+    {
+      "t": "code",
+      "i": 2,
+      "c": "t3.json"
+    },
+    " にある独自のコマンドでワークツリースレッドを準備します。コマンドはこの環境のマシン上で、あなたの権限で、エージェントのサンドボックスの外で実行されます。コマンドの内容が変わるたびに、もう一度確認されます。"
+  ],
+  "46807acd02a4ff72": "承認して続行",
   "2ac142f34e5dabc2": "新しいワークツリーのリポジトリ: {selection}",
   "c514773a8031f00b": "リポジトリを絞り込む",
   "e32b730f6d27753f": "このスレッドが作業するリポジトリを選択してください",
@@ -2735,9 +2762,9 @@
   "db7b3a938c45e56c": "更新 {version} をダウンロードできます",
   "9a951140b69ba740": "更新をダウンロードしています ({percent}%)",
   "7fdece033260e9fb": "更新をダウンロードしています",
+  "52e1d4a487c0cf4b": "{version} のインストールに失敗しました。クリックして再試行してください。",
   "09ef51903e99e876": "更新をダウンロードしました。クリックすると再起動してインストールします。",
   "d62631cab06d2b80": "更新 {version} をダウンロードしました。クリックすると再起動してインストールします。",
-  "52e1d4a487c0cf4b": "{version} のインストールに失敗しました。クリックして再試行してください。",
   "78a04e0e625c0990": "更新に失敗しました",
   "c24de5eb69373a55": "この {build} ビルドは {track} のリリースを無視します。切り替えを完了するには、設定で更新トラックを確認してください。",
   "b02ae45a6109c93b": "最新の状態です",
@@ -3324,9 +3351,6 @@
   "b90e87f4b7125237": "詳細",
   "16dc67f5429d8bae": "バックグラウンドの作業",
   "2188eee8f81b0f51": "サブエージェントを開く",
-  "ec9e0be8ec693302": "すべてのフォルダーを折りたたむ",
-  "b791dd86f7991cc0": "すべてのフォルダーを展開",
-  "55b936e3014e16c8": "差分を開く",
   "28bb7ce40dfd349a": "質問への回答にターミナルの出力は追加できません。",
   "801cb8edea94b8f6": "先に質問に回答するか閉じてから、チャットに追加してください。",
   "aa5507f20d94d5a9": "質問への回答でファイルを送信するには、このサーバーを更新してください",
@@ -3638,10 +3662,10 @@
   "4e0710d19dfc2e7e": "このレポートを T3 チームに送信しますか？",
   "87d0ae0723ba75d1": "この内容だけがこのマシンから送信されます。「送信」を押すまで何も送信されません。",
   "bf19826f81484328": "会話を含める",
-  "260c6b45f52d2f27": "直近 {textTurns} ターンでのあなたのメッセージとエージェントの返信の本文を追加します。",
   "ddb7e6f8ce99e657": "このマシンでエージェントを実行できる人だけが、送信または拒否できます。",
   "03c1eb603c112f47": "送信しない",
   "653405e4ed498d9f": "送信",
+  "76cf478e5674fd12": "{count, plural, other {{count} 件一致}}",
   "262955d6eb632f9b": "ゲストリンクをコピーする際にクリップボード API を利用できませんでした。",
   "f1a4f2b04cdbb4ef": "ゲストリンクをクリップボードにコピーできませんでした。",
   "cf3490a604e44d31": "ゲストリンクを作成できませんでした。",
@@ -3788,14 +3812,6 @@
     " アプリが閉じられました"
   ],
   "dff97202cbdaec5b": "アプリを表示",
-  "705cf2b2ee4e0e42": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " アプリがページを離れたため停止しました"
-  ],
   "796b81c4875c4feb": [
     {
       "i": 1,
@@ -3809,6 +3825,14 @@
       "v": "v"
     },
     " サーバーが必要です。使うにはサーバーを更新してください。"
+  ],
+  "705cf2b2ee4e0e42": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " アプリがページを離れたため停止しました"
   ],
   "5ef18e4d39b398bf": [
     {
@@ -4554,6 +4578,7 @@
       "c": "」を読み取っています"
     }
   ],
+  "91aadfc843c600de": "Google アカウントを確認",
   "a2aaca7ff8310186": "チャットを開く",
   "a3048aaa541b7744": "アクティビティ",
   "4a3cbccb2beedeb0": "画像",
@@ -4631,7 +4656,6 @@
   "7f0f9b1ee42892db": "出力は利用できなくなりました。",
   "e470bb79fa74a6ae": "ツール出力の画像",
   "e8c80b6d40c0944c": "検索結果",
-  "76cf478e5674fd12": "{count, plural, other {{count} 件一致}}",
   "8d1906900b5c95c7": [
     "終了コード ",
     {
@@ -4640,6 +4664,7 @@
       "v": "v"
     }
   ],
+  "55b936e3014e16c8": "差分を開く",
   "83c29850641c8935": "キュー内",
   "8402f099f88fd0e0": "実行中",
   "c5f5b73e92221a6a": "待機中",
@@ -4974,7 +4999,7 @@
   "471b8dd6129d565c": "サーバーを切断できませんでした",
   "db8370d71c2cff77": "切断に失敗しました。",
   "afcdd2cfeee51b11": "{environment} サーバー",
-  "4e6afe39ed8f8dd5": "サーバー",
+  "0bec2432c528e3f0": "server",
   "e63659de3a4f93ce": "このサーバーのスレッドを非表示にします。[環境] で再びオンにできます。",
   "8ad813abcdd1a8fa": "{environment} はこのデバイスの承認を待っています",
   "04c7052ba330de71": "{environment} に再接続しています",
@@ -5514,6 +5539,8 @@
   "1601d7e39a52c48f": "差分の読み込みを再試行",
   "b7b137472adb6989": "差分の部分プレビュー",
   "f0d79aa56f06663f": "このファイルは大きすぎて全体を表示できません。件数にはすべての変更が含まれます。",
+  "ec9e0be8ec693302": "すべてのフォルダーを折りたたむ",
+  "b791dd86f7991cc0": "すべてのフォルダーを展開",
   "7fdde2b893ba1b9d": "削除",
   "e58ce271d835b447": "追加",
   "07b9970b662ab70d": "Mermaid のソースを表示",
@@ -6169,23 +6196,14 @@
   "b923ddc935ea2555": "セットアップを完了できませんでした",
   "152184c4aefef5d1": "設定を保存できませんでした。もう一度お試しください。",
   "23ec0110d2170502": "ようこそ",
+  "f1e1d95984036158": "Beacon",
+  "a553be36e93303cd": "Ready",
+  "77a4538bb273bf6a": "Set up {provider} to start.",
+  "c193540d6298ce6a": "セットアップ",
   "fd8f75f97a5c0e6d": "インポートしています…",
   "cd609620fafff02b": "{count, plural, other {{count} 件のプロジェクトをインポートして開始}}",
   "99decfb4ea686b61": "スレッドをインポートして開始",
   "88ddebac4d96eb62": "開始",
-  "9877b52c6722fe99": "{agent} をオンにできませんでした",
-  "15903f7ea6a43f95": "{action}: {agent}",
-  "82e9b02a3e95e425": "オンにする: {agent}",
-  "72fc7ba5bac9e666": "更新",
-  "a91e7d543039be52": "セットアップ: {agent}",
-  "4681c4c9541539a4": "サインイン",
-  "8d712e3b01096e79": "詳細",
-  "c193540d6298ce6a": "セットアップ",
-  "2ca89fd7bbd7ea94": "この接続ではターミナルを操作できません。",
-  "fb41d01d5dadcac0": "この接続ではエージェントを管理できません。",
-  "2632f324dc2d9c48": "エージェント",
-  "598d1d38b945c279": "エージェントを追加",
-  "615a8310fb4afa0b": "エージェントをセットアップ",
   "878c6bcda7eb5adc": "プロジェクトを確認できませんでした。{error}",
   "e6bcf138d25188d7": "{count, plural, other {{count} 件のプロジェクトとそのスレッドをインポート}}",
   "d72f296745294c3a": "プロジェクトとそのスレッドをインポート",
@@ -6198,11 +6216,6 @@
   "431bee88ecc944e4": "T3 Connect を確認",
   "c747696796f64468": "T3 Connect はオンですが、アプリからこのコンピューターに接続できません。",
   "96557a906f6167b9": "サインインしました。アプリから接続できるよう、このコンピューターを共有してください。",
-  "a8c7bd8349214c14": "Codex のセットアップを保存できませんでした",
-  "4c180d45134b7da4": "コマンドを確認してから、Enter を押して実行してください。",
-  "728b7fa1184ea9c8": "セットアップ用のターミナルを開けませんでした。",
-  "8769d29d8434e535": "コマンドを準備しています...",
-  "f3889aa139ecefa7": "{agent} をインストール",
   "b79e42281b0acc9e": "{count, plural, other {{count} 件のスレッドをインポートしました。}}",
   "686dd0744640be73": "{count, plural, other {{count} 件のスレッドをインポートできませんでした。}}",
   "ce247a620407cec4": "{count, plural, other {{count} 件のスレッドをインポートしました。一部のスレッドの履歴はインポートできませんでした。}}",
@@ -6222,8 +6235,7 @@
     },
     " をセットアップしています。"
   ],
-  "216ab7514aea1d61": "エージェントなしで開始",
-  "501ce2d99da8bfd1": "開始するにはエージェントを 1 つセットアップしてください。",
+  "872848e3c227ed61": "Set up Beacon, Claude, or Kiro to start.",
   "52a4f1ff296d8363": [
     "Aegis Code はアプリの改善のために匿名の使用状況データを収集します。オプトアウトの方法は",
     " ",
@@ -6242,89 +6254,15 @@
     },
     " をご覧ください。"
   ],
-  "f77d000c0710f066": "オンにする",
-  "4ed27bf946e504db": "セットアップ",
-  "7a26eaacff0607f7": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " を確認しています…"
-  ],
-  "41c978af6006ea19": "ACP Registry のその他のエージェント",
-  "2e2db5059c528f47": "参照",
-  "479c0cfec556167f": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " の履歴からプロジェクトを探しています…"
-  ],
-  "45194b35dc6d858a": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " の履歴から"
-  ],
+  "e5642a4cd87f80f1": "Looking for projects in your history…",
+  "f1d6ecd0e1e39aa2": "From your history",
   "aa072e86f6b20290": "スマートフォンで Aegis Code を使う",
   "37c66042ce1906da": "スマートフォンでスキャンしてアプリを入手してください。",
   "1b4364ef89b07f35": "T3 Connect を確認できませんでした。",
   "7b10d40dd15938e5": "スマートフォンからこのコンピューターに接続できます。同じアカウントでアプリにサインインしてください。",
   "8330812e7b81f020": "このコンピューターでは T3 Connect がオンです。同じアカウントでアプリにサインインしてください。",
   "b625d6ba3be34a56": "ここで T3 Connect にサインインしてから、同じアカウントでアプリにサインインしてください。",
-  "2eb756ce7da7d95d": "準備完了",
-  "fc05a3512bf05489": "確認しています…",
-  "cade8b9f59f4b690": [
-    "このターミナルで",
-    " ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": {
-        "i": 2,
-        "k": "_gt_value_2",
-        "v": "v"
-      }
-    },
-    " ",
-    "を実行してください。"
-  ],
   "9d9b9624c7bd95df": "その他のフォルダー",
-  "1eb8f3d4695033fb": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " に追加しました。",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    " を使うには新しいターミナルを開いてください。"
-  ],
-  "ad72bb102aa39c31": [
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    " をどのターミナルからでも使えるようにします。",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " に 1 行追加します。"
-  ],
-  "f5d986fad54b4670": "PATH に追加",
   "7f5a37821edc1814": "許可済み",
   "86a2917f997a6e61": "許可",
   "40baaf84b74b6875": "権限を確認できませんでした。自動的に再試行します。",
@@ -6381,6 +6319,7 @@
   "2f12af145a5b64f4": "ブラウザーのプレビューを操作するには、プレビューへのアクセス権を付けてこのクライアントをもう一度ペアリングしてください。",
   "ab063600168940a1": "{url} を履歴から削除",
   "189cb97125af21c1": "詳細を非表示",
+  "8d712e3b01096e79": "詳細",
   "8321ff20c739dafb": "このファイルはここに表示できません",
   "a43f940915211a99": [
     {
@@ -6621,8 +6560,6 @@
   "1b381201aba745c2": "報告されたチェックはありません",
   "a6d75a4380173c60": "チェックを開く: {summary}",
   "be3d1766bad18693": "チェック: {summary}",
-  "425e4a3d6c5c2867": "{count, plural, other {{count} 件失敗}}",
-  "fd63b391898889f9": "{count, plural, other {{count} 件が操作待ち}}",
   "cb116c139cdace98": "報告されたチェックはありません",
   "60b56e201607c7ec": "チェックの詳細が古くなっています。更新するにはプルリクエストを更新してください。",
   "e74cd4e960cbb5e5": "行が省略されたファイルでは、変更されていない行を表示できません。",
@@ -6637,8 +6574,8 @@
   "e545fcdb83e2c36a": "レビューに追加",
   "2250f241daadd71b": "エージェントに追加",
   "be9b06fae29cc07a": "すべてのコミット",
-  "5ef391d5403d7bdd": "{count, plural, other {さらに表示 (残り {count} 件)}}",
   "ccd5fc4db08374d7": "{count, plural, other {{count} 個のテストファイルを非表示}}",
+  "5ef391d5403d7bdd": "{count, plural, other {さらに表示 (残り {count} 件)}}",
   "c12871955b159db4": "{app} で確認済み",
   "98b353c208fd7977": "確認済み",
   "d65b870952bbe4f0": "これらの確認済みマークはホストではなく、ここに保存されます",
@@ -7003,19 +6940,27 @@
     }
   ],
   "ce703d4ba40dc9b4": "スタックをマージしています...",
+  "8a883c4fbc127b68": "スタックの自動マージを有効にしています...",
   "ac7feb9c583b02a0": "スタックをリベースしています...",
   "cb0f63bbb0b68d94": "スタックをマージできませんでした",
+  "5fb2a26ae31e8983": "スタックの自動マージを有効にできませんでした",
   "c8a943fa15a56b2b": "スタックをリベースできませんでした",
   "ec22caeb8b949ed1": "ホストがリベースを拒否しました。リベースは、きれいに適用できない最初のコミットで停止します。",
   "ead3e2bac1a8d231": "スタックのマージリクエストが完了しました",
+  "986d0dcbf4dd0098": "スタックの自動マージを有効にしました",
   "d7079b5ac269c65e": "スタックをリベースしました",
   "5631b32be0ce48d3": "{host} がスタックをマージしたか、マージキューに追加しました。",
+  "f3ed1f63c8a3eef2": "要件が満たされると、{host} が #{number} までのスタックをマージします。",
+  "bd536a0a1754f6cb": "スタックの自動マージをキャンセルできませんでした",
+  "bb90ac3b2f3a72d5": "ホストが自動マージのキャンセルを拒否しました。更新してもう一度お試しください。",
   "2d3b55018a54287e": "ホストでスタックを確認しています…",
   "eea55205e46d2e3d": "スタック {number}、レイヤー {position}/{size}",
   "b6f729119107a145": "{count, plural, other {スタックを '#'{number} まで {base} にマージ ({term, select, mr {マージリクエスト {count} 件} cr {変更リクエスト {count} 件} other {プルリクエスト {count} 件}})}}",
   "d4bfcdc6bb7676a3": "{count, plural, other {{term, select, mr {マージリクエスト {count} 件をマージしますか？} cr {変更リクエスト {count} 件をマージしますか？} other {プルリクエスト {count} 件をマージしますか？}}}}",
+  "9c28753c777c37b7": "{count, plural, other {{term, select, mr {マージリクエスト {count} 件を自動マージしますか？} cr {変更リクエスト {count} 件を自動マージしますか？} other {プルリクエスト {count} 件を自動マージしますか？}}}}",
   "b9f2a24a3757f6c9": "{count, plural, other {{term, select, mr {マージリクエスト {count} 件をリベースしますか？} cr {変更リクエスト {count} 件をリベースしますか？} other {プルリクエスト {count} 件をリベースしますか？}}}}",
   "d1bcf19eb2753fff": "#{number} と、その下の未マージのレイヤーを {method} で {base} にマージします。{host} はマージまたはキューへの追加の前にルールを確認し、マージ後に残りのスタックをリベースします。",
+  "a86b49982e18784d": "#{number} と、その下の未マージのレイヤーがすべて {host} の要件を満たしたら、{method} で {base} にマージします。すぐにマージされる場合があります。",
   "31d2f22f5a282719": "リモートブランチを下から順に {base} にリベースします。これによりブランチの履歴が書き換えられ、チェックが再実行される場合があります。途中のレイヤーで失敗しても、それまでの更新は残ります。",
   "a0adf78733c368ae": "スタックをマージ",
   "140dc384c58b74f3": "スタックをリベース",
@@ -7051,8 +6996,19 @@
     },
     ")"
   ],
+  "b1afda5c964deee4": [
+    "スタックを自動マージ (",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    ")"
+  ],
+  "33d18dda74f6d7b3": "スタックの自動マージをキャンセル",
   "30440f98e929440a": "スタックをリベース",
   "13718a03e3144142": "マージするすべてのレイヤーがオープンで、レビューの準備完了である必要があります。",
+  "012c67c7f1a99e33": "スタックを自動マージ",
   "4aafe1baf113088a": "スタックをマージ",
   "0292da19054f2a04": "スタックを読み込んでいます…",
   "583869e6df57abeb": "このプルリクエストはスタックに含まれなくなりました。",
@@ -7277,6 +7233,9 @@
   "9b0647af63a7d8c1": "以前の変更を承認",
   "abe99679224fea5e": "以前の変更に対して変更をリクエスト",
   "6b31ad910278ff72": "以前の変更に対するレビューは却下されました",
+  "425e4a3d6c5c2867": "{count, plural, other {{count} 件失敗}}",
+  "fd63b391898889f9": "{count, plural, other {{count} 件が操作待ち}}",
+  "948185631ef288e6": "{count, plural, other {{count} 件実行中}}",
   "aaf22207b2f18c45": "{workflows, plural, other {{workflows} 個のワークフロー}}と{checks, plural, other {{checks} 件のチェック}}が対応待ち",
   "c51411813ebafcc1": "{count, plural, other {{count} 個のワークフローが承認待ち}}",
   "4946778c8e18a1db": "{count, plural, other {{count} 件のチェックが対応待ち}}",
@@ -7513,6 +7472,7 @@
   "e4e5b75bba51396c": "Bearer トークン（任意）",
   "e62cedcbcdbafc75": "管理キー",
   "f1b3d0634ec035cb": "ラベル (省略可)",
+  "b35256ca61016104": "ソースを追加",
   "52814dd6f7d0a15c": "ハブを追加",
   "27b770d3402abfa2": "詳細設定",
   "584595dfcadab699": "アートワーク",
@@ -7522,6 +7482,7 @@
   "d5dc7576fd468be7": "標準",
   "3141408bf3874e64": "広い",
   "831badd18b64547e": "全幅",
+  "6287212fed0deec6": "チャットに合わせる",
   "a96255594ebf2ce3": "文字",
   "1ee44eb65708a8aa": "バー",
   "7670f789e0d8672a": "アートワークを表示するのは組み込みのテーマだけのため、このテーマではバージョン表示を使用します。",
@@ -7539,12 +7500,11 @@
   "03338c6aec8edacd": "大きな画面でメッセージと入力欄を広げられる幅を設定します。",
   "92785adb251da88c": "チャットの幅をデフォルトにリセット",
   "4d457bcce0c0e272": "チャットの幅",
-  "7d7f65967cc821e3": "HTML プレビューの幅",
+  "81f3a196537bbee0": "標準 (デフォルト)",
   "70ce0af7f78d5957": "チャット内の HTML プレビューをメッセージより広く表示します。メッセージは中央のままです。",
   "f2b119bf02ae2558": "HTML プレビューの幅をデフォルトにリセット",
-  "6287212fed0deec6": "チャットに合わせる",
+  "7d7f65967cc821e3": "HTML プレビューの幅",
   "dc8e85ea0364649c": "チャットに合わせる (デフォルト)",
-  "81f3a196537bbee0": "標準 (デフォルト)",
   "e79e5388f669495f": "入力欄での推論レベルの表示を、名前 (High など) またはバーから選択します。",
   "7f0365c7e4e8bcbf": "推論レベルの表示をデフォルトにリセット",
   "14bf40f765172a50": "推論レベルの表示",
@@ -7687,6 +7647,85 @@
   "3943d8479dc44551": "フォアグラウンドのクライアントがないとき、ホストの電源状態をポーリングします。",
   "d13f97c11d2f322b": "すべてリセット",
   "cc310b2ec0179edf": "バックグラウンドアクティビティを構成",
+  "e33b0703bd5de41f": "Beacon returned an invalid sign-in address. Refresh status and try again.",
+  "b5ef54dedce92290": "Could not open the browser. Try reopening sign-in.",
+  "d424f350a8961712": "The Beacon operation could not be completed. Refresh status and try again.",
+  "4986b2be74417cfb": "Beacon setup progress",
+  "d8b0185e0f3b555a": "Beacon account",
+  "bae057d77f20d083": "Sign in with your organization in the browser on this device. Credentials stay on the selected environment. Remote environments require the browser to reach that environment's loopback callback.",
+  "d08dc5cd615ea7c1": "Beacon is unavailable. Refresh status and try again.",
+  "6b99caf751e0712e": "Beacon activation failed: previous runtime cleanup could not be completed.",
+  "3d9b3b18697821ce": "Beacon activation failed: the Aegis executable could not be resolved.",
+  "5f59ddfc81c58cc1": "Beacon activation failed: the authenticated Aegis runtime could not be started or verified.",
+  "48526dc7d8a13cb4": "Beacon activation failed: private runtime configuration could not be provisioned.",
+  "ca33cb3edfb06246": "Beacon activation failed: Aegis did not report authenticated server readiness.",
+  "b9890d18d602828c": "Beacon activation failed: private runtime isolation could not be prepared.",
+  "0b97be23fbd7871d": "Beacon activation failed: the Aegis process could not be started.",
+  "2910c7d229de4a5c": "Beacon activation failed: Aegis exited before server readiness was confirmed.",
+  "5733a2b6e067b52c": "Beacon activation failed: Aegis timed out before reporting server readiness.",
+  "a3e2456afb25342d": "Beacon activation failed: startup output exceeded the safe limit.",
+  "7af94e6c1b0cd6f6": "Beacon activation failed: runtime startup was cancelled.",
+  "b9618639aefbb776": "Beacon activation failed: the authenticated runtime health check failed.",
+  "349a42218c32adb8": "Beacon activation failed: the authenticated runtime model catalog could not be loaded or validated.",
+  "ef570efd90ece346": "Beacon activation failed: the runtime model catalog does not match the entitled cluster catalog.",
+  "ecccb2d771284641": "Beacon activation failed: managed provider settings could not be saved or validated.",
+  "19b3a76f8a8fccbc": "Beacon activation failed: the provider could not be registered.",
+  "7ea019d8a8062fae": "Beacon activation failed: the provider did not publish a ready model catalog.",
+  "e17702fb1ee2a430": "Beacon sign-in could not be completed.",
+  "0fa78a40012caa83": "Beacon discovery failed: account or cluster entitlement could not be verified.",
+  "ddc974c06a09b99a": "Beacon discovery failed: cluster configuration could not be loaded.",
+  "dc66e7f37d15c092": "Beacon discovery failed: model allowlist could not be verified.",
+  "f80caba1f681a4b7": "Beacon models request rejected authentication (HTTP 401).",
+  "e2e17cfc3e82596f": "Beacon models request denied access (HTTP 403).",
+  "7eb59868a0bbce8f": "Beacon models endpoint was not found (HTTP 404).",
+  "8fa787fca473c68f": "Beacon models request failed with an HTTP error.",
+  "331d79b6bed2524e": "Beacon models request failed: network, TLS, redirect, timeout, or invalid JSON response.",
+  "f309576bfc6ec1dd": "Beacon models response has an unsupported allowlist format.",
+  "50d208a3866a4584": "Beacon models response contains an empty allowlist.",
+  "207cbdc11a63cfe5": "Beacon models allowlist contains unsupported model identifiers.",
+  "37c9f3a1dedb5506": "Beacon discovery failed: runtime configuration is invalid or unsupported.",
+  "c8f1bf2a48046dc1": "Beacon runtime configuration is missing or empty.",
+  "b8c1f1c8ecfd9b3e": "Beacon runtime configuration exceeds the supported size limit.",
+  "d00b12c9cf3c9d1c": "Beacon runtime YAML is invalid or exceeds safe alias limits.",
+  "9cd4a444fafc2e45": "Beacon runtime configuration must contain a nonempty models array.",
+  "9531ffe52d039bee": "Beacon runtime configuration exceeds the supported model count.",
+  "4d043b6d60c96f78": "Beacon runtime model fields have unsupported types.",
+  "17b9fe61d941709c": "Beacon discovery failed: gateway origin or URL was rejected.",
+  "3e25365dfce0c3ea": "Beacon discovery failed: no unambiguous entitled coding models were found.",
+  "9c70df2f58bbed66": "Beacon discovery failed: model discovery could not be completed.",
+  "ebe7f7eb3cb3a8b5": "Cluster",
+  "ed431c89b3a49250": "Beacon cluster",
+  "8b993e6de57f2f76": "Select a cluster",
+  "d0c368d373dcfc31": "Connect to this environment",
+  "a697d09d9d25dd04": "準備完了",
+  "dc4b0638a6883dcb": "Still connecting",
+  "c11563e693e99883": "Sign in to Beacon",
+  "a02e0e723d1fe48e": "Checking Beacon...",
+  "70b883f557ecedac": "Activate Beacon models",
+  "0b2bd2d207318488": "Refresh status",
+  "4f550400a1623530": "Provider management permission is required to use Beacon.",
+  "7bc79b9a864dfad7": "Beacon アカウントを復元し、モデルを有効にしています...",
+  "92a223dc2a1ab7b2": "If the native Beacon integration is unavailable, ask your administrator to install a server build with Beacon support on this environment. No terminal setup is needed here.",
+  "995df1d90868bc89": "Not signed in to Beacon.",
+  "5bd8b985a79a3af1": "Beacon sign-in is in progress in another session. Only that session can reopen or cancel it. Refresh status to check the result.",
+  "0d5c921e79fc006c": "Sign-in expired. Cancel and sign in again, or refresh status to check the result.",
+  "4b761df5f17ed41e": "Complete sign-in in your browser. This page checks for the callback automatically until sign-in expires.",
+  "aa2210dfffc00b87": "Reopen sign-in",
+  "ba58f96850068f18": "Cancel sign-in",
+  "cd496126bb3cd6ea": [
+    "Signed in as ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "."
+  ],
+  "42e8655960825587": "Beacon is enabled and ready to use in chat.",
+  "f88592d8c981df90": "Sign out of Beacon",
+  "2f1513fdf8e74662": "No tool-use models are available in this cluster.",
+  "4811262c294ce7d5": "Refresh models",
+  "5b0674f9b9283f5a": "Beacon account",
   "e116ed85458b6613": "固定のプレフィックス",
   "575ae567e3b6ca3d": "意味に基づくプレフィックス",
   "6675de66f9b3f71d": "カスタム指示",
@@ -7841,15 +7880,15 @@
   "e1fcc4b74faaae02": "ショートカットを削除…",
   "efa55bbb1d3aa45e": "変更を確認",
   "3e02b74615e20d82": "手動セットアップ",
-  "6626f3678a94812c": [
-    "停止するには Aegis Code でキャプチャをオフにしてください。キーを解放するには ",
+  "424fee6da71a5818": [
+    "Turn capture off in Aegis Code to stop it. Remove the shortcut from",
+    " ",
     {
       "i": 1,
       "k": "_gt_value_1",
       "v": "v"
     },
-    " ",
-    "からショートカットを削除してください。"
+    " to free up the keys."
   ],
   "4bf700ad94c0c486": "ショートカットを追加しました",
   "bcdea6ebe1a65e63": "接続する ChatGPT アカウント",
@@ -7885,6 +7924,7 @@
   "5fff98fa978bd008": "{path} にインストールしましたが、まだ PATH に含まれていません。`t3` を実行するには、そのフォルダーを PATH に追加してください。",
   "dc06294dd4078b00": "削除",
   "b707d919dbf0222a": "インストール",
+  "f5d986fad54b4670": "PATH に追加",
   "9a284b5893dc04a2": "OpenRouter のモデル",
   "c8361c16c47d5fb5": "文字起こしモデルを検索",
   "d72eccdd92d4f989": "この変更を保存できませんでした。接続を確認して、もう一度お試しください。",
@@ -8023,7 +8063,6 @@
     },
     " としてサインインしています。"
   ],
-  "a697d09d9d25dd04": "準備完了",
   "71adc93e24141120": "確認しています...",
   "adb02e7b08c65a4a": "ChatGPT で続行",
   "ad6392ce4488c5dc": "既存の CLI を使用",
@@ -8301,6 +8340,7 @@
   "fb6aec30fa6cb71c": "ID ファイル",
   "314f73e9224b0f02": "省略可能。環境ごとに個別に解決されます。",
   "3c19380bfa6b6f38": "接続をテスト",
+  "fc05a3512bf05489": "確認しています…",
   "0b94a344e96fcd76": "ローカルで利用可能",
   "6f07262f55e55748": "接続済み",
   "d0ff3301635f91ab": "エラーを表示",
@@ -8337,7 +8377,6 @@
   "e6886a7f77b73a8e": "{platform} は利用不可",
   "b0b7610d9860d18d": "このマシンでは未設定です。",
   "f5b66c481aa3e4df": "編集",
-  "b35256ca61016104": "ソースを追加",
   "3b20ef0670ae4b0b": "SSH 経由のマシン",
   "121ccffacb6b8c6d": "Expo Simulators",
   "130b55a1410a8030": "Simlock プール (アルファ版)",
@@ -8363,7 +8402,7 @@
   "ead636d5ac1ea127": "{signal} を送信できませんでした。",
   "ce61f2be38d43077": "{signal} を送信できませんでした",
   "497c6dcfe55b312e": "プロセスはすでに終了しています",
-  "43f5924e467db619": "このプロセスは T3 Server の子プロセスではありません。すでに終了している可能性があります。",
+  "831ea52e17878172": "The process is not a child of the Aegis Code server. It might already have exited.",
   "34129a7937593351": "診断を表示するには環境に接続してください。",
   "d36455bbdd68ca55": "診断へのアクセスを確認しています…",
   "8285f89d29299305": "実行中のプロセス",
@@ -8604,6 +8643,52 @@
   "e8622c39abe68f9d": "デフォルト",
   "5383ef2d2c09cdf7": "フォントを検索…",
   "ea08337bcadd35b4": "フォントが見つかりません。",
+  "d0b86d60e395c469": "GitHub CLI をセットアップ",
+  "374016a37d3d8212": "サーバーホストのターミナルで次のコマンドを実行してください。",
+  "2acdceca787f721f": [
+    "Install or update ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " to ",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " ",
+    "or newer."
+  ],
+  "6a89bacb4d94ceb4": [
+    "Debian と Ubuntu には古い ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "gh"
+    },
+    " が含まれているため、これらのコマンドで GitHub のパッケージリポジトリを追加します。その他のディストリビューションでは、",
+    " ",
+    {
+      "t": "ExternalLink",
+      "i": 2,
+      "c": "Linux インストールガイド"
+    },
+    "に従ってください。"
+  ],
+  "8a8b20bbd590f2d8": [
+    "お使いのシステム向けの",
+    {
+      "t": "ExternalLink",
+      "i": 1,
+      "c": "インストールガイド"
+    },
+    "に従ってください。"
+  ],
+  "f4e5d03f2cefd51f": "サインインします。GitHub.com を選び、Web ブラウザでログインしてください。",
+  "35bb69582210306e": "再スキャンして新しいサインインを反映します。",
+  "eadfc57f78c59bdf": "再スキャン",
   "d6ad43bc4b700a88": "消去できるブラウザープロファイルのデータはありません。",
   "ad8efd437b301a37": "システム",
   "42e23caa6ef99cad": "ライト",
@@ -8730,9 +8815,13 @@
   "ed83b25c71c98a20": "各プロジェクトに {tracker} の {scope} を1つ以上選択します。その Issue はリポジトリ自身の Issue と並べて表示され、エージェントは別の {scope} を指定されない限り、最初の {scope} に新しい Issue を作成します。",
   "19c2d5e81ff8f89a": "{project} の {tracker} {scope}",
   "68e061510b765772": "未バインド",
+  "99d51127f573296b": "別のアカウント",
+  "8ec2c57414669b79": "2つ目の {tracker} ワークスペースまたはユーザーを接続します。",
+  "99963c0142e17f00": "新しい {tracker} アカウント用です。",
   "a2d95d39d3398bda": "資格情報が拒否されました",
   "9eae463720500113": "サーバーに保存されています。",
   "b6e27ab2537ef874": "作成する",
+  "6d8e4ebc889bace9": "アカウントを追加",
   "13ef526271b0f5d4": "すべての条件をクリア",
   "d1938a629f039515": "条件を削除",
   "84a605b241ce65b7": "グループとその条件を削除",
@@ -8878,6 +8967,10 @@
   "f0e853acd2006d53": "リンクされた環境",
   "ef10c2dff987f3ea": "このサーバーの T3 ホームにある workflows フォルダーのファイルから、複数ステップのワークフローを実行します。コマンドパレットから開けます。オフの間はそのフォルダーの内容は実行されず、実行はオンに戻るまで待機します。",
   "2dadb2359422121c": "ワークフロー",
+  "933dabf0700708af": "各ワークフローが履歴に残すスキップされた実行の数です。古いスキップされた実行は削除されます。何かを行った実行は常に残ります。",
+  "f172d7e5deb24f75": "保持するスキップされた実行をデフォルトに戻す",
+  "ba94015389f327bc": "保持するスキップされた実行",
+  "d52b3d6bf9f2a013": "混在",
   "13e86eb5d8287a71": "Claude または Codex のターンの後、空の入力欄に次のメッセージの予測を表示します。Tab で使用します。毎回、プランでキャッシュされたリクエストが 1 つ追加されます。Codex 0.165 以降が必要です。Claude のスレッドは再起動時に更新されます。",
   "d4b2a2ec812aafb0": "次のプロンプトを提案",
   "298c7150a7621c80": "Simlock デバイスホスト",
@@ -8885,7 +8978,6 @@
   "f9904f78d3003f58": "高速ワークツリーチェックアウト",
   "9c2f647882522302": "選択したマシンでは、エージェントのフィードバックモードが異なります。",
   "31bbf7bf8c0a5279": "エージェントのフィードバック",
-  "d52b3d6bf9f2a013": "混在",
   "ec7623deed751c05": [
     "スレッドをゲストと共有します。ゲストはブラウザーでライブで閲覧し、あなたが承認したメッセージを送信できます。T3 Connect が必要です。サインインして、",
     " ",
@@ -9021,10 +9113,6 @@
   "0be6b2546df12f66": "停止",
   "7dbd7e8943e8931f": "マイクを起動しています…",
   "efa31f38b611e912": "この録音を再生できませんでした。もう一度録音してください。",
-  "0cebac0a2a6bdc99": "iPhone と iPad",
-  "d797c9687a256a50": "スマートフォンやタブレットからサーバーに接続します。",
-  "c21858dee1b62639": "{store} のリンク",
-  "cdcdc54a444a3636": "スマートフォンのカメラでスキャンしてください。",
   "b8b59c61a8422a9c": [
     "Aegis Code で複数の ",
     {
@@ -9223,6 +9311,28 @@
   "d2ad2df4c015f417": "グループ化ルールは、各チェックアウトがサイドバーのどのプロジェクトグループに入るかを決めます。変更すると、チェックアウトが別のプロジェクトに移動することがあります。",
   "0bdf6ae2117b6c23": "設定が見つかりませんか？上でこのプロジェクトを選択したまま、他の設定ページに移動できます。",
   "3310e10f1efdc9bd": "アイコンを選択",
+  "a9cb97fca6a6576b": "作成コマンド",
+  "90f45a354884ccdd": "削除コマンド",
+  "0cdc8cdbed3e5eae": "ワークツリーレイアウト",
+  "c17b25519e2b194e": "ワークツリーレイアウトのコマンドを読み込めませんでした",
+  "78e308ada516928b": "コマンドを承認できませんでした",
+  "a0c772d32a233da6": "承認を取り消せませんでした",
+  "5ccd5614c65f8d1f": "{kind} コマンドの承認を取り消す",
+  "80c3794a5fa12f3a": "{kind} コマンドを承認",
+  "f206891e124c77b0": [
+    "このプロジェクトの ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "t3.json"
+    },
+    " は、独自のコマンドでワークツリースレッドを準備します。コマンドはこの環境のマシン上で、あなたの権限で、ここで承認された内容のとおりにのみ実行されます。内容が変わったコマンドは、もう一度承認が必要です。"
+  ],
+  "8e73b883d41d4102": "オフ",
+  "f6a91589456cca50": "承認済み",
+  "c92657bb7f2293ff": "承認が必要",
+  "f1e5c1be1ac92361": "承認",
+  "fcb5f3c4d4753326": "この接続ではコマンドを承認できません。ターミナルを使用できるクライアントを使ってください。",
   "65ccf4f8e049003e": "名前、アイコン、チェックアウト、アクションを管理するプロジェクトを選択してください。",
   "067beea7d8f6e2c9": "すべての環境を表示",
   "1bf6da50131340d4": "アクセントカラーの色相",
@@ -9260,6 +9370,7 @@
   "99bb27b91bab1824": "アカウントを変更",
   "bab85ed5989ef4df": "サインインを再試行",
   "8c4f4ec4de08ed72": "接続",
+  "4681c4c9541539a4": "サインイン",
   "032f6dd7ca55ec6f": "{environment} で {provider} からサインアウトしますか？このサインインを共有している実行中のスレッドは停止します。スレッドの履歴は保持されます。",
   "58239cd7288bdc37": "プロバイダーのサインイン用ターミナルは利用できなくなりました。",
   "99fff7aa0034e316": "プロバイダーのサインイン用ターミナルに入力を送信できませんでした。",
@@ -9362,6 +9473,13 @@
     " を使用していますが、このビルドでは利用できません。設定は保持されます。"
   ],
   "b534d4cd528ede39": "モデルの設定とカスタムモデルは選択した環境に保存され、接続されているデバイス間で共有されます。",
+  "724baefb1716842b": "MCP servers",
+  "d80a2da81908e9f9": "Unknown transport",
+  "f62db7ca5ce71d28": "有効",
+  "0b236f40b2a852aa": "無効",
+  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
+  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
+  "b23637a6f3b224c3": "No MCP servers configured.",
   "caaef21e8722857d": "高速モード",
   "a860db2b1bb3aa31": "推論なし",
   "3b67fce5df949e14": "モデルのスラッグを入力してください。",
@@ -9592,8 +9710,6 @@
   "e07fa9933c316dab": "バッテリー",
   "cd03f1a6d9d79875": "外部電源",
   "7918a964c1578170": "低電力モード",
-  "f62db7ca5ce71d28": "有効",
-  "0b236f40b2a852aa": "無効",
   "6318d52001c1021f": "アイドル",
   "a8b0545544a81b2d": "アクティブ",
   "51a1d52c0e4eb89a": "セッション",
@@ -10038,23 +10154,7 @@
   "cf0f7fc3df26fa75": "ステータスとメッセージ",
   "3bf40445a706e4c9": "すべて",
   "840497a2b41e60a3": "しない",
-  "91f76d566351a1ed": "更新を確認できませんでした",
-  "51afa46ca07c002e": "更新の確認に失敗しました。",
-  "9cedd1912bb1ce88": "更新をインストールできませんでした",
-  "8c24e88e226fce57": "インストールに失敗しました。",
-  "132b21b672824737": "更新を確認できませんでした",
-  "d1c62f207937d80b": "更新の確認に失敗しました。",
-  "5004547dc22a40db": "ダウンロード",
-  "7d04c4f0bdb67741": "最新です",
-  "943047215ad556d5": "更新を確認",
-  "a474bef3f2ff5815": "更新があります。",
   "8bf01d9bb1aee8ad": "アプリケーションの現在のバージョン。",
-  "04252d1e180b2731": "{policy} Nightly ビルドは利用できません。更新を受け取り続けるには安定版に切り替えてください。",
-  "7636fc45b55353dd": "{policy} Nightly ビルドは利用できません。",
-  "c14b0386a7b5ea1e": "{count, plural, other {{count} 台のマシンがまだ {track} を実行しています。}}",
-  "d549b07e6da417d6": "このアプリと、対象リリースがデータベースに対応している接続済みのすべてのマシンを切り替えます。",
-  "a7963e0a4a243657": "更新トラック",
-  "0dbc9c6e12b33a8f": "ホストされたアプリのリリースチャネルを切り替えます。",
   "fe5ee6266a8106e0": "テーマ",
   "3540317917c8f48b": "システムに従う",
   "64c8eaaee17ddc77": "テーマの組み合わせ",
@@ -10210,10 +10310,6 @@
   "6ab786aa02ec6eef": "Aegis Code が収集する匿名の使用状況データを含め、データの取り扱いについて。",
   "e741b1ab9396053a": "データの取り扱いについて。{telemetryOff}",
   "4d38b1b6af9dab80": "Aegis Code が使用する依存関係、アセット、オプションのツールに関する通知。",
-  "e39a57514be028e9": "レビュー",
-  "7c0512387c3a42ea": "安定版",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "最新",
   "cbf6a6bbc17e75e1": "アプリがフォーカスされているときに、別のスレッドの完了・失敗や、入力・承認の要求をトースト通知で表示します。",
   "83ca942c7163904f": "環境をまたいで同じリポジトリをまとめて表示します。",
   "609da998ca13521e": "サイドバーのプロジェクト選択メニューとコマンドパレットでの表示順です。",
@@ -10768,6 +10864,21 @@
       ]
     }
   ],
+  "e5bddd90a6686c50": [
+    "この ",
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    " ログインの代わりに、上で保存したトークンが使われます。",
+    {
+      "i": 2,
+      "k": "_gt_value_2",
+      "v": "v"
+    },
+    " を使うにはトークンを削除してください。"
+  ],
   "216ea20c7b110871": [
     {
       "i": 1,
@@ -11090,7 +11201,6 @@
   "b0d0aebadc521ed1": "保存されたブラウザーのキャプチャを、この日数が経過したら削除します。古いキャプチャのリンクは開けなくなります。",
   "fe4208562792c313": "古いローテーション済みログを削除",
   "8debac9c8e9cff47": "使われていないローテーション済みのログファイルを、この日数が経過したら削除します。現在のログは保持されます。",
-  "8e73b883d41d4102": "オフ",
   "80d58a3fd4e4212a": "プロジェクト",
   "de770505be25f1ff": "フォルダー",
   "ada7b9a4d96959d2": "スレッド",
@@ -11470,23 +11580,6 @@
   "404f92786aa9a22f": "コードブロック、差分、ファイルのプレビュー、ターミナル。",
   "5897f301f96f8abe": "タイポグラフィ",
   "eb72dbf46620a039": "{title} のファミリー",
-  "9f3126cbc5f8231f": "この環境の npm レジストリで {label} の最新リリースが見つかりませんでした。",
-  "ddc1bd4973399c8d": "リリースを確認しています…",
-  "9ddd2f9f1c9367bc": "{label} に切り替えられませんでした",
-  "3d71fc8318449b6c": "このアプリは何もダウンロードしていません。{version} 以降が必要です。",
-  "e352bf3e07df7627": "このアプリがダウンロードしたのは {downloaded} で、{version} 以降ではありません。",
-  "323a2afc72792c03": "{label} に切り替えますか？",
-  "1c266579b2e53889": "ここではこのアプリの更新がオフになっているため、切り替えるには自分で再インストールしてください。",
-  "f74e6c5029f56885": "再起動後に Aegis Code が再び開かない場合は、もう一度開いてください。",
-  "13ac42dfcb138399": "{label} に切り替え",
-  "8260b80501b07b13": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " に切り替え"
-  ],
   "39f64d971ba424b5": "使用量ソースが設定されていません。",
   "dbd877abdc2c7c81": "HTTP クォータソース",
   "4cf6a373a7535324": "{name} · 無効",
@@ -11769,6 +11862,7 @@
   "4ec62c39ca3192bf": "ソース管理と Issue",
   "f2bf529f85e05494": "共有とアクセス",
   "7cf24feddad00a5e": "環境設定",
+  "2632f324dc2d9c48": "エージェント",
   "58058320796d28f6": "コード",
   "1a07e4d043f5df4e": "接続",
   "d8cd577c915539bd": "{label} のアカウントとトークン",
@@ -11821,9 +11915,6 @@
   "6826fa9579c22035": "ベータ 共有 ゲスト 招待 リンク チームメイト 閲覧 T3 Connect トンネル beta share guest",
   "f10c06cba0cdf7fe": "ベータ リンク 別のマシン VPS ピア エージェント そこで作業 委任 beta link machine",
   "bc0b409d89ce086e": "ベータ ワークフロー 永続 実行 自動化 ステップ スケジュール webhook フォルダー beta workflow",
-  "933dabf0700708af": "各ワークフローが履歴に残すスキップされた実行の数です。古いスキップされた実行は削除されます。何かを行った実行は常に残ります。",
-  "f172d7e5deb24f75": "保持するスキップされた実行をデフォルトに戻す",
-  "ba94015389f327bc": "保持するスキップされた実行",
   "4b2669dcdb7d3776": "ワークフロー 履歴 保持 削除 古い スキップ 実行 webhook workflow history retention skipped runs",
   "4a21cf825a2045b0": "ベータ Tab 補完 次のメッセージを予測 Claude Codex ゴーストテキスト autocomplete",
   "fea2dc36585c4a20": "Simlock デバイスホスト (アルファ版)",
@@ -11884,12 +11975,9 @@
   "de504407a9dfe3bd": "確認 デスクトップアプリ 終了 即時 長押し ダブルクリック 2 回押し quit",
   "a8a6da6439b8333e": "生成 スレッドタイトル ソース管理 コンテンツ デフォルト プロバイダー titles",
   "0c5fc3b5e41e1956": "生成 スレッドタイトル プロンプト カスタム スタイル 命名 名前の変更 再生成 titles",
-  "a83570bcb45d8fa1": "情報 更新を確認 アップデート ダウンロード インストール アップグレード リリース update",
-  "d65bdf6748801734": "リリース チャンネル stable latest nightly プレリリース channel",
+  "32e9d959ff2dbead": "about version",
   "0767c794edea8f03": "t3 コマンド",
   "46dd4dc08c1e552f": "CLI ターミナル シェル パス インストール コマンドライン cli",
-  "86479042bae0e2db": "モバイルアプリ",
-  "dc2a999ca67ccf31": "スマートフォン タブレット iPhone iPad iOS Android App Store Google Play QR mobile",
   "6310b97b04ef239f": "ようこそページ",
   "df9fa3a9cb004b9b": "オンボーディング セットアップ 初回起動 はじめに エージェント インポート プロジェクト onboarding",
   "3188bc3b3c4508bc": "プライバシーポリシー",
@@ -11906,6 +11994,8 @@
   "dd95128501e22145": "キャプチャの点滅",
   "9f5280c955132ee1": "キャプチャのアニメーション",
   "f8d32e19131fd5b3": "エージェント CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google サインイン サインアウト インストール サブスクリプション インスタンス 認証 API キー モデル 構成 バイナリ パス 構成ディレクトリ CODEX_HOME シャドウホーム エンドポイント 引数 環境変数 表示名 アクセントカラー カスタム お気に入り 非表示 自動圧縮 ネイティブセッション インポート 再開 agents",
+  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration",
+  "dc2f380c7cb2ca2a": "Beacon SSO organization sign in sign out account clusters models OpenCode",
   "ad371af21e5b4b01": "使用量のプロバイダー",
   "9d9d31a4f3d5ff69": "使用量 ソース CLIProxyAPI CLI プロキシ ハブ クォータ サブスクリプション 上限 管理キー 追加 削除 usage sources",
   "d65fa0946585b245": "テキスト生成",
@@ -11999,9 +12089,12 @@
   "8d7631ea8e21d4f8": "ショートカットを押してください…",
   "d39dd343104c5458": "ショートカットを変更",
   "9c73aa0c2e2b4e7d": "ショートカットを選択",
+  "44fc49ef9a76b056": "GitHub のサインインを開始できませんでした",
+  "2aeee8581b2cf7cd": "このスレッドには使用できるプロジェクトのターミナルがありません。",
   "300a948f90c4d75c": "戻る",
   "2a50e229df85d553": "進む",
   "a5a304252d65abb8": "Aegis Code ホーム",
+  "da40bbee1190709b": "GitHub CLI にサインイン",
   "8e9626aa27cb188a": "Issue",
   "9d2fc1003e82feb1": "使用量",
   "20283eb1dd6119f9": "{count, plural, other {{count} 個の添付ファイル}}",
@@ -12085,7 +12178,12 @@
   "013b586a2034d312": "再起動して更新",
   "a1b70697eafe0049": "更新をダウンロードできませんでした",
   "a53d086586e11297": "更新のダウンロードを開始できませんでした",
+  "9cedd1912bb1ce88": "更新をインストールできませんでした",
   "2971acb8cc26d54a": "更新を確認しています…",
+  "91f76d566351a1ed": "更新を確認できませんでした",
+  "51afa46ca07c002e": "更新の確認に失敗しました。",
+  "132b21b672824737": "更新を確認できませんでした",
+  "d1c62f207937d80b": "更新の確認に失敗しました。",
   "a500f32fad5e7ebb": "一部を更新できませんでした",
   "bdb3f19ad674d592": "{tooltip}: {detail}",
   "0890f74435af5a97": "更新のリリースノート",
@@ -12114,14 +12212,12 @@
   "c1a9fe8e24876f1d": "{count, plural, other {実行中の {count} 個のスレッドは中断されます。}}",
   "ecdf5f108ecc71d0": "{count, plural, other {{count} 件は再起動後に再開できます。}}",
   "0576c87870fb6389": "更新",
-  "948185631ef288e6": "{count, plural, other {{count} 件実行中}}",
   "3d9a2f6b9c114039": "プロバイダー",
   "f4baf8deafbb227d": "スキップ",
   "f938bb483eb3d189": "最後に再起動",
+  "5edb00d33430bc5f": "そのマシンで Aegis Code を更新してください",
   "9bca02be2b4d612a": "未接続",
   "2dcc418b6a13b83c": "手動での更新が必要",
-  "5edb00d33430bc5f": "そのマシンで Aegis Code を更新してください",
-  "3c3348c36a2695af": "そのマシンで更新トラックを変更してください",
   "fa8faa732a2688ef": "{channel} チャネル",
   "e65649675cb4cbaa": "オフ",
   "a1e7c08d9ef315c7": "読み込み中",
@@ -12138,6 +12234,7 @@
   "3ac986d604a2ad62": "このアプリは切り替えられません: サーバーが接続されていないため、データベースを確認できません。",
   "3bbb6e9ade0cf7e1": "そこで `{command}` を実行してください",
   "e7194946af611278": "プレビュービルドを実行中",
+  "3c3348c36a2695af": "そのマシンで更新トラックを変更してください",
   "f5eac23351c99297": "その Mac で Mac アプリを切り替えてください",
   "d7444fbde9a80f04": "1 分未満",
   "09c1af20e9323765": "{seconds} 秒後に再起動",
@@ -12465,6 +12562,8 @@
   "b8dcbc93a2ca1861": "この実行には含まれなくなりました。",
   "115c69de3202f664": "開く",
   "644eafa9048b62df": "{count, plural, =1 {1 回目の試行} =2 {2 回目の試行} =3 {3 回目の試行} other {{count} 回目の試行}}",
+  "0398ca6c1d24b92d": "待機中、次の番",
+  "0af6d5ffd5166214": "{count, plural, other {待機中、前に {count} 件}}",
   "e39f89c909df4db0": "実行を再開できませんでした",
   "865f034346b82f47": "{title} をキャンセルしますか？エージェントは停止し、この実行は再開できなくなります。",
   "6bc75632fd9c9136": "実行をキャンセルできませんでした",
@@ -12491,11 +12590,17 @@
   "dd7a1e58c2553933": "{duration} 後にスリープ解除",
   "95cc952724dd7310": "まもなくスリープ解除",
   "3cc34921c0128593": "実行中",
-  "e777db2880f53a46": "回答なし",
   "dc90739d391a5e67": "あなたの回答: {choice}",
+  "4e96712d839ccbff": "{who}の回答: {choice}",
+  "e777db2880f53a46": "回答なし",
+  "201490988858b511": "{by} が取り下げ",
   "389f2563b5b763fd": "短いステップ",
+  "99451a5d2d40440f": "{by} が取り下げました。",
+  "3ee30a50b70fffab": "{by} が取り下げました: {reason}",
+  "92e129bf413a1220": "取り下げ済み",
   "a41c8d758121ad81": "スリープ",
   "9db248b770096984": "待機",
+  "49be26a27dcb30e5": "待機",
   "c76124517af28686": "{duration} 実行中",
   "89102905bf09b0e8": "ライブで見る",
   "bdf338cdff4118f0": "トランスクリプト",
@@ -12528,6 +12633,46 @@
   "8bffb377e2a6a7de": "そのバージョンはもう登録されていません",
   "f92d9132f7b85d1a": "ステップを読み込んでいます…",
   "6ebc59f64c761a49": "まだ何もありません。",
+  "19097cfb8f5a79cf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "の回答: ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    }
+  ],
+  "e7bbf693910057bf": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "の回答: ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "k": "_gt_value_3",
+        "v": "v"
+      }
+    },
+    ": ",
+    {
+      "i": 4,
+      "k": "_gt_value_4",
+      "v": "v"
+    }
+  ],
   "a759dccd157d7dae": [
     "あなたの回答: ",
     {
@@ -12558,6 +12703,14 @@
       "v": "v"
     }
   ],
+  "3759768c5d342c22": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "に回答"
+  ],
   "c98009be9a273b31": "実行を開く",
   "c8eb9be36d4d51ad": [
     {
@@ -12582,6 +12735,14 @@
   ],
   "02dfe6c63fd0b8a1": "理由を追加",
   "19abd94828a3bdbc": "先にエージェントに質問",
+  "e114d37b32ab0dc7": [
+    {
+      "i": 1,
+      "k": "_gt_value_1",
+      "v": "v"
+    },
+    "には理由が必要です。"
+  ],
   "a18721fa8f328361": "要対応",
   "bbf24e7920c1e86b": "実行中",
   "8d6e18d2ad832db6": "すべて",
@@ -12596,13 +12757,23 @@
   "b6409289e0c9a4dd": "ワークフロー",
   "035cb02ca1ae4952": "すべてのワークフロー ({count} 件)",
   "8eeb9cb07d7c59e1": "質問の種類",
-  "e4d1316c85ed7066": "この種類の質問はありません。",
   "e2131cbec8accfe3": "すべての種類",
   "46d614fa7b4bf1e5": "ワークフローの実行",
   "1c635faa2fb45b8b": "まだ実行されていません。",
+  "e4d1316c85ed7066": "この種類の質問はありません。",
   "156ff7b625287a1e": "スキップ済みを非表示",
   "69b985b97ab45e6b": "スキップ済み {count} 件を表示",
   "2400254d362de84d": "ワークフローの実行を読み込んでいます…",
+  "cae5c3205c01d062": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": "ワークフローファイルに問題があります。"
+    },
+    " ",
+    "正常に読み込めた最後のバージョンが引き続き実行されます。"
+  ],
+  "ed8ce6ebc73dc12d": "ファイルを開く",
   "145e1f7503ba3b2c": [
     "この環境には、そのリンクの実行はありません。",
     " ",
@@ -12628,16 +12799,6 @@
       "c": "ガイドを読む"
     }
   ],
-  "cae5c3205c01d062": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": "ワークフローファイルに問題があります。"
-    },
-    " ",
-    "正常に読み込めた最後のバージョンが引き続き実行されます。"
-  ],
-  "ed8ce6ebc73dc12d": "ファイルを開く",
   "5d8d278ff828102d": "すべてのワークフロー",
   "3b0f1659172107e4": "すべての種類",
   "39459da07479f482": "エージェント",
@@ -12645,7 +12806,7 @@
   "c512071143a5ba32": "このスレッドはもう存在しません。",
   "ed169d23683fb6ac": "スレッドを読み込んでいます…",
   "290e0ab40b87dc17": "ワークフローのパンくずリスト",
-  "683dd9831e54edc0": "環境",
+  "c73f7f9f1ac970f4": "Environment",
   "34ad53646f06ed80": "ワークフローはオフです",
   "8f6589c9e0ac5d4e": "接続されている環境がありません",
   "744127f8dfad7d22": "環境を接続すると、そのワークフローの実行が表示されます。",
@@ -12781,212 +12942,5 @@
   "27d76249d09eb69f": "レビューガイドの準備ができました",
   "faa3bb26abb39c93": "レビューガイドの作成に失敗しました",
   "b7df38b7d8792d78": "ガイドを開く",
-  "9e91e9a77b664e4e": "レビューガイドを開始できませんでした",
-  "99d51127f573296b": "別のアカウント",
-  "8ec2c57414669b79": "2つ目の {tracker} ワークスペースまたはユーザーを接続します。",
-  "99963c0142e17f00": "新しい {tracker} アカウント用です。",
-  "6d8e4ebc889bace9": "アカウントを追加",
-  "8a883c4fbc127b68": "スタックの自動マージを有効にしています...",
-  "5fb2a26ae31e8983": "スタックの自動マージを有効にできませんでした",
-  "986d0dcbf4dd0098": "スタックの自動マージを有効にしました",
-  "f3ed1f63c8a3eef2": "要件が満たされると、{host} が #{number} までのスタックをマージします。",
-  "bd536a0a1754f6cb": "スタックの自動マージをキャンセルできませんでした",
-  "bb90ac3b2f3a72d5": "ホストが自動マージのキャンセルを拒否しました。更新してもう一度お試しください。",
-  "9c28753c777c37b7": "{count, plural, other {{term, select, mr {マージリクエスト {count} 件を自動マージしますか？} cr {変更リクエスト {count} 件を自動マージしますか？} other {プルリクエスト {count} 件を自動マージしますか？}}}}",
-  "a86b49982e18784d": "#{number} と、その下の未マージのレイヤーがすべて {host} の要件を満たしたら、{method} で {base} にマージします。すぐにマージされる場合があります。",
-  "b1afda5c964deee4": [
-    "スタックを自動マージ (",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    ")"
-  ],
-  "33d18dda74f6d7b3": "スタックの自動マージをキャンセル",
-  "012c67c7f1a99e33": "スタックを自動マージ",
-  "4a18481bea4b4ad5": "{environmentLabel} に新しいデバイスがサインインしました",
-  "4144ab6aa487528a": "{device} が {product} 経由で接続しました。心当たりがない場合は確認してください。",
-  "a10cfdb27152c757": "{count, plural, other {{count} 台のデバイス}}が {product} 経由で接続しました。心当たりがない場合は確認してください。",
-  "e0856d6a402ad821": "{organization} のポリシーでは、プロジェクトのワークツリーレイアウトコマンドは許可されていません。",
-  "206811f6f441bfc7": "このプロジェクトは独自のコマンドでワークツリーを準備しますが、現在の内容はまだ誰も承認していません。この接続では承認できません。ターミナルを使用できるクライアントから承認してください。",
-  "b8087c9a70c26da9": "ワークツリーレイアウトコマンドを承認できませんでした。",
-  "49eda70cfd56e621": "ワークツリースレッドの開始時と、そのフォルダーの復元時に実行されます",
-  "188ccaa1199f5611": "スレッドのワークツリーが削除されるときに実行されます",
-  "7e8476e7306acabe": "このプロジェクトにワークツリーコマンドの実行を許可しますか？",
-  "8e11914556fd8b13": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " は ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3.json"
-    },
-    " にある独自のコマンドでワークツリースレッドを準備します。コマンドはこの環境のマシン上で、あなたの権限で、エージェントのサンドボックスの外で実行されます。コマンドの内容が変わるたびに、もう一度確認されます。"
-  ],
-  "46807acd02a4ff72": "承認して続行",
-  "a9cb97fca6a6576b": "作成コマンド",
-  "90f45a354884ccdd": "削除コマンド",
-  "78e308ada516928b": "コマンドを承認できませんでした",
-  "a0c772d32a233da6": "承認を取り消せませんでした",
-  "0cdc8cdbed3e5eae": "ワークツリーレイアウト",
-  "c17b25519e2b194e": "ワークツリーレイアウトのコマンドを読み込めませんでした",
-  "5ccd5614c65f8d1f": "{kind} コマンドの承認を取り消す",
-  "80c3794a5fa12f3a": "{kind} コマンドを承認",
-  "f206891e124c77b0": [
-    "このプロジェクトの ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3.json"
-    },
-    " は、独自のコマンドでワークツリースレッドを準備します。コマンドはこの環境のマシン上で、あなたの権限で、ここで承認された内容のとおりにのみ実行されます。内容が変わったコマンドは、もう一度承認が必要です。"
-  ],
-  "f6a91589456cca50": "承認済み",
-  "c92657bb7f2293ff": "承認が必要",
-  "f1e5c1be1ac92361": "承認",
-  "fcb5f3c4d4753326": "この接続ではコマンドを承認できません。ターミナルを使用できるクライアントを使ってください。",
-  "7150557773b3818b": "待機中",
-  "efbeb3993ee2c3f5": "{pool} を待機中",
-  "0398ca6c1d24b92d": "待機中、次の番",
-  "0af6d5ffd5166214": "{count, plural, other {待機中、前に {count} 件}}",
-  "49be26a27dcb30e5": "待機",
-  "4e96712d839ccbff": "{who}の回答: {choice}",
-  "19097cfb8f5a79cf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "の回答: ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    }
-  ],
-  "e7bbf693910057bf": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "の回答: ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "k": "_gt_value_3",
-        "v": "v"
-      }
-    },
-    ": ",
-    {
-      "i": 4,
-      "k": "_gt_value_4",
-      "v": "v"
-    }
-  ],
-  "3759768c5d342c22": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "に回答"
-  ],
-  "e114d37b32ab0dc7": [
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    "には理由が必要です。"
-  ],
-  "91aadfc843c600de": "Google アカウントを確認",
-  "201490988858b511": "{by} が取り下げ",
-  "99451a5d2d40440f": "{by} が取り下げました。",
-  "3ee30a50b70fffab": "{by} が取り下げました: {reason}",
-  "92e129bf413a1220": "取り下げ済み",
-  "7bc79b9a864dfad7": "Beacon アカウントを復元し、モデルを有効にしています...",
-  "4986b2be74417cfb": "Beacon setup progress",
-  "70b883f557ecedac": "Activate Beacon models",
-  "d0b86d60e395c469": "GitHub CLI をセットアップ",
-  "374016a37d3d8212": "サーバーホストのターミナルで次のコマンドを実行してください。",
-  "b80bc27905c8c218": [
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    " をインストールするか、",
-    " ",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " 以降に更新してください。"
-  ],
-  "6a89bacb4d94ceb4": [
-    "Debian と Ubuntu には古い ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "gh"
-    },
-    " が含まれているため、これらのコマンドで GitHub のパッケージリポジトリを追加します。その他のディストリビューションでは、",
-    " ",
-    {
-      "t": "ExternalLink",
-      "i": 2,
-      "c": "Linux インストールガイド"
-    },
-    "に従ってください。"
-  ],
-  "8a8b20bbd590f2d8": [
-    "お使いのシステム向けの",
-    {
-      "t": "ExternalLink",
-      "i": 1,
-      "c": "インストールガイド"
-    },
-    "に従ってください。"
-  ],
-  "f4e5d03f2cefd51f": "サインインします。GitHub.com を選び、Web ブラウザでログインしてください。",
-  "35bb69582210306e": "再スキャンして新しいサインインを反映します。",
-  "eadfc57f78c59bdf": "再スキャン",
-  "e5bddd90a6686c50": [
-    "この ",
-    {
-      "i": 1,
-      "k": "_gt_value_1",
-      "v": "v"
-    },
-    " ログインの代わりに、上で保存したトークンが使われます。",
-    {
-      "i": 2,
-      "k": "_gt_value_2",
-      "v": "v"
-    },
-    " を使うにはトークンを削除してください。"
-  ],
-  "44fc49ef9a76b056": "GitHub のサインインを開始できませんでした",
-  "2aeee8581b2cf7cd": "このスレッドには使用できるプロジェクトのターミナルがありません。",
-  "da40bbee1190709b": "GitHub CLI にサインイン",
-  "724baefb1716842b": "MCP servers",
-  "d80a2da81908e9f9": "Unknown transport",
-  "e83d00362c20ee48": "Configured MCP servers from Aegis CLI. This list does not check connections or start servers. Use Refresh provider status after changing your CLI configuration.",
-  "dcf9442cb3028d20": "MCP configuration is not available. Set up Beacon and refresh provider status.",
-  "b23637a6f3b224c3": "No MCP servers configured.",
-  "88dc719974a36e28": "MCP Aegis Beacon servers tools transport enabled disabled configuration"
+  "9e91e9a77b664e4e": "レビューガイドを開始できませんでした"
 }
