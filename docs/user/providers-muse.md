@@ -53,7 +53,8 @@ Muse can use T3 Code's tools. If Muse cannot reach them, the turn continues
 without them. Switching providers can pass conversation context as a handoff.
 
 Muse skills do not appear in the composer's `$` menu. Muse still loads them
-itself. Manage them with `muse skills` on the host.
+itself. Manage them with `muse skills` on the host. You can also select installed skills
+from other providers in the `$` menu and use them with Muse.
 
 Forking a Muse conversation starts a new session with a copy of the conversation
 context. Conversation rewind is unavailable.

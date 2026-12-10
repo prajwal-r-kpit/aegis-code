@@ -93,6 +93,8 @@ is running update the picker without waiting for another provider probe.
 
 Slash commands the agent provides appear under **Provider** in the `/` menu while a session is
 running. Commands the agent names with a `$` prefix appear in T3 Code's `$` skill menu instead.
+You can also select installed skills from the environment's shared skill catalog, even if
+the agent has no native skill support. T3 Code supplies explicitly selected skills as instructions.
 
 ## Native sessions
 

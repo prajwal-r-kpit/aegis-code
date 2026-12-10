@@ -13,6 +13,11 @@ import * as Scope from "effect/Scope";
 import * as ModelManifest from "../provider/ModelManifest.ts";
 import { brokenRuntimeError } from "../provider/providerCompatibility.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
+import * as InstalledSkills from "../provider/InstalledSkills.ts";
+import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
+import { SKILL_MENTION_PATTERN } from "@t3tools/shared/composerInlineTokens";
 import { ProviderAdapterDriverCreateError } from "@t3tools/provider-core/server/adapterDriver";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 
@@ -65,12 +70,19 @@ export class ProviderAdapterRegistryV2 extends Context.Service<
 export const layerFromProviderInstanceRegistry: Layer.Layer<
   ProviderAdapterRegistryV2,
   never,
-  ProviderInstanceRegistry.ProviderInstanceRegistry | ModelManifest.ModelManifest
+  | ProviderInstanceRegistry.ProviderInstanceRegistry
+  | ModelManifest.ModelManifest
+  | FileSystem.FileSystem
+  | Path.Path
 > = Layer.effect(
   ProviderAdapterRegistryV2,
   Effect.gen(function* () {
     const instances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
     const manifest = yield* ModelManifest.ModelManifest;
+    const providers = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
+    const installedSkills = yield* Effect.service(InstalledSkills.InstalledSkills).pipe(
+      Effect.provide(InstalledSkills.layer),
+    );
     return ProviderAdapterRegistryV2.of({
       get: Effect.fn("ProviderAdapterRegistryV2.get")(function (instanceId) {
         return instances.getInstance(instanceId).pipe(
@@ -135,6 +147,80 @@ export const layerFromProviderInstanceRegistry: Layer.Layer<
                   return yield* admitted;
                 });
                 return open.pipe(
+                  Effect.map((runtime) => {
+                    let cwd = input.runtimePolicy.cwd;
+                    const nativeProviders = Effect.fn("ProviderAdapterRegistry.nativeSkills")(
+                      function* (text: string) {
+                        const snapshots = yield* providers._tag === "Some"
+                          ? providers.value.getNativeProviders
+                          : Effect.forEach(
+                              yield* instances.listInstances,
+                              (instance) => instance.snapshot.getSnapshot,
+                            );
+                        const directory = cwd;
+                        if (
+                          ![...text.matchAll(SKILL_MENTION_PATTERN)].length ||
+                          !directory ||
+                          !instance.snapshotForCwd ||
+                          snapshots
+                            .find((snapshot) => snapshot.instanceId === instanceId)
+                            ?.workspaceSnapshots?.some((snapshot) => snapshot.cwd === directory)
+                        )
+                          return snapshots;
+                        const scoped = yield* instance
+                          .snapshotForCwd(directory)
+                          .pipe(Effect.option);
+                        if (scoped._tag === "None") return snapshots;
+                        return snapshots.map((snapshot) =>
+                          snapshot.instanceId === instanceId
+                            ? {
+                                ...snapshot,
+                                workspaceSnapshots: [
+                                  ...(snapshot.workspaceSnapshots ?? []),
+                                  {
+                                    cwd: directory,
+                                    checkedAt: scoped.value.checkedAt,
+                                    skills: scoped.value.skills,
+                                    slashCommands: scoped.value.slashCommands,
+                                  },
+                                ],
+                              }
+                            : snapshot,
+                        );
+                      },
+                    );
+                    return {
+                      ...runtime,
+                      get providerSession() {
+                        return runtime.providerSession;
+                      },
+                      startTurn: Effect.fn("ProviderAdapterRegistry.startTurn")(function* (turn) {
+                        cwd = turn.runtimePolicy.cwd;
+                        const text = yield* installedSkills.expand(
+                          turn.message.text,
+                          yield* nativeProviders(turn.message.text),
+                          instanceId,
+                          cwd,
+                        );
+                        return yield* runtime.startTurn({
+                          ...turn,
+                          message: { ...turn.message, text },
+                        });
+                      }),
+                      steerTurn: Effect.fn("ProviderAdapterRegistry.steerTurn")(function* (turn) {
+                        const text = yield* installedSkills.expand(
+                          turn.message.text,
+                          yield* nativeProviders(turn.message.text),
+                          instanceId,
+                          cwd,
+                        );
+                        return yield* runtime.steerTurn({
+                          ...turn,
+                          message: { ...turn.message, text },
+                        });
+                      }),
+                    } satisfies ProviderAdapter.ProviderAdapterV2SessionRuntime;
+                  }),
                   Effect.mapError((cause) =>
                     isProviderSetupError(cause)
                       ? new ProviderAdapter.ProviderAdapterOpenSessionError({
