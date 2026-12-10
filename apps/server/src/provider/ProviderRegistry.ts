@@ -35,6 +35,7 @@ import { applyProviderCompatibility } from "./providerCompatibility.ts";
 import * as ServerConfig from "../config.ts";
 import { refreshPathFromLoginShell, refreshWindowsPath } from "../os-jank.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
+import * as InstalledSkills from "./InstalledSkills.ts";
 import * as ProviderInstanceRegistryMutator from "./ProviderInstanceRegistryMutator.ts";
 import {
   hydrateCachedProvider,
@@ -61,6 +62,7 @@ export class ProviderRegistry extends Context.Service<
   ProviderRegistry,
   {
     readonly getProviders: Effect.Effect<ReadonlyArray<ServerProvider>>;
+    readonly getNativeProviders: Effect.Effect<ReadonlyArray<ServerProvider>>;
 
     readonly refresh: (
       provider?: ProviderDriverKind,
@@ -456,6 +458,9 @@ export const layer = Layer.effect(
     const config = yield* ServerConfig.ServerConfig;
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
+    const installedSkills = yield* Effect.service(InstalledSkills.InstalledSkills).pipe(
+      Effect.provide(InstalledSkills.layer),
+    );
 
     const changesPubSub = yield* Effect.acquireRelease(
       PubSub.unbounded<ReadonlyArray<ServerProvider>>(),
@@ -1247,7 +1252,25 @@ export const layer = Layer.effect(
       const scannedAt = DateTime.formatIso(now);
       const instance = yield* instanceRegistry.getInstance(input.instanceId);
       const snapshotForCwd = instance?.snapshotForCwd;
-      if (!instance || !snapshotForCwd) return providers;
+      if (!instance) return providers;
+      if (!snapshotForCwd) {
+        return yield* updateProviders((current) =>
+          current.map((candidate) =>
+            candidate.instanceId === input.instanceId
+              ? upsertProviderWorkspaceSnapshot(candidate, input.cwd, {
+                  checkedAt: scannedAt,
+                  skills: candidate.skills.filter(
+                    (skill) =>
+                      !["project", "local", "workspace", "repo"].includes(
+                        skill.scope?.toLowerCase() ?? "",
+                      ),
+                  ),
+                  slashCommands: candidate.slashCommands,
+                })
+              : candidate,
+          ),
+        );
+      }
       // A report never enrolls a cwd nobody requested, nor outlives the instance that made it.
       if (input.rescan && (input.rescan !== instance || (!runningScan && !scannedFrom))) {
         return providers;
@@ -1395,7 +1418,25 @@ export const layer = Layer.effect(
       }
     });
 
-    return {
+    const publishSkills = Effect.fn("ProviderRegistry.publishSkills")(function* (
+      providers: ReadonlyArray<ServerProvider>,
+    ) {
+      return yield* Effect.forEach(providers, (provider) =>
+        Effect.gen(function* () {
+          const skills = yield* installedSkills.catalog(providers, provider.instanceId, null);
+          const workspaceSnapshots = provider.workspaceSnapshots
+            ? yield* Effect.forEach(provider.workspaceSnapshots, (snapshot) =>
+                installedSkills
+                  .catalog(providers, provider.instanceId, snapshot.cwd)
+                  .pipe(Effect.map((skills) => ({ ...snapshot, skills }))),
+              )
+            : undefined;
+          return { ...provider, skills, ...(workspaceSnapshots ? { workspaceSnapshots } : {}) };
+        }),
+      );
+    });
+    const nativeRegistry = {
+      getNativeProviders: Ref.get(providersRef),
       getProviders: Ref.get(providersRef),
       refresh: (provider?: ProviderDriverKind) =>
         refresh(provider).pipe(Effect.catchCause(recoverRefreshFailure)),
@@ -1421,6 +1462,27 @@ export const layer = Layer.effect(
       get streamChanges() {
         return Stream.fromPubSub(changesPubSub);
       },
+    } satisfies ProviderRegistry["Service"];
+    return {
+      ...nativeRegistry,
+      getProviders: nativeRegistry.getProviders.pipe(Effect.flatMap(publishSkills)),
+      refresh: (provider) => nativeRegistry.refresh(provider).pipe(Effect.flatMap(publishSkills)),
+      refreshInstance: (id) =>
+        nativeRegistry.refreshInstance(id).pipe(Effect.flatMap(publishSkills)),
+      refreshWorkspaceSnapshot: (input) =>
+        nativeRegistry.refreshWorkspaceSnapshot(input).pipe(Effect.flatMap(publishSkills)),
+      reloadSecretsAndRefresh: (id) =>
+        nativeRegistry.reloadSecretsAndRefresh(id).pipe(Effect.flatMap(publishSkills)),
+      rebuildMissingAndRefresh: nativeRegistry.rebuildMissingAndRefresh.pipe(
+        Effect.flatMap(publishSkills),
+      ),
+      applySecretAndRefresh: (reference, value) =>
+        nativeRegistry.applySecretAndRefresh(reference, value).pipe(Effect.flatMap(publishSkills)),
+      refreshAfterUpdate: (driver, id) =>
+        nativeRegistry.refreshAfterUpdate(driver, id).pipe(Effect.flatMap(publishSkills)),
+      setProviderMaintenanceActionState: (input) =>
+        nativeRegistry.setProviderMaintenanceActionState(input).pipe(Effect.flatMap(publishSkills)),
+      streamChanges: nativeRegistry.streamChanges.pipe(Stream.mapEffect(publishSkills)),
     } satisfies ProviderRegistry["Service"];
   }),
 );

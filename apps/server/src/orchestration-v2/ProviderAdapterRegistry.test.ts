@@ -14,11 +14,15 @@ import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
+import * as FileSystem from "effect/FileSystem";
+import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 
 import * as ProviderAuthFlow from "@t3tools/provider-core/server/providerAuthFlow";
 import type { ProviderAuthController } from "../provider/ProviderAuthService.ts";
 import type { ProviderInstance } from "@t3tools/provider-core/server/driver";
 import * as ModelManifest from "../provider/ModelManifest.ts";
+import * as ProviderRegistryMock from "../provider/testUtils/providerRegistryMock.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as ProviderAdapterRegistry from "./ProviderAdapterRegistry.ts";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -76,8 +80,73 @@ const layerInstanceRegistry = Layer.succeed(ProviderInstanceRegistry.ProviderIns
 });
 const layerRegistry = ProviderAdapterRegistry.layerFromProviderInstanceRegistry.pipe(
   Layer.provide(ModelManifest.layerTest),
+  Layer.provide(ProviderRegistryMock.layer()),
+  Layer.provide(NodeServices.layer),
 );
 const layerTest = layerRegistry.pipe(Layer.provide(layerInstanceRegistry));
+
+it.effect(
+  "expands installed selections on both turns and steering without changing native mentions",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const home = yield* fs.makeTempDirectoryScoped();
+      const directory = `${home}/.agents/skills/shared`;
+      yield* fs.makeDirectory(directory, { recursive: true });
+      yield* fs.writeFileString(`${directory}/SKILL.md`, "# Portable instructions");
+      const received: Array<string> = [];
+      const runtime = {
+        startTurn: (turn: ProviderAdapter.ProviderAdapterV2TurnInput) =>
+          Effect.sync(() => {
+            received.push(turn.message.text);
+          }),
+        steerTurn: (turn: ProviderAdapter.ProviderAdapterV2SteerInput) =>
+          Effect.sync(() => {
+            received.push(turn.message.text);
+          }),
+      } as unknown as ProviderAdapter.ProviderAdapterV2SessionRuntime;
+      const adapter = { ...personalAdapter, openSession: () => Effect.succeed(runtime) };
+      const instance = makeInstance(personalId, adapter);
+      const registry = yield* Effect.service(
+        ProviderAdapterRegistry.ProviderAdapterRegistryV2,
+      ).pipe(
+        Effect.provide(
+          ProviderAdapterRegistry.layerFromProviderInstanceRegistry.pipe(
+            Layer.provide(ModelManifest.layerTest),
+            Layer.provide(
+              Layer.mock(ProviderRegistry.ProviderRegistry)({
+                getNativeProviders: Effect.succeed([]),
+              }),
+            ),
+            Layer.provide(
+              Layer.mock(ProviderInstanceRegistry.ProviderInstanceRegistry)({
+                getInstance: () => Effect.succeed(instance),
+              }),
+            ),
+          ),
+        ),
+        Effect.provideService(HostProcess.HomeDirectory, home),
+      );
+      const session = yield* (yield* registry.get(personalId)).openSession({
+        threadId: ThreadId.make("skill-thread"),
+        providerSessionId: ProviderSessionId.make("skill-session"),
+        modelSelection: { instanceId: personalId, model: "test" },
+        runtimePolicy: { runtimeMode: "full-access", interactionMode: "default", cwd: home },
+      });
+      yield* session.startTurn({
+        message: { text: "$shared $native" },
+        runtimePolicy: { cwd: home },
+      } as ProviderAdapter.ProviderAdapterV2TurnInput);
+      yield* session.steerTurn({
+        message: { text: "€shared $native" },
+      } as ProviderAdapter.ProviderAdapterV2SteerInput);
+      assert.equal(received.length, 2);
+      for (const text of received) {
+        assert.include(text, "# Portable instructions");
+        assert.include(text, "$native");
+      }
+    }).pipe(Effect.provide(NodeServices.layer)),
+);
 
 it.effect("routes two configured instances of the same driver independently", () =>
   Effect.gen(function* () {
