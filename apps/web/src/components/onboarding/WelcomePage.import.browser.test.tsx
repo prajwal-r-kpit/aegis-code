@@ -511,6 +511,66 @@ it("allows onboarding with Claude or Kiro without Beacon activation", async () =
   await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
 });
 
+it.each(["ready", "signed-out", "error"] as const)(
+  "skips provider setup and selected imports when Beacon is %s",
+  async (phase) => {
+    using _now = setup();
+    if (phase !== "ready") {
+      appAtomRegistry.set(
+        state.beaconStatus as Atom.Writable<AsyncResult.AsyncResult<BeaconStatus>>,
+        AsyncResult.success({
+          ...readyStatus,
+          phase,
+          account: null,
+          providerInstanceId: null,
+        }),
+      );
+      appAtomRegistry.set(state.providers as Atom.Writable<ReadonlyArray<ServerProvider>>, [
+        {
+          ...readyBeacon,
+          instanceId: ProviderInstanceId.make("kiro"),
+          driver: ProviderDriverKind.make("kiro"),
+          status: "error",
+          auth: { status: "unauthenticated" },
+        },
+      ]);
+    }
+    await using _screen = await mountWelcome();
+    expect(button("Import 2 projects and start").disabled).toBe(phase !== "ready");
+
+    await click("Skip for now");
+    await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledWith(undefined));
+    expect(state.completeOnboarding).toHaveBeenCalledOnce();
+    expect(state.createProject).not.toHaveBeenCalled();
+    expect(state.importThreads).not.toHaveBeenCalled();
+    expect(localStorage.getItem(welcomeImportSelectionKey(primaryId))).toBeNull();
+  },
+);
+
+it("keeps skipping busy while saving and allows retry after a save failure", async () => {
+  using _now = setup();
+  const saved = deferred<void>();
+  state.completeOnboarding
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockImplementationOnce(() => saved.promise);
+  await using _screen = await mountWelcome();
+
+  await click("Skip for now");
+  await vi.waitFor(() => expect(button("Skip for now").disabled).toBe(false));
+  expect(state.onDone).not.toHaveBeenCalled();
+
+  await click("Skip for now");
+  expect(button("Skip for now").disabled).toBe(true);
+  expect(button("Importing…").disabled).toBe(true);
+  await act(async () => {
+    saved.resolve();
+    await saved.promise;
+  });
+  await vi.waitFor(() => expect(state.onDone).toHaveBeenCalledOnce());
+  expect(state.createProject).not.toHaveBeenCalled();
+  expect(state.importThreads).not.toHaveBeenCalled();
+});
+
 it("keeps Start disabled immediately after sign-out", async () => {
   using _now = setup();
   state.beaconSignOut.mockResolvedValue(
@@ -593,6 +653,7 @@ it("blocks leaving the page until the imported projects have landed", async () =
   );
   await using screen = await mountWelcome();
   await click("Import 2 projects and start");
+  expect(button("Skip for now").disabled).toBe(true);
 
   // A blocked navigation never settles, so it is not awaited.
   const leave = () =>
