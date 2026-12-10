@@ -359,8 +359,9 @@ function isPullRequestWorktreeLocalBranchName(branch: string): boolean {
 function resolvePullRequestWorktreeLocalBranchName(
   pullRequest: ResolvedPullRequest & PullRequestHeadRemoteInfo,
   localBranches: ReadonlySet<string>,
+  unavailableBranches: ReadonlySet<string> = new Set(),
 ): string {
-  if (!pullRequest.isCrossRepository) {
+  if (!pullRequest.isCrossRepository && !unavailableBranches.has(pullRequest.headBranch)) {
     return pullRequest.headBranch;
   }
 
@@ -368,6 +369,7 @@ function resolvePullRequestWorktreeLocalBranchName(
   const suffix = sanitizedHeadBranch.length > 0 ? sanitizedHeadBranch : "head";
   // Git cannot create a ref whose path is a parent or child of an existing one (`t3code` blocks `t3code/...`).
   const isCreatable = (name: string) =>
+    !unavailableBranches.has(name) &&
     !name
       .split("/")
       .slice(0, -1)
@@ -3718,21 +3720,28 @@ export const make = Effect.gen(function* () {
         ...pullRequest,
         ...toPullRequestHeadRemoteInfo(pullRequestSummary),
       } as const;
-      const localBranches = pullRequestWithRemoteInfo.isCrossRepository
-        ? new Set(
-            (yield* gitCore.execute({
-              operation: "GitManager.preparePullRequestThread.localBranches",
-              cwd: input.cwd,
-              args: ["for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads"],
-              timeoutMs: 5_000,
-            })).stdout
-              .split("\n")
-              .filter((name) => name.length > 0),
-          )
-        : new Set<string>();
+      const localBranchRefs = (yield* gitCore.execute({
+        operation: "GitManager.preparePullRequestThread.localBranches",
+        cwd: input.cwd,
+        args: ["for-each-ref", "--format=%(refname:lstrip=2)%09%(worktreepath)", "refs/heads"],
+        timeoutMs: 5_000,
+      })).stdout
+        .split("\n")
+        .filter((line) => line.length > 0);
+      const localBranches = new Set<string>();
+      const unavailableBranches = new Set<string>();
+      for (const ref of localBranchRefs) {
+        const [name, worktreePath] = ref.split("\t");
+        if (name === undefined) continue;
+        localBranches.add(name);
+        if (worktreePath && (yield* canonicalizeExistingPath(worktreePath)) === rootWorktreePath) {
+          unavailableBranches.add(name);
+        }
+      }
       const localPullRequestBranch = resolvePullRequestWorktreeLocalBranchName(
         pullRequestWithRemoteInfo,
         localBranches,
+        unavailableBranches,
       );
 
       // Git refuses to move checked-out branches; advance reused checkouts from inside their worktree.
