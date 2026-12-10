@@ -26,7 +26,7 @@ import {
   usesChatGptSharing,
   resolveNewThreadModelSelection,
 } from "./usageLimits.ts";
-import { collectLimitNotices } from "./usageLimitsCopy.ts";
+import { collectLimitNotices, limitsNotice } from "./usageLimitsCopy.ts";
 
 const now = Date.parse("2026-09-03T12:00:00.000Z");
 
@@ -238,6 +238,36 @@ describe("pools", () => {
     checkedAt,
   };
   const laptop = { entry: { target: { label: "Laptop" } } };
+
+  it("keeps spend-only accounts visible and preserves spend when pooling a newer window report", () => {
+    const spend = { usedUsd: 0, limitUsd: 0, period: "Monthly" };
+    const native = provider({
+      auth: { status: "authenticated", email: "same@example.com" },
+      usageLimits: { checkedAt, windows: [], spend, unavailable: { reason: "unsupported" } },
+    });
+    const input = new Map([
+      [EnvironmentId.make("env-a"), { ...laptop, serverConfig: { providers: [native] } }],
+    ]);
+    expect(limitsNotice(native.usageLimits!)).toBeNull();
+    expect(collectLimitNotices(input)).toEqual([]);
+    const accounts = collectLimitAccounts(input);
+    expect(accounts).toHaveLength(1);
+    expect(collectLimitPools(accounts, now)[0]?.accounts[0]?.limits.spend).toEqual(spend);
+    expect(
+      collectProviderUsageLimits(native.instanceId, [native], [], now)?.accounts[0]?.limits.spend,
+    ).toEqual(spend);
+    input.set(EnvironmentId.make("env-b"), {
+      ...laptop,
+      serverConfig: {
+        providers: [
+          { ...native, usageLimits: { checkedAt: "2026-09-03T11:30:00.000Z", windows: [window] } },
+        ],
+      },
+    });
+    expect(collectLimitAccounts(input)).toHaveLength(1);
+    expect(collectLimitAccounts(input)[0]?.limits.spend).toEqual(spend);
+    expect(collectLimitAccounts(input)[0]?.limits.windows).toEqual([window]);
+  });
 
   it("merges one account reported natively on two environments and by a hub into one entry", () => {
     const native = provider({

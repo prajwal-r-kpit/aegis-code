@@ -33,7 +33,7 @@ import { ProviderIcon } from "../../components/ProviderIcon";
 import type { MessageResolver } from "../../i18n/messages";
 import { SettingsScreen } from "../settings/components/SettingsScreen";
 import { environmentPresentations } from "../../state/presentation";
-import { refillLabel, ResetCredits, resetLabels } from "./UsageLimitsSection";
+import { refillLabel, ResetCredits, resetLabels, SpendUsage } from "./UsageLimitsSection";
 import { usageProviderKind, useProviderColors } from "./usageProviders";
 
 const PACE_LABEL = {
@@ -240,13 +240,34 @@ function PoolWindowCard({
       onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
     >
       {pool.columns.map((member, index) => {
-        if (!member.window)
+        if (!member.window) {
+          if (
+            pool.kind === "monthly" &&
+            member.account.limits.zeroSpendCap &&
+            member.account.limits.spend
+          )
+            return (
+              <Pressable
+                key={member.account.key}
+                accessibilityRole="button"
+                accessibilityHint={gt("Show account details")}
+                onPress={() => openAccount(member.account)}
+                className={
+                  wide
+                    ? "h-9 min-w-0 flex-1 items-center justify-center rounded-md border border-dashed border-border"
+                    : "h-7 min-w-0 flex-1 items-center justify-center rounded-md border border-dashed border-border"
+                }
+              >
+                <SpendUsage spend={member.account.limits.spend} now={now} />
+              </Pressable>
+            );
           return (
             <View
               key={member.account.key}
               className={wide ? "h-9 min-w-0 flex-1" : "h-7 min-w-0 flex-1"}
             />
           );
+        }
         const { account, window } = member;
         const timeLeft = paceRemainingPercent(window, now);
         const credits = account.limits.resetCredits?.availableCount ?? 0;
@@ -555,6 +576,19 @@ export function UsageLimitsSection({
                   />
                 );
               })}
+              {pool.accounts.map((account) =>
+                account.limits.spend ? (
+                  <View
+                    key={account.key}
+                    className="gap-2 rounded-[24px] border-continuous bg-grouped-card p-4"
+                  >
+                    <Text className="text-sm font-t3-medium text-foreground">
+                      {accountName(account, m)}
+                    </Text>
+                    <SpendUsage spend={account.limits.spend} now={now} />
+                  </View>
+                ) : null,
+              )}
             </View>
           </Fragment>
         );
@@ -733,6 +767,7 @@ export function UsageLimitAccountScreen({ route }: AccountScreenProps) {
                 <Text className="text-sm text-foreground-muted">{account.sourceLabel}</Text>
               )}
             </View>
+            {account.limits.spend ? <SpendUsage spend={account.limits.spend} now={now} /> : null}
             {account.redeem && account.limits.resetCredits ? (
               <View className="gap-3 rounded-[24px] border-continuous bg-grouped-card p-4">
                 <Text className="text-sm font-t3-medium text-foreground">

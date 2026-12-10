@@ -344,7 +344,16 @@ export function collectLimitAccounts(presentations: LimitPresentations): readonl
   const creditSources = new Map<string, LimitAccount>();
   const hubRedeems = new Map<string, LimitAccount>();
   const planSources = new Map<string, LimitAccount>();
+  const spendSources = new Map<string, LimitAccount>();
   const merge = (key: string, next: LimitAccount) => {
+    const previousSpend = spendSources.get(key);
+    if (
+      next.limits.spend &&
+      (!previousSpend ||
+        Date.parse(next.limits.checkedAt) > Date.parse(previousSpend.limits.checkedAt))
+    ) {
+      spendSources.set(key, next);
+    }
     // Prefer hub redemption to clear its routing cooldown too; displayed balance still follows the freshest read.
     const previousHub = hubRedeems.get(key);
     if (
@@ -406,6 +415,9 @@ export function collectLimitAccounts(presentations: LimitPresentations): readonl
         (creditSource ? creditSource.redeem : (winner.redeem ?? previous.redeem ?? next.redeem)),
       limits: {
         ...winner.limits,
+        ...(spendSources.get(key)?.limits.spend
+          ? { spend: spendSources.get(key)!.limits.spend }
+          : {}),
         ...(creditSource?.limits.resetCredits
           ? { resetCredits: creditSource.limits.resetCredits }
           : { resetCredits: undefined }),
@@ -775,6 +787,7 @@ function poolWindows(accounts: readonly LimitAccount[], now: number): readonly L
 }
 
 function limitsNotice(limits: ServerProviderUsageLimits): string | null {
+  if (limits.spend && limits.unavailable?.reason !== "probeFailed") return null;
   if (limits.unavailable?.reason === "unsupported") {
     return limits.unavailable.message ?? "This account has no subscription limits.";
   }
@@ -788,7 +801,7 @@ export function remainingPercent(window: ServerProviderUsageWindow): number {
   return Math.round(100 - Math.max(0, Math.min(100, window.usedPercent)));
 }
 
-function resetMillis(window: ServerProviderUsageWindow): number | null {
+function resetMillis(window: Pick<ServerProviderUsageWindow, "resetsAt">): number | null {
   if (window.resetsAt === undefined) return null;
   const at = Date.parse(window.resetsAt);
   return Number.isFinite(at) ? at : null;
@@ -841,7 +854,7 @@ export type ResetCountdown =
   | { readonly kind: "in"; readonly ms: number };
 
 export function resetCountdown(
-  window: ServerProviderUsageWindow,
+  window: Pick<ServerProviderUsageWindow, "resetsAt">,
   now: number,
 ): ResetCountdown | null {
   const resetsAt = resetMillis(window);
@@ -1042,10 +1055,26 @@ export function collectProviderUsageLimits(
     });
   }
   const native = [...nativeByAccount.values()];
+  const spendByAccount = new Map<string, ServerProviderUsageLimits>();
+  for (const report of [
+    ...providersWithLimits(providers).map(nativeReport),
+    ...shownHubs.flatMap((source) => source.accounts.filter(routes)),
+  ]) {
+    const key = resolveKey(report);
+    const limits = report.usageLimits;
+    const previous = key ? spendByAccount.get(key) : undefined;
+    if (
+      key &&
+      limits?.spend &&
+      (!previous || Date.parse(limits.checkedAt) > Date.parse(previous.checkedAt))
+    ) {
+      spendByAccount.set(key, limits);
+    }
+  }
   const nativeAccountKeys = new Set(
     native.flatMap(({ usage: { provider, limits } }) => {
       const key = resolveKey(nativeReport(provider));
-      return key && limits.windows.length && !limits.unavailable ? [key] : [];
+      return key && limitsNotice(limits) === null ? [key] : [];
     }),
   );
   const accounts: Array<UsageLimitsReport["accounts"][number]> = [];
@@ -1078,6 +1107,7 @@ export function collectProviderUsageLimits(
     const shownCredits = showHubCredits
       ? hubCredits.account.usageLimits.resetCredits
       : credits?.limits.resetCredits;
+    const spend = (key ? spendByAccount.get(key)?.spend : undefined) ?? limits.spend;
     accounts.push({
       id: provider.instanceId,
       driver: provider.driver,
@@ -1095,7 +1125,11 @@ export function collectProviderUsageLimits(
       ...(provider.displayName ? { displayName: provider.displayName } : {}),
       ...(provider.accentColor ? { accentColor: provider.accentColor } : {}),
       ...(provider.auth.email ? { email: provider.auth.email } : {}),
-      limits: shownCredits ? { ...limits, resetCredits: shownCredits } : limits,
+      limits: {
+        ...limits,
+        ...(shownCredits ? { resetCredits: shownCredits } : {}),
+        ...(spend ? { spend } : {}),
+      },
     });
   }
   for (const source of shownHubs) {

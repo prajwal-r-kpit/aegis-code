@@ -1330,6 +1330,8 @@
   "522713f306fbe418": "em {duration}",
   "391f43ef06ab0614": "↻ {duration}",
   "c47ebef856c52c5f": "renova em {duration}",
+  "f7bd708b6710047a": "{used} used",
+  "bda4ecff9ac00493": "{used} / {limit} used",
   "0a75e464d833bca8": "Configurações",
   "b5adbf54cbefee38": "Ambientes",
   "6d9bf91f0d4b7ba3": "Threads",

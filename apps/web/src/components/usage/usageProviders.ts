@@ -47,6 +47,12 @@ export const PROVIDER_PRESENTATION = {
     color: "#0866ff",
     driverKind: ProviderDriverKind.make("muse"),
   },
+  beacon: {
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- Provider brand name.
+    label: "Beacon",
+    color: "#c28b20",
+    driverKind: ProviderDriverKind.make("beacon"),
+  },
 } satisfies Record<UsageProviderKind, UsageProviderPresentation>;
 
 export const PROVIDER_ORDER = Object.keys(PROVIDER_PRESENTATION) as UsageProviderKind[];

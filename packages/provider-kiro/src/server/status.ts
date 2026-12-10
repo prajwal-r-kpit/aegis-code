@@ -465,7 +465,19 @@ export const checkKiroProviderStatus = Effect.fn("checkKiroProviderStatus")(func
       status: auth.status === "authenticated" ? "ready" : "warning",
       auth,
       ...(auth.status === "authenticated"
-        ? {}
+        ? {
+            // getUsage is deployment-dependent and its response schema is not verified.
+            // Keep quota unknown rather than deriving it from per-turn token usage.
+            usageLimits: {
+              checkedAt,
+              windows: [],
+              unavailable: { reason: "unsupported" },
+              externalUsage: {
+                label: "Kiro usage",
+                url: "https://app.kiro.dev/account/usage",
+              },
+            },
+          }
         : { message: "Could not confirm the Kiro sign-in. Run `kiro-cli whoami` to check." }),
     },
     listed,
