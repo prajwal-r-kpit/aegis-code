@@ -253,6 +253,13 @@ export function WelcomePage({
     projectImport.setSelectedKeys(new Set(selected.map((candidate) => candidate.key)));
     void projectImport.runImport(selected);
   };
+  const skip = () => {
+    if (isImporting) return;
+    setIsImporting(true);
+    void finish().then((completed) => {
+      if (!completed) setIsImporting(false);
+    });
+  };
 
   return (
     <SidebarInset
@@ -324,8 +331,10 @@ export function WelcomePage({
               {showPhone ? <PhoneSection environmentId={environmentId} /> : null}
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <span />
-              <div className="flex items-center gap-3">
+              <Button variant="ghost" disabled={isImporting} onClick={skip}>
+                {gt("Skip for now")}
+              </Button>
+              <div className="flex flex-wrap items-center gap-3">
                 {agentReady ? null : (
                   <span className="text-xs text-muted-foreground">
                     <T>Set up Beacon, Claude, or Kiro to start.</T>
