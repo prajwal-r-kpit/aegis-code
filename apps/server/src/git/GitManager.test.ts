@@ -7826,11 +7826,25 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
     }),
   );
 
-  it.effect("rejects worktree prep when the PR head branch is checked out in the main repo", () =>
+  it.effect("isolates PR worktree prep when the head branch is checked out in the main repo", () =>
     Effect.gen(function* () {
       const repoDir = yield* makeTempDir("t3code-git-manager-");
       yield* initRepo(repoDir);
+      const remoteDir = yield* createBareRemote();
+      yield* runGit(repoDir, ["remote", "add", "origin", remoteDir]);
+      yield* runGit(repoDir, ["push", "-u", "origin", "main"]);
       yield* runGit(repoDir, ["checkout", "-b", "feature/pr-root-only"]);
+      NodeFS.writeFileSync(NodePath.join(repoDir, "pr.txt"), "PR head\n");
+      yield* runGit(repoDir, ["add", "pr.txt"]);
+      yield* runGit(repoDir, ["commit", "-m", "PR head"]);
+      yield* runGit(repoDir, ["push", "-u", "origin", "feature/pr-root-only"]);
+      yield* runGit(repoDir, ["push", "origin", "HEAD:refs/pull/79/head"]);
+      const headSha = (yield* runGit(repoDir, ["rev-parse", "HEAD"])).stdout.trim();
+      NodeFS.writeFileSync(NodePath.join(repoDir, "pr.txt"), "Local changes\n");
+      yield* runGit(repoDir, ["add", "pr.txt"]);
+      yield* runGit(repoDir, ["commit", "-m", "Unpublished local work"]);
+      const localSha = (yield* runGit(repoDir, ["rev-parse", "HEAD"])).stdout.trim();
+      NodeFS.writeFileSync(NodePath.join(repoDir, "pr.txt"), "Uncommitted work\n");
 
       const { manager } = yield* makeManager({
         providerScenario: {
@@ -7840,21 +7854,37 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
             url: "https://github.com/pingdotgg/codething-mvp/pull/79",
             baseRefName: "main",
             headRefName: "feature/pr-root-only",
+            headSha,
             state: "open",
           },
         },
       });
 
-      const errorMessage = yield* preparePullRequestThread(manager, {
+      const result = yield* preparePullRequestThread(manager, {
         cwd: repoDir,
         reference: "79",
         mode: "worktree",
-      }).pipe(
-        Effect.flip,
-        Effect.map((error) => error.message),
-      );
+      });
 
-      expect(errorMessage).toContain("already checked out in the main repo");
+      expect(result.branch).toBe("t3code/pr-79/feature/pr-root-only");
+      expect(result.worktreePath).not.toBeNull();
+      expect(result.isOnPullRequestHead).toBe(true);
+      const worktreePath = result.worktreePath!;
+      expect((yield* runGit(worktreePath, ["rev-parse", "HEAD"])).stdout.trim()).toBe(headSha);
+      expect((yield* runGit(repoDir, ["branch", "--show-current"])).stdout.trim()).toBe(
+        "feature/pr-root-only",
+      );
+      expect((yield* runGit(repoDir, ["rev-parse", "HEAD"])).stdout.trim()).toBe(localSha);
+      expect(NodeFS.readFileSync(NodePath.join(repoDir, "pr.txt"), "utf8")).toBe(
+        "Uncommitted work\n",
+      );
+      const reused = yield* preparePullRequestThread(manager, {
+        cwd: repoDir,
+        reference: "79",
+        mode: "worktree",
+      });
+      expect(reused.worktreePath).toBe(result.worktreePath);
+      expect(reused.isOnPullRequestHead).toBe(true);
     }),
   );
 
