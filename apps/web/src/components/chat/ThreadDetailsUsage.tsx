@@ -24,6 +24,7 @@ import { formatContextWindowTokens } from "../../lib/contextWindow";
 import { cn } from "../../lib/utils";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { SpendUsage } from "../usage/UsageLimits";
 import { formatContextWindowCompactionMessage } from "./compaction.logic";
 import { ThreadDetailsSection } from "./ThreadDetailsSection";
 import {
@@ -85,6 +86,15 @@ export function ThreadDetailsUsage({
         {quotas.map(({ key, accountLabel, window }) => (
           <LimitRow key={key} window={window} now={now} accountLabel={accountLabel} />
         ))}
+        {resolved?.kind === "pool"
+          ? resolved.accounts.map((account) =>
+              account.limits.spend ? (
+                <div key={account.key} className="col-span-full">
+                  <SpendUsage spend={account.limits.spend} now={now} />
+                </div>
+              ) : null,
+            )
+          : null}
       </div>
     </ThreadDetailsSection>
   );
@@ -112,7 +122,18 @@ function InstanceRows({
       />
     );
   }
-  return limits.windows.map((window) => <LimitRow key={window.id} window={window} now={now} />);
+  return (
+    <>
+      {limits.windows.map((window) => (
+        <LimitRow key={window.id} window={window} now={now} />
+      ))}
+      {limits.spend ? (
+        <div className="col-span-full">
+          <SpendUsage spend={limits.spend} now={now} />
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 /** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */

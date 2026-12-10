@@ -147,6 +147,22 @@ describe("resolveThreadDetailsLimits", () => {
       kind: "pool",
       rows: [{ label: "Session", left: 70, accounts: 1, from: { hubs: ["Hub"], signedIn: false } }],
     });
+    const spend = { usedUsd: 12.5, limitUsd: 50 };
+    const spendOnly = hub("Spend", [
+      { id: "spend.json", limits: { checkedAt, windows: [], spend } },
+    ]);
+    const resolved = resolveThreadDetailsLimits(
+      instanceId,
+      null,
+      [claudeInstance(unsupported)],
+      [spendOnly],
+      now,
+    );
+    expect(resolved?.kind).toBe("pool");
+    if (resolved?.kind === "pool") {
+      expect(resolved.windows).toEqual([]);
+      expect(resolved.accounts[0]?.limits.spend).toEqual(spend);
+    }
   });
 });
 

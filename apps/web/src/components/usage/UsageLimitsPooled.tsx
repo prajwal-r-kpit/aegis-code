@@ -38,7 +38,14 @@ import { Button } from "../ui/button";
 import { OpenAI } from "../Icons";
 import { Alert, AlertTitle } from "../ui/alert";
 import { Popover, PopoverCreateHandle, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { PaceIcon, ResetCreditDialog, barColor, usePaceMark, useResetCredit } from "./UsageLimits";
+import {
+  PaceIcon,
+  ResetCreditDialog,
+  SpendUsage,
+  barColor,
+  usePaceMark,
+  useResetCredit,
+} from "./UsageLimits";
 import {
   collectExternalUsageLinks,
   collectLimitNotices,
@@ -675,6 +682,17 @@ function PoolSection({ pool, now }: { readonly pool: LimitPool; readonly now: nu
           />
         );
       })}
+      {pool.accounts.map((account) =>
+        account.limits.spend ? (
+          <div
+            key={account.key}
+            className="flex flex-col gap-2 rounded-lg border border-border/60 p-4"
+          >
+            <AccountName account={account} className="text-sm font-medium text-foreground" />
+            <SpendUsage spend={account.limits.spend} now={now} />
+          </div>
+        ) : null,
+      )}
     </section>
   );
 }

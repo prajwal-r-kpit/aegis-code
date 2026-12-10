@@ -3,6 +3,7 @@ import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as PubSub from "effect/PubSub";
 import * as Stream from "effect/Stream";
+import * as DateTime from "effect/DateTime";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
@@ -21,6 +22,11 @@ import {
 import { decode, Health, makeAegisProtocol, negotiateCapabilities } from "./protocol.ts";
 import { readSkills } from "./skills.ts";
 import { readConfiguredMcpInventory } from "./runtime.ts";
+import {
+  makeUnavailableUsageLimits,
+  resolveUsageLimitsAfterProbe,
+} from "@t3tools/provider-core/server/usageLimits";
+import { probeBeaconUsageLimits } from "./usageLimits.ts";
 
 const decodeSyncBeaconSettings = Schema.decodeSync(BeaconSettings);
 
@@ -83,7 +89,8 @@ export const BeaconDriver: ProviderDriver<BeaconSettings, BeaconDriverEnv> = {
             input.config,
             await client.json("/models", "GET", undefined, signal),
           );
-          return { health, catalog, capabilities };
+          const usageLimits = await probeBeaconUsageLimits(client, capabilities, signal);
+          return { health, catalog, capabilities, usageLimits };
         },
         catch: () =>
           new ProviderDriverError({
@@ -93,6 +100,16 @@ export const BeaconDriver: ProviderDriver<BeaconSettings, BeaconDriverEnv> = {
               "Beacon runtime could not be verified. Check the managed endpoint, authentication and cluster model catalog.",
           }),
       }).pipe(Effect.result);
+      const usageLimits = resolveUsageLimitsAfterProbe({
+        published: current.usageLimits,
+        probed:
+          result._tag === "Success"
+            ? result.success.usageLimits
+            : makeUnavailableUsageLimits({
+                checkedAt: DateTime.formatIso(yield* DateTime.now),
+                reason: "probeFailed",
+              }),
+      });
       current =
         result._tag === "Success"
           ? {
@@ -127,10 +144,11 @@ export const BeaconDriver: ProviderDriver<BeaconSettings, BeaconDriverEnv> = {
             }
           : {
               ...baseline(),
+              installed: current.installed,
               message:
                 "Beacon runtime could not be verified. Check the managed endpoint, authentication and cluster model catalog.",
             };
-      current = { ...current, ...inventory };
+      current = { ...current, ...inventory, ...(usageLimits ? { usageLimits } : {}) };
       if (current.status === "ready") {
         const skills = yield* Effect.tryPromise({
           try: (signal) =>

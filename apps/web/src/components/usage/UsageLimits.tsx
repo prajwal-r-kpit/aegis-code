@@ -4,6 +4,7 @@ import {
   type ProviderConsumeResetCreditOutcome,
   ProviderConsumeResetCreditInput,
   ServerProvider,
+  type ServerProviderUsageLimits,
   ServerProviderResetCredits,
   ServerProviderUsageWindow,
   UsageProviderKind,
@@ -18,7 +19,7 @@ import {
   type ResetCreditChoice,
 } from "@t3tools/shared/usageLimits";
 import { GaugeIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, T, useGT, useLocale, useMessages } from "gt-react";
 import { Fragment, useLayoutEffect, useState } from "react";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
@@ -40,7 +41,11 @@ import {
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { UsageLimitsPooled } from "./UsageLimitsPooled";
-import { formatResetsIn, resetCreditChoices } from "@t3tools/shared/usageLimitsCopy";
+import {
+  formatResetsIn,
+  formatSpendUsage,
+  resetCreditChoices,
+} from "@t3tools/shared/usageLimitsCopy";
 import { PROVIDER_PRESENTATION } from "./usageProviders";
 
 const PACE: Record<LimitPace, { readonly label: string; readonly icon: typeof GaugeIcon }> = {
@@ -259,6 +264,22 @@ export function LimitWindows({
         );
       })}
     </div>
+  );
+}
+
+export function SpendUsage({
+  spend,
+  now,
+}: {
+  readonly spend: NonNullable<ServerProviderUsageLimits["spend"]>;
+  readonly now: number;
+}) {
+  const m = useMessages();
+  const locale = useLocale();
+  return (
+    <span className="text-xs text-muted-foreground tabular-nums">
+      {formatSpendUsage(spend, now, m, locale)}
+    </span>
   );
 }
 

@@ -6,6 +6,7 @@ import type {
 } from "@t3tools/contracts";
 import { mFallback, msg } from "gt-i18n";
 import type { MFunctionType } from "gt-i18n/types";
+import { formatUsd } from "./usageFormat.ts";
 
 import {
   collectExternalUsageLinks as collectExternalUsageLinksWith,
@@ -70,6 +71,7 @@ export function limitsNotice(
   limits: ServerProviderUsageLimits,
   resolve: MFunctionType = mFallback,
 ): string | null {
+  if (limits.spend && limits.unavailable?.reason !== "probeFailed") return null;
   if (limits.unavailable?.reason === "unsupported") {
     return limits.unavailable.message ?? resolve(msg("This account has no subscription limits."));
   }
@@ -214,7 +216,7 @@ export function resetCreditChoices(
  * @public
  */
 export function formatResetsIn(
-  window: ServerProviderUsageWindow,
+  window: Pick<ServerProviderUsageWindow, "resetsAt">,
   now: number,
   resolve: MFunctionType = mFallback,
   style: "full" | "in" | "refill" = "full",
@@ -231,4 +233,18 @@ export function formatResetsIn(
   }
   if (style === "refill") return resolve(msg("↻ {duration}", { duration }));
   return resolve(msg("resets in {duration}", { duration }));
+}
+
+export function formatSpendUsage(
+  spend: NonNullable<ServerProviderUsageLimits["spend"]>,
+  now: number,
+  resolve: MFunctionType = mFallback,
+  locale?: string,
+): string {
+  const used = formatUsd(spend.usedUsd, locale);
+  const amount =
+    spend.limitUsd === undefined
+      ? resolve(msg("{used} used", { used }))
+      : resolve(msg("{used} / {limit} used", { used, limit: formatUsd(spend.limitUsd, locale) }));
+  return [amount, spend.period, formatResetsIn(spend, now, resolve)].filter(Boolean).join(" · ");
 }

@@ -14,12 +14,17 @@ import {
   hubRoutes,
   instanceHubs,
   type LimitPoolWindow,
+  type LimitAccount,
 } from "@t3tools/shared/usageLimits";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 
 export type ThreadDetailsLimits =
   | { readonly kind: "instance"; readonly limits: ServerProviderUsageLimits }
-  | { readonly kind: "pool"; readonly windows: readonly LimitPoolWindow[] };
+  | {
+      readonly kind: "pool";
+      readonly windows: readonly LimitPoolWindow[];
+      readonly accounts: readonly LimitAccount[];
+    };
 
 // collectLimitAccounts keys its input by environment; the card reads one, so any id serves.
 const CARD_ENVIRONMENT = EnvironmentId.make("thread-details");
@@ -121,7 +126,13 @@ function hubPool(
     ],
   ]);
   const pools = collectLimitPools(collectLimitAccounts(presentations), now);
-  return pools.length > 0 ? { kind: "pool", windows: pools.flatMap(displayLimitWindows) } : null;
+  return pools.length > 0
+    ? {
+        kind: "pool",
+        windows: pools.flatMap(displayLimitWindows),
+        accounts: pools.flatMap((pool) => pool.accounts),
+      }
+    : null;
 }
 
 export function poolSources(window: LimitPoolWindow) {

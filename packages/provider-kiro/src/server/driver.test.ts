@@ -93,21 +93,26 @@ const layerTest = TestProviderHost.layer({ runBackgroundWork: false }).pipe(
   ),
 );
 
-/** Records each spawned command and answers only `--version`. */
-function recordingSpawner(launches: Array<string>) {
+/** Records spawned commands; model and ACP probes fail without opening a session. */
+function recordingSpawner(launches: Array<string>, authenticated = false) {
   return ChildProcessSpawner.make((command) => {
     const standard = ChildProcess.isStandardCommand(command);
     if (standard) launches.push(command.command);
     const version = standard && command.args.join(" ") === "--version";
+    const whoami = authenticated && standard && command.args.join(" ") === "whoami --format json";
     return Effect.succeed(
       ChildProcessSpawner.makeHandle({
         pid: ChildProcessSpawner.ProcessId(1),
-        exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(version ? 0 : 2)),
+        exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(version || whoami ? 0 : 2)),
         isRunning: Effect.succeed(false),
         kill: () => Effect.void,
         unref: Effect.succeed(Effect.void),
         stdin: Sink.drain,
-        stdout: version ? Stream.encodeText(Stream.make("2.32.0\n")) : Stream.empty,
+        stdout: version
+          ? Stream.encodeText(Stream.make("2.32.0\n"))
+          : whoami
+            ? Stream.encodeText(Stream.make('{"accountType":"BuilderId","email":null}\n'))
+            : Stream.empty,
         stderr: Stream.empty,
         all: Stream.empty,
         getInputFd: () => Sink.drain,
@@ -118,27 +123,46 @@ function recordingSpawner(launches: Array<string>) {
 }
 
 it.layer(layerTest)("KiroDriver binary path", (it) => {
-  it.effect("probes a ~/ binary path from the home directory", () =>
+  it.effect("probes a ~/ binary path and offers account usage only after confirming sign-in", () =>
     Effect.gen(function* () {
       const path = yield* Path.Path;
-      const launches: Array<string> = [];
-      const instance = yield* KiroDriver.create({
-        instanceId: ProviderInstanceId.make("kiro-home"),
-        displayName: undefined,
-        enabled: true,
-        environment: [],
-        config: decodeSettings({ binaryPath: "~/.local/bin/kiro-cli" }),
-      }).pipe(
-        Effect.provideService(HostProcess.HomeDirectory, "/test-home"),
-        Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, recordingSpawner(launches)),
-      );
-      const snapshot = yield* instance.snapshot.refresh;
-      assert.isNotEmpty(launches);
-      assert.deepEqual(
-        [...new Set(launches)],
-        [path.join("/test-home", ".local", "bin", "kiro-cli")],
-      );
-      assert.isTrue(snapshot.installed);
+      for (const authenticated of [false, true]) {
+        const launches: Array<string> = [];
+        const instance = yield* KiroDriver.create({
+          instanceId: ProviderInstanceId.make(`kiro-home-${authenticated}`),
+          displayName: undefined,
+          enabled: true,
+          environment: [],
+          config: decodeSettings({ binaryPath: "~/.local/bin/kiro-cli" }),
+        }).pipe(
+          Effect.provideService(HostProcess.HomeDirectory, "/test-home"),
+          Effect.provideService(
+            ChildProcessSpawner.ChildProcessSpawner,
+            recordingSpawner(launches, authenticated),
+          ),
+        );
+        const snapshot = yield* instance.snapshot.refresh;
+        assert.isNotEmpty(launches);
+        assert.deepEqual(
+          [...new Set(launches)],
+          [path.join("/test-home", ".local", "bin", "kiro-cli")],
+        );
+        assert.isTrue(snapshot.installed);
+        assert.deepEqual(
+          snapshot.usageLimits,
+          authenticated
+            ? {
+                checkedAt: snapshot.checkedAt,
+                windows: [],
+                unavailable: { reason: "unsupported" },
+                externalUsage: {
+                  label: "Kiro usage",
+                  url: "https://app.kiro.dev/account/usage",
+                },
+              }
+            : undefined,
+        );
+      }
     }),
   );
 });

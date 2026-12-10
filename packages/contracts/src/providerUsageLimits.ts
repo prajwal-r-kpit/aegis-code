@@ -47,6 +47,16 @@ export type ServerProviderResetCredits = typeof ServerProviderResetCredits.Type;
 export const ServerProviderUsageLimits = Schema.Struct({
   checkedAt: IsoDateTime,
   windows: ForwardCompatibleArray(ServerProviderUsageWindow),
+  spend: Schema.optional(
+    Schema.Struct({
+      usedUsd: Schema.Number.check(Schema.isFinite(), Schema.isGreaterThanOrEqualTo(0)),
+      limitUsd: Schema.optional(
+        Schema.Number.check(Schema.isFinite(), Schema.isGreaterThanOrEqualTo(0)),
+      ),
+      resetsAt: Schema.optional(IsoDateTime),
+      period: Schema.optional(TrimmedNonEmptyString),
+    }),
+  ),
   /** A $0 monthly spend cap has no percentage, so it cannot be a window. */
   zeroSpendCap: Schema.optional(Schema.Boolean),
   credentialFingerprint: Schema.optional(TrimmedNonEmptyString),

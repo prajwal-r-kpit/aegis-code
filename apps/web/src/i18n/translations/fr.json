@@ -1334,6 +1334,8 @@
   "522713f306fbe418": "dans {duration}",
   "391f43ef06ab0614": "↻ {duration}",
   "c47ebef856c52c5f": "réinitialisation dans {duration}",
+  "f7bd708b6710047a": "{used} used",
+  "bda4ecff9ac00493": "{used} / {limit} used",
   "aeac6844ac2cde59": "Texte brut",
   "d1d2b3130458bf2e": "Assembleur",
   "06ca993fa4236249": "Demandez ce que vous voulez. @ fichiers, $ skills, / commandes",

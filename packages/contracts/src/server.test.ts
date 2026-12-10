@@ -167,6 +167,41 @@ describe("server config forward compatibility", () => {
     expect(parsed.usageLimits?.windows).toEqual([
       { id: "primary", kind: "session", label: "Session", usedPercent: 12 },
     ]);
+    const spend = {
+      usedUsd: 12.5,
+      limitUsd: 100,
+      period: "Monthly",
+      resetsAt: baseProviderSnapshot.checkedAt,
+    };
+    const usageLimits = { checkedAt: baseProviderSnapshot.checkedAt, windows: [], spend };
+    const decoded = decodeServerProvider({ ...baseProviderSnapshot, usageLimits });
+    expect(encodeServerProvider(decoded).usageLimits).toEqual(usageLimits);
+    expect(decodeServerProvider(baseProviderSnapshot).usageLimits).toBeUndefined();
+    for (const valid of [{ usedUsd: 0 }, { usedUsd: 1, limitUsd: 0 }]) {
+      expect(
+        decodeServerProvider({
+          ...baseProviderSnapshot,
+          usageLimits: { ...usageLimits, spend: valid },
+        }).usageLimits?.spend,
+      ).toEqual(valid);
+    }
+    for (const invalid of [
+      { usedUsd: -1 },
+      { usedUsd: NaN },
+      { usedUsd: Infinity },
+      { usedUsd: 0, limitUsd: -1 },
+      { usedUsd: 0, limitUsd: Infinity },
+      { usedUsd: 0, limitUsd: NaN },
+      { usedUsd: 0, period: " " },
+      { usedUsd: 0, resetsAt: "invalid" },
+    ]) {
+      expect(() =>
+        decodeServerProvider({
+          ...baseProviderSnapshot,
+          usageLimits: { ...usageLimits, spend: invalid },
+        }),
+      ).toThrow();
+    }
   });
 });
 

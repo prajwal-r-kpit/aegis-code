@@ -1330,6 +1330,8 @@
   "522713f306fbe418": "{duration}後",
   "391f43ef06ab0614": "↻ {duration}",
   "c47ebef856c52c5f": "{duration}後にリセット",
+  "f7bd708b6710047a": "{used} used",
+  "bda4ecff9ac00493": "{used} / {limit} used",
   "0a75e464d833bca8": "設定",
   "b5adbf54cbefee38": "環境",
   "6d9bf91f0d4b7ba3": "スレッド",

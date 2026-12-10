@@ -7,6 +7,7 @@ import * as Deferred from "effect/Deferred";
 import * as FileSystem from "effect/FileSystem";
 import { ProviderHost } from "@t3tools/provider-core/server/ProviderHost";
 import { ProviderInstanceId } from "@t3tools/contracts";
+import { providersWithLimits } from "@t3tools/shared/usageLimits";
 import { BeaconSettings } from "../settings.ts";
 import { BeaconDriver } from "./driver.ts";
 
@@ -23,11 +24,33 @@ const fixture = Effect.fn("test.Beacon.skillsDriver")(function* () {
   let catalogStatus = 200;
   let workspaceName = "workspace";
   let warnings: string[] = [];
+  let keyUsage = false;
+  let usageStatus = 200;
+  let modelsStatus = 200;
+  let spend: unknown = 5;
+  const capabilities = () => ({
+    schemaVersion: 1,
+    protocol: "aegis-native",
+    protocolVersion: 1,
+    features: { keyUsage },
+    permissionModes: ["yolo"],
+  });
   const requests: string[] = [];
   const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = new URL(String(input));
     requests.push(url.pathname + url.search);
-    if (url.pathname === "/capabilities") return new Response(null, { status: 404 });
+    if (url.pathname === "/capabilities")
+      return keyUsage ? Response.json(capabilities()) : new Response(null, { status: 404 });
+    if (url.pathname === "/usage")
+      return usageStatus === 200
+        ? Response.json({
+            spend,
+            maxBudget: 10,
+            budgetDuration: "1d",
+            budgetResetAt: "",
+            cluster: "test",
+          })
+        : new Response(null, { status: usageStatus });
     if (url.pathname === "/health")
       return Response.json({
         healthy: true,
@@ -35,23 +58,28 @@ const fixture = Effect.fn("test.Beacon.skillsDriver")(function* () {
         pid: 1,
         directory: "/managed",
         model: {},
+        ...(keyUsage
+          ? { protocol: "aegis-native", protocolVersion: 1, capabilities: capabilities() }
+          : {}),
       });
     if (url.pathname === "/models")
-      return Response.json({
-        models: [
-          {
-            id: "test",
-            name: "Test",
-            provider: "beacon",
-            contextWindow: 1000,
-            maxOutputTokens: 100,
-            canReason: false,
-            variants: [],
-            supportsAttachments: false,
-          },
-        ],
-        current: { id: "test", variant: "" },
-      });
+      return modelsStatus !== 200
+        ? new Response(null, { status: modelsStatus })
+        : Response.json({
+            models: [
+              {
+                id: "test",
+                name: "Test",
+                provider: "beacon",
+                contextWindow: 1000,
+                maxOutputTokens: 100,
+                canReason: false,
+                variants: [],
+                supportsAttachments: false,
+              },
+            ],
+            current: { id: "test", variant: "" },
+          });
     if (url.pathname === "/skills")
       return catalogStatus === 200
         ? Response.json({
@@ -92,10 +120,62 @@ const fixture = Effect.fn("test.Beacon.skillsDriver")(function* () {
     setWarnings: (value: string[]) => {
       warnings = value;
     },
+    setUsage: (status: number, value: unknown = 5) => {
+      keyUsage = true;
+      usageStatus = status;
+      spend = value;
+    },
+    setModelsStatus: (value: number) => {
+      modelsStatus = value;
+    },
   };
 });
 
 describe("Beacon skill catalogs", () => {
+  it.effect("probes quota only on refresh and keeps chat and last good quota after failures", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const h = yield* fixture();
+        expect((yield* h.driver.snapshot.getSnapshot).usageLimits?.unavailable?.reason).toBe(
+          "unsupported",
+        );
+        expect(h.requests).not.toContain("/usage");
+        h.setUsage(500);
+        const failed = yield* h.driver.snapshot.refresh;
+        expect(failed.status).toBe("ready");
+        expect(failed.usageLimits?.unavailable?.reason).toBe("probeFailed");
+        h.setUsage(200);
+        const good = yield* h.driver.snapshot.refresh;
+        expect(good.usageLimits?.spend?.usedUsd).toBe(5);
+        const requestsBefore = h.requests.filter((path) => path === "/usage").length;
+        yield* h.driver.snapshotForCwd!("/workspace");
+        expect(h.requests.filter((path) => path === "/usage")).toHaveLength(requestsBefore);
+        for (const [status, spend] of [
+          [500, 0],
+          [200, -1],
+        ] as const) {
+          h.setUsage(status, spend);
+          const snapshot = yield* h.driver.snapshot.refresh;
+          expect(snapshot.status).toBe("ready");
+          expect(snapshot.usageLimits).toEqual(good.usageLimits);
+        }
+        h.setModelsStatus(500);
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          const snapshot = yield* h.driver.snapshot.refresh;
+          expect(snapshot.status).toBe("error");
+          expect(snapshot.installed).toBe(true);
+          expect(snapshot.usageLimits).toEqual(good.usageLimits);
+          expect(providersWithLimits([snapshot])).toEqual([snapshot]);
+        }
+        h.setModelsStatus(200);
+        h.setUsage(404);
+        expect((yield* h.driver.snapshot.refresh).usageLimits?.unavailable?.reason).toBe(
+          "unsupported",
+        );
+        expect(h.requests.every((path) => !path.startsWith("/session"))).toBe(true);
+      }),
+    ),
+  );
   it.effect(
     "publishes global and workspace catalogs and schedules workspace rescans on refresh",
     () =>
