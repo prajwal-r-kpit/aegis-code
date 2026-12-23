@@ -135,15 +135,15 @@ describe("workspaceAssetResource", () => {
     });
   });
 
-  it("names the workspace root for a draft, which the server cannot resolve from a thread", () => {
+  it("requests a workspace-relative draft HTML preview so linked styles can load", () => {
     expect(workspaceAssetResource({ ...input, draft: true })).toEqual({
       _tag: "draft-workspace-file",
       cwd: "/repo",
-      path: "/repo/docs/index.html",
+      path: "docs/index.html",
     });
     expect(
-      workspaceAssetResource({ ...input, absolutePath: "/tmp/screenshots/shot.png", draft: true }),
-    ).toEqual({ _tag: "draft-workspace-file", cwd: "/repo", path: "/tmp/screenshots/shot.png" });
+      workspaceAssetResource({ ...input, absolutePath: "/tmp/report.html", draft: true }),
+    ).toEqual({ _tag: "draft-workspace-file", cwd: "/repo", path: "/tmp/report.html" });
   });
 });
 

@@ -1,4 +1,10 @@
-import { OrchestratorMcpFailure } from "@t3tools/contracts";
+import {
+  HTML_ARTIFACT_MAX_BYTES,
+  HTML_ARTIFACT_MAX_TITLE_LENGTH,
+  HtmlArtifactId,
+  HtmlArtifactSummary,
+  OrchestratorMcpFailure,
+} from "@t3tools/contracts";
 import {
   HTML_RENDER_COLUMN_WIDTH,
   HTML_RENDER_LAYOUT_GUIDE,
@@ -13,6 +19,7 @@ import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
 
 import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";
+import * as HtmlArtifacts from "../../../htmlRender/HtmlArtifacts.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 
@@ -116,5 +123,33 @@ const HtmlRenderTool = Tool.make(HTML_RENDER_TOOL_NAME, {
 export const HtmlPreviewToolkit = Toolkit.make(HtmlPreviewTool);
 
 export const HtmlRenderToolkit = Toolkit.make(HtmlRenderTool);
+
+const HtmlArtifactTool = Tool.make("html_artifact", {
+  description:
+    "Save self-contained HTML for the user to open in a local browser from Thread details → HTML artifacts. Use inline CSS and JavaScript; external resources and forms are blocked. To replace an artifact, pass its returned ID as updateId. Does not open the browser.",
+  parameters: Schema.Struct({
+    title: Schema.String.check(
+      Schema.isMinLength(1),
+      Schema.isMaxLength(HTML_ARTIFACT_MAX_TITLE_LENGTH),
+    ),
+    html: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(HTML_ARTIFACT_MAX_BYTES)),
+    updateId: Schema.optional(HtmlArtifactId),
+  }),
+  success: HtmlArtifactSummary,
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies: [
+    McpInvocationContext.McpInvocationContext,
+    ThreadManagementService.ThreadManagementService,
+    HtmlArtifacts.HtmlArtifacts,
+  ],
+})
+  .annotate(Tool.Title, "Save HTML artifact")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, true)
+  .annotate(Tool.OpenWorld, false)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+
+export const HtmlArtifactToolkit = Toolkit.make(HtmlArtifactTool);
 
 export const HtmlToolkit = Toolkit.make(HtmlPreviewTool, HtmlRenderTool);

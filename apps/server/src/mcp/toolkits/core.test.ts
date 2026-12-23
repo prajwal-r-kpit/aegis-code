@@ -1,4 +1,5 @@
 import * as AssetSigner from "../../assets/AssetSigner.ts";
+import * as HtmlArtifacts from "../../htmlRender/HtmlArtifacts.ts";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -409,6 +410,39 @@ it.effect("returns an HTML render reference that Codex and Claude tool rows both
                 runtimeMode: id === fullAccessThreadId ? "full-access" : "approval-required",
                 interactionMode: "default",
               } as OrchestrationV2ThreadShell),
+          }),
+        ),
+      ),
+    ),
+  ),
+);
+
+it.effect("saves HTML only for the invoking thread and never returns a preview URL", () =>
+  Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    const call = (caller: McpInvocationContext.McpInvocationScope) =>
+      server
+        .callTool({ name: "html_artifact", arguments: { title: "Chart", html: "<p>Chart</p>" } })
+        .pipe(
+          Effect.provideService(McpInvocationContext.McpInvocationContext, caller),
+          Effect.provideService(McpSchema.McpServerClient, client),
+        );
+    const denied = yield* call({ ...scope, thread: undefined }).pipe(Effect.exit);
+    expect(denied._tag === "Failure" || denied.value.isError === true).toBe(true);
+    const saved = yield* call(scope);
+    expect(saved.structuredContent).toEqual({ id: "a".repeat(32), title: "Chart" });
+  }).pipe(
+    Effect.provide(
+      McpHttpServer.layerHtmlArtifactToolkit.pipe(
+        Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
+        Layer.provide(McpToolAccessTestkit.liveThreadsLayer),
+        Layer.provide(
+          Layer.mock(HtmlArtifacts.HtmlArtifacts)({
+            save: (caller, input) =>
+              Effect.sync(() => {
+                expect(caller).toBe(threadId);
+                return { id: "a".repeat(32), title: input.title };
+              }),
           }),
         ),
       ),

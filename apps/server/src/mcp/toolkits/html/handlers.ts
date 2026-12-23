@@ -2,10 +2,16 @@ import { OrchestratorMcpFailure } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 
 import * as HtmlRender from "../../../htmlRender/HtmlRender.ts";
+import * as HtmlArtifacts from "../../../htmlRender/HtmlArtifacts.ts";
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import { loadCaller } from "../../threadAccess.ts";
-import { HtmlPreviewToolkit, HtmlRenderToolkit, type HtmlToolkit } from "./tools.ts";
+import {
+  HtmlArtifactToolkit,
+  HtmlPreviewToolkit,
+  HtmlRenderToolkit,
+  type HtmlToolkit,
+} from "./tools.ts";
 
 const INVALID_PAGE_ERRORS = new Set([
   "HtmlRenderFileError",
@@ -91,4 +97,23 @@ export const layerPreview = McpToolAccess.toLayer(HtmlPreviewToolkit, {
 
 export const layerRender = McpToolAccess.toLayer(HtmlRenderToolkit, {
   html_render: handlers.html_render,
+});
+
+export const layerArtifact = McpToolAccess.toLayer(HtmlArtifactToolkit, {
+  html_artifact: McpToolAccess.actsAsCaller((input) =>
+    Effect.gen(function* () {
+      const scope = yield* McpInvocationContext.McpInvocationContext;
+      const { thread } = yield* McpInvocationContext.requireThreadScope(scope, "html_artifact");
+      const artifacts = yield* HtmlArtifacts.HtmlArtifacts;
+      return yield* artifacts.save(thread.threadId, input).pipe(
+        Effect.mapError(
+          (error) =>
+            new OrchestratorMcpFailure({
+              code: error.code === "unavailable" ? "orchestration_error" : "invalid_request",
+              message: error.message,
+            }),
+        ),
+      );
+    }),
+  ),
 });

@@ -1200,6 +1200,16 @@ describe("AssetAccess", () => {
         path: canonicalCssPath,
         renderIntent: "file-preview",
       });
+      const draft = yield* issueAssetUrl({
+        resource: { _tag: "draft-workspace-file", cwd: root, path: "report.html" },
+      });
+      const draftToken = draft.relativeUrl.slice(`${ASSET_ROUTE_PREFIX}/`.length).split("/")[0]!;
+      const draftStyle = yield* resolveAsset(draftToken, "report.css");
+      if (draftStyle?.kind !== "file") throw new Error("Expected a resolved draft stylesheet");
+      const css = HttpServerResponse.toWeb(yield* assetFileResponse(draftStyle));
+      expect(css.headers.get("content-type")).toMatch(/^text\/css\b/);
+      expect(yield* Effect.promise(() => css.text())).toBe("body { color: red; }");
+      expect(yield* resolveAsset(draftToken, ".env")).toBeNull();
       yield* fileSystem.makeDirectory(path.join(root, "clips"));
       for (const mediaName of ["clips/clip.mp4", "clips/clip.webm", "clips/clip.mp3"]) {
         const mediaPath = path.join(root, mediaName);
