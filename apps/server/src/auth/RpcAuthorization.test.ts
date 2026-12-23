@@ -16,6 +16,7 @@ import {
   TurnItemId,
   AuthOrchestrationOperateScope,
   AuthOrchestrationReadScope,
+  AuthPreviewOperateScope,
   AuthSourceControlWriteScope,
   AuthTerminalReadScope,
   AuthTerminalOperateScope,
@@ -165,6 +166,38 @@ describe("RPC scope middleware", () => {
     }),
   );
 });
+
+it.effect("requires thread read and preview permissions before minting an HTML artifact URL", () =>
+  Effect.gen(function* () {
+    const group = WsRpcGroup.omit(
+      ...[...WsRpcGroup.requests.keys()].filter(
+        (
+          tag,
+        ): tag is Exclude<keyof typeof RPC_REQUIRED_SCOPES, typeof WS_METHODS.htmlArtifactOpen> =>
+          tag !== WS_METHODS.htmlArtifactOpen,
+      ),
+    );
+    const url = `http://127.0.0.1:43210/artifact/${"a".repeat(64)}`;
+    const handler = group.toLayerHandler(WS_METHODS.htmlArtifactOpen, () =>
+      Effect.succeed({ url }),
+    );
+    const withScopes = (...scopes: Parameters<typeof RpcAuthorization.layer>[0]) =>
+      RpcTest.makeClient(group).pipe(
+        Effect.provide(Layer.merge(handler, RpcAuthorization.layer(scopes))),
+      );
+    const input = { threadId: ThreadId.make("test-thread"), id: "a".repeat(32) };
+    const reader = yield* withScopes(AuthOrchestrationReadScope);
+    expect(yield* reader[WS_METHODS.htmlArtifactOpen](input).pipe(Effect.flip)).toMatchObject({
+      requiredPermission: AuthPreviewOperateScope,
+    });
+    const previewer = yield* withScopes(AuthPreviewOperateScope);
+    expect(yield* previewer[WS_METHODS.htmlArtifactOpen](input).pipe(Effect.flip)).toMatchObject({
+      requiredPermission: AuthOrchestrationReadScope,
+    });
+    const allowed = yield* withScopes(AuthOrchestrationReadScope, AuthPreviewOperateScope);
+    expect(yield* allowed[WS_METHODS.htmlArtifactOpen](input)).toEqual({ url });
+  }),
+);
 
 it.effect("allows issue reads but requires a source-control grant before commenting", () =>
   Effect.gen(function* () {

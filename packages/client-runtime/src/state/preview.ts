@@ -21,6 +21,15 @@ export function createPreviewEnvironmentAtoms<R, E>(
       JSON.stringify([environmentId, input.threadId]),
   };
   return {
+    listHtmlArtifacts: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:html-artifact:list",
+      tag: WS_METHODS.htmlArtifactList,
+      staleTimeMs: 0,
+    }),
+    openHtmlArtifact: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:html-artifact:open",
+      tag: WS_METHODS.htmlArtifactOpen,
+    }),
     list: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:preview:list",
       tag: WS_METHODS.previewList,

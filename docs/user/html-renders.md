@@ -10,6 +10,14 @@ Before publishing, agents check their work with screenshots from a small headles
 
 Previews can load public resources such as CDN scripts, but nothing on your local network. The machine running the environment looks up each name, and previews block names that resolve to private or reserved addresses. Clash or Mihomo in fake-IP DNS mode can return these addresses, so external resources can fail there. The preview's console messages can identify affected hostnames. Inline the resource, add its host to `fake-ip-filter`, or switch that machine's proxy DNS to `redir-host`.
 
+## HTML artifacts in your browser
+
+Ask your agent to save a self-contained HTML artifact (for example, an interactive chart or mockup). It won't open automatically. In the desktop app or local web app, open **Thread details → HTML artifacts** and choose its title. If you already have the panel open, use **Refresh artifacts** to see newly saved items. Return to the same thread to reopen an artifact after a restart; old preview URLs are temporary. You can ask the agent to replace an artifact by giving it the ID returned when it saved the page.
+
+The preview is available only from the computer running the environment. Remote web and desktop connections can list titles, but don't forward the browser preview; mobile doesn't have this control. Each thread can store 20 artifacts, each up to 256 KiB. Use inline styles, scripts and embedded media; external resources, network APIs controlled by CSP, and forms are blocked.
+
+Artifacts run in a sandboxed frame on a separate loopback origin, not in Aegis Code. The preview blocks top-level navigation and uses the containing page's frame policy to restrict navigation inside the frame. Browser support for navigation restrictions varies; the sandbox and CSP are not an offline or process-isolation guarantee. Don't use artifacts you don't trust with sensitive data.
+
 ## MCP apps
 
 Some MCP servers return an interactive app with their tool results, following the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) standard. When an agent calls one of those tools, the app appears in the thread below the tool call, on web, desktop, and mobile. The tool call keeps its input and result, so you can still read them when an app shows nothing. Codex and Claude support this today, for any MCP server you have configured for them. Claude needs Claude Code 2.1.301 or newer; older versions and other providers show these calls as ordinary tool calls.

@@ -348,6 +348,13 @@ import {
   PreviewSessionSnapshot,
 } from "./preview.ts";
 import {
+  HtmlArtifactError,
+  HtmlArtifactListInput,
+  HtmlArtifactOpenInput,
+  HtmlArtifactOpenResult,
+  HtmlArtifactSummary,
+} from "./htmlArtifact.ts";
+import {
   DeviceActionInput,
   DeviceCloseInput,
   DeviceConfigureInput,
@@ -583,6 +590,8 @@ export const WS_METHODS = {
   previewAdjust: "preview.adjust",
   previewClose: "preview.close",
   previewList: "preview.list",
+  htmlArtifactList: "htmlArtifact.list",
+  htmlArtifactOpen: "htmlArtifact.open",
   previewClearProfile: "preview.clearProfile",
   previewReportProfiles: "preview.reportProfiles",
   previewReportStatus: "preview.reportStatus",
@@ -2066,6 +2075,18 @@ const WsPreviewListRpc = Rpc.make(WS_METHODS.previewList, {
   error: EnvironmentAuthorizationError,
 });
 
+const WsHtmlArtifactListRpc = Rpc.make(WS_METHODS.htmlArtifactList, {
+  payload: HtmlArtifactListInput,
+  success: Schema.Array(HtmlArtifactSummary),
+  error: Schema.Union([HtmlArtifactError, EnvironmentAuthorizationError]),
+});
+
+const WsHtmlArtifactOpenRpc = Rpc.make(WS_METHODS.htmlArtifactOpen, {
+  payload: HtmlArtifactOpenInput,
+  success: HtmlArtifactOpenResult,
+  error: Schema.Union([HtmlArtifactError, EnvironmentAuthorizationError]),
+});
+
 const WsPreviewClearProfileRpc = Rpc.make(WS_METHODS.previewClearProfile, {
   payload: PreviewClearProfileInput,
   error: Schema.Union([PreviewClearProfileError, EnvironmentAuthorizationError]),
@@ -2749,6 +2770,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsPreviewAdjustRpc,
   WsPreviewCloseRpc,
   WsPreviewListRpc,
+  WsHtmlArtifactListRpc,
+  WsHtmlArtifactOpenRpc,
   WsPreviewClearProfileRpc,
   WsPreviewReportProfilesRpc,
   WsPreviewReportStatusRpc,
